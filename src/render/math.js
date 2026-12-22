@@ -1,0 +1,11 @@
+import * as THREE from 'three';
+export const PI=Math.PI,R=PI/2;
+export const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),Qt=()=>new THREE.Quaternion();
+export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,u)=>a+(b-a)*u,inv=(a,b,x)=>clamp((x-a)/(b-a));
+export const sm=u=>u*u*(3-2*u),step=(a,b,x)=>sm(inv(a,b,x));
+export const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+export const rnd=(a=0,b=1)=>a+(b-a)*Math.random();
+export const E={l:u=>u,s:sm,i:u=>u*u*u,o:u=>1-(1-u)**3,b:u=>{const c=1.9;return 1+(c+1)*(u-1)**3+c*(u-1)**2},h:()=>0};
+export const wrap=a=>a-2*PI*Math.round(a/(2*PI));
+export const damp=(a,b,k,dt)=>lerp(b,a,Math.exp(-k*dt));
+export const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
