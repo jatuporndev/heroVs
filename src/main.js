@@ -105,10 +105,12 @@ function view(alpha){const fs=cur.fs.map((c,i)=>{const p=prev.fs[i],far=Math.abs
  const c=cur.cine;return{me,fs,pj:cur.pj,cine:c?{...c,F:Math.max(0,c.f-1+alpha)}:null,intro:cur.ph==='intro'?cur.f-1+alpha:null,ko:cur.ph==='ko'||cur.ph==='over'?(cur.ph==='over'?290:cur.f):null,win:cur.ph==='over'||cur.ph==='ko'&&cur.f>=100&&g.win>=0?fs[cur.ph==='over'?(g.fs[0].wins>=2?0:1):g.win]:null,frozen:g.hs>0,slow:g.slow>0}}
 const titleView=()=>{const c=ui.current;return c==='select'||c==='vs'&&!net?{view:'select',a:st.hero,b:ui.foeOf(st.hero,st.foe),lit:ui.step()-1}:c==='room'||c==='wait'?{view:'select',a:lobbyState.me?.hero||st.hero,b:lobbyState.foe?.hero||null}:{view:c==='splash'||c==='lang'?'splash':'home'}};
 let fpsE=null,fN=0,fT=0;
-function frame(t){requestAnimationFrame(frame);let dt=Math.min(.1,(t-last)/1000||0);last=t;
+/* Fights draw at the screen's rate but never past about 100 a second, menus at 30, and a paused match only now and then: the picture is not changing */
+let stale=true;for(const k of['resize','input','click'])addEventListener(k,()=>{stale=true});
+function frame(t){requestAnimationFrame(frame);const still=g&&paused,gap=t-last;if(still?!stale&&gap<500:gap<(g?9.4:30))return;stale=false;let dt=Math.min(.1,(t-last)/1000||0);last=t;
  if(g&&!paused){acc+=dt;let n=0;while(acc>=1/60&&n++<6){acc-=1/60;if(net){if(rb)netTick();if(g&&rb)low()}else tick();if(!g)break}if(n>=6)acc=0;
   if(g){const a=acc*60,al=g.hs>0?1:g.slow>0?(g.sp+a)/3:a;R.render(view(Math.min(1,al)),dt);ui.updHud(g,dt);snd.setHot(g.fs.some(f=>f.awake)?1:0)}}
- else if(g)R.render(null,0);else R.render({title:titleView()},dt);
+ else if(g)R.render(null,0);else R.render({title:titleView()},dt,true);
  fN++;if(t-fT>500){if(st.fps==='1'){fpsE??=document.body.appendChild(Object.assign(document.createElement('div'),{id:'fps'}));const i=R.info();fpsE.textContent=`${Math.round(fN*1000/(t-fT))} FPS  ${i.level} ×${i.scale}  ${(i.tris/1e3)|0}k tris  ${i.calls} calls`}else if(fpsE){fpsE.remove();fpsE=null}fN=0;fT=t}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!net&&!Q.has('demo'))pause()});
 R.setQuality(Q.get('gfx')||st.gfx);await R.warm();ui.setFaces(R.faces());ui.setLanguage(st.lang||guess());ui.show(st.lang?'splash':'lang');snd.music('menu');requestAnimationFrame(t=>{last=t;frame(t)});ui.load.classList.add('off');

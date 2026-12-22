@@ -20,6 +20,9 @@ class Bag{constructor(){this.g=[];this.m=new THREE.Matrix4()}
  geo(){return mergeGeometries(this.g)}}
 const ENV=new THREE.Group();scene.add(ENV);
 const put3=(bag,mat,shadow=true)=>{const m=new THREE.Mesh(bag.geo(),mat);m.receiveShadow=true;m.frustumCulled=false;m.userData.st=shadow;ENV.add(m);return m};
+/* the furniture is a hundred thousand triangles all round the square: cut it like a cake, so only the slices in view are drawn */
+const split=(bag,mat,n=10)=>{const g=bag.geo(),src=g.attributes,N=src.position.count/3,P=src.position.array,cut=Array.from({length:n},()=>[]);for(let t=0;t<N;t++){let x=0,z=0;for(let k=0;k<3;k++){x+=P[t*9+k*3];z+=P[t*9+k*3+2]}cut[Math.floor((Math.atan2(z,x)/(2*PI)+.5)*n)%n].push(t)}
+ for(const l of cut){if(!l.length)continue;const q=new THREE.BufferGeometry();for(const k in src){const a=src[k].array,w=src[k].itemSize*3,o=new a.constructor(l.length*w);l.forEach((t,i)=>o.set(a.subarray(t*w,t*w+w),i*w));q.setAttribute(k,new THREE.BufferAttribute(o,w/3))}const m=new THREE.Mesh(q,mat);m.receiveShadow=true;m.userData.st=true;ENV.add(m)}};
 const fac=new Bag(),trim=new Bag(),glow=new Bag(),cloth=new Bag();
 const WALL=['#d8b48a','#c98f6b','#b9a58a','#a8b0a0','#d9c6a0','#b5705a','#8fa3a0','#cdb7a6'],SHOP=['#ff2e84','#f5802a','#2f8f86','#e8b23a','#c9483a','#3f6f9c'];
 /* one building, front facing local +z */
@@ -79,7 +82,7 @@ const facM=toon({vc:true,rim:0,env:true,vdecl:'attribute vec3 bi;varying vec3 vB
    if(q.y*fh>-.3)gl*=.5;if(f.x<.5&&q.x*bw>-.16)gl*=.62;float lit=step(.42,h3(vec3(id+7.,s*13.)))*uNt;gGlow+=mix(rgb(255.,176.,84.),rgb(255.,226.,160.),r)*lit*(.55+.6*f.y);if(abs(f.x-.5)*bw<.05||abs(f.y-.62)*fh<.045)gl=rgb(226.,214.,186.)*.8;col=gl;}}
  else if(p.y<4.1){float sw=5.2,c=u/sw,f=fract(c),r=h3(vec3(floor(c),s*3.,2.));col=wall*.8;if(p.y<.5)col=wall*.55;if(f>.08&&f<.92&&p.y>.5&&p.y<3.1||f>.6&&f<.8&&p.y<3.1){vec3 gl=mix(rgb(26.,48.,56.),rgb(96.,140.,142.),.25+.4*step(.6,fract(f*2.3+p.y*.3+r)));float sh=step(.55,n3(vec3(u*2.4,floor(p.y*1.6),s*9.)));gl=mix(gl,mix(rgb(210.,150.,90.),rgb(190.,80.,90.),r),sh*.45*step(p.y,2.2));float sf=step(.12,abs(fract(p.y*1.6)-.5)*2.)*(.35+.65*h3(vec3(floor(u*3.2),floor(p.y*1.6),s*4.)));gGlow+=mix(rgb(255.,170.,84.),rgb(255.,120.,96.),step(.6,r))*uNt*(p.y<2.2?sf*.75:.62)*(.6+.4*r);if(p.y>2.7){gl*=.5;gGlow*=.5;}float mu=min(abs(fract(f*6.)-.5),1.);if(mu>.47||abs(p.y-2.55)<.04){gl=rgb(60.,52.,48.);gGlow=vec3(0.);}if(f>.6&&f<.8){gl=mix(rgb(120.,64.,44.),gl,step(.63,f)*step(f,.77)*step(1.,p.y));}col=gl;}}}`});
 const envPaint=`col*=.88+.22*fbm(p*1.7);`;const trimM=toon({vc:true,rim:.12,env:true,paint:envPaint}),clothM=toon({vc:true,rim:.1,env:true,side:THREE.DoubleSide,sway:.07,paint:''}),glowM=new THREE.MeshBasicMaterial({vertexColors:true});
-for(const b of[fac,trim,glow,cloth])b.m=null;put3(fac,facM);put3(trim,trimM);put3(cloth,clothM);put3(glow,glowM,false);
+for(const b of[fac,trim,glow,cloth])b.m=null;put3(fac,facM);split(trim,trimM);put3(cloth,clothM);put3(glow,glowM,false);
 const leafG=new THREE.BufferGeometry();leafG.setAttribute('position',new THREE.Float32BufferAttribute([0,-1,0,.62,-.1,.16,0,1,0,-.62,-.1,.16],3));leafG.setAttribute('normal',new THREE.Float32BufferAttribute([0,0,1,.3,0,.95,0,0,1,-.3,0,.95],3));leafG.setIndex([0,1,2,0,2,3]);
 const leaves=new THREE.InstancedMesh(leafG,toon({rim:.2,env:true,side:THREE.DoubleSide,sway:.12,paint:'col*=.92+.16*p.y;'}),LEAF.length);LEAF.forEach((l,i)=>{_q.setFromUnitVectors(V(0,0,1),l.d).multiply(_q2.setFromEuler(new THREE.Euler(er(-.6,.6),er(-.6,.6),er(0,6.28))));leaves.setMatrixAt(i,_m.compose(l.p,_q,_b.set(l.s,l.s,l.s)));leaves.setColorAt(i,l.c)});leaves.receiveShadow=true;leaves.frustumCulled=false;leaves.userData.st=true;ENV.add(leaves);
 /* weeds in the joints and fallen leaves */

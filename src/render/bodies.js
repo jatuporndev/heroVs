@@ -35,7 +35,7 @@ const RESTA=P({hy:1,aL:[.78,-.6,0],aR:[.78,-.6,0],fL:[.27,0,0],fR:[.27,0,0]});
 class Fighter{constructor(d,rest,specs,cell,sigma,mat,ink=inkMat){this.out=newOut();this.bones=BN.map(n=>{const b=new THREE.Bone();b.name=n;b.matrixAutoUpdate=false;scene.add(b);return b});
   const r=solveRig(d,ORG,rest);this.rest=r;const bn=this.bn=Object.fromEntries(BN.map((n,i)=>[n,{p:r.p[i].clone(),q:r.q[i].clone()}]));this.geo=sdfGeo(both(specs),bn,cell,true,sigma);
   this.apply(r);this.bones.forEach(b=>b.updateMatrixWorld(true));this.skel=new THREE.Skeleton(this.bones);this.mesh=this.skin(mat);this.mesh.castShadow=this.mesh.receiveShadow=true;this.ink=this.skin(ink)}
- skin(mat,geo=this.geo){const m=new THREE.SkinnedMesh(geo,mat);m.frustumCulled=false;m.bind(this.skel,new THREE.Matrix4());scene.add(m);return m}
+ skin(mat,geo=this.geo){const m=new THREE.SkinnedMesh(geo,mat);m.frustumCulled=false;m.bind(this.skel,new THREE.Matrix4());scene.add(m);(this.skins??=[]).push(m);return m}
  apply(o){this.bones.forEach((b,i)=>b.matrix.compose(o.p[i],o.q[i],_one));this.bones.forEach(b=>b.matrixWorldNeedsUpdate=true)}
  at(n){return this.bones[B[n]]}}
 const _one=V(1,1,1);
@@ -154,14 +154,14 @@ const weave=new THREE.Mesh(wvG,new THREE.ShaderMaterial({side:THREE.DoubleSide,v
 const ringPos=who=>{const r=who==='K'?ringK:ringA;r.updateWorldMatrix(true,false);return r.getWorldPosition(V())};
 
 /* Kite after-images */
-const ghostMat=k=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uA:{value:0}},
+const ghostMat=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uA:{value:0}},
  vertexShader:`#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 vN,vP;void main(){\n#include <beginnormal_vertex>\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\nvec4 mv=modelViewMatrix*vec4(transformed,1.);vN=normalize(normalMatrix*objectNormal);vP=mv.xyz;gl_Position=projectionMatrix*mv;}`,
  fragmentShader:`varying vec3 vN,vP;uniform float uA;void main(){float f=1.-abs(dot(normalize(vN),normalize(vP)));gl_FragColor=vec4(vec3(1.,.12,.42)*(.25+f*1.3)*uA,1.);}`});
-const ghosts=[1,2,3].map(k=>{const bones=BN.map(()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;scene.add(b);return b}),sk=new THREE.Skeleton(bones,kite.skel.boneInverses.map(m=>m.clone())),m=new THREE.SkinnedMesh(kite.geo,ghostMat(k));m.frustumCulled=false;m.bind(sk,new THREE.Matrix4());scene.add(m);return{bones,m,k,o:newOut()}});
+const mkGhosts=()=>[1,2,3].map(k=>{const bones=BN.map(()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;scene.add(b);return b}),sk=new THREE.Skeleton(bones,kite.skel.boneInverses.map(m=>m.clone())),m=new THREE.SkinnedMesh(kite.geo,ghostMat());m.frustumCulled=false;m.visible=false;m.bind(sk,new THREE.Matrix4());scene.add(m);return{bones,m,k,o:newOut()}}),ghosts=mkGhosts();
 
-const SN=16,scG=new THREE.BufferGeometry(),scP=new Float32Array(2*SN*6);{const ix=[];for(let r=0;r<2;r++)for(let i=0;i<SN-1;i++){const b=(r*SN+i)*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}scG.setAttribute('position',new THREE.BufferAttribute(scP,3));scG.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(2*SN*6),3));scG.setIndex(ix)}
-const scarf=new THREE.Mesh(scG,toon({color:'#ff2e84',side:THREE.DoubleSide,rim:.2,emissive:'#ff2e84',ei:.16}));scarf.castShadow=true;scarf.frustumCulled=false;scene.add(scarf);
+const SN=16,mkScarf=mat=>{const scG=new THREE.BufferGeometry(),scP=new Float32Array(2*SN*6);const ix=[];for(let r=0;r<2;r++)for(let i=0;i<SN-1;i++){const b=(r*SN+i)*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}scG.setAttribute('position',new THREE.BufferAttribute(scP,3));scG.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(2*SN*6),3));scG.setIndex(ix);const scarf=new THREE.Mesh(scG,mat);scarf.castShadow=true;scarf.frustumCulled=false;scene.add(scarf);return{scG,scP,scarf}};
+const scarf0=mkScarf(toon({color:'#ff2e84',side:THREE.DoubleSide,rim:.2,emissive:'#ff2e84',ei:.16})),{scarf}=scarf0;
 const collar=part(new THREE.TorusGeometry(.066,.026,10,20),toon({color:'#ff2e84',emissive:'#ff2e84',ei:.16}),kite.at('chest'),[0,.235,.0],[R-.15,0,0]);
-export {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat,kite,anvil,kHeadM,headM,eyeMat,lavaM,GEAR,kiteC,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,ghosts,SN,scG,scP,scarf,collar,_one};
+export {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat,kite,anvil,kHeadM,headM,eyeMat,lavaM,GEAR,kiteC,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,ghosts,mkGhosts,SN,mkScarf,scarf0,scarf,collar,_one};
 // updForm() drives visibility each frame; `show` is the master switch for vanishing.
 kite.show=anvil.show=true;

@@ -5,7 +5,7 @@ import {PI,R,V,Qt,clamp,lerp,inv,sm,step,E,rnd,hash} from './math.js';
 import {BN,B,_a,_b,_c,_d,_q,_q2,_m} from './rig.js';
 import {scene,camera,C,NOISE,U,SUN,HZ,toon,inkMat,hitLight,part} from './gfx.js';
 import {Bag} from './city.js';
-import {kite,anvil,GEAR,kiteC,kHeadM,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,ghosts,SN,scG,scP,scarf,collar,_one} from './bodies.js';
+import {kite,anvil,GEAR,kiteC,kHeadM,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,mkGhosts,ghosts,SN,mkScarf,scarf0,scarf,collar,_one} from './bodies.js';
 import {PILLARS} from '../sim/game.js';
 export const fx={w:0,shake:0,ab:0,blur:0,bp:V(),hit:0,lines:0,poster:0,pal:0,flash:0,gust:0,kick:0};
 const now=()=>fx.w;
@@ -90,10 +90,11 @@ export const cyclone=(p,a)=>{cyMesh.visible=a>.01;cyU.uA.value=a;if(p)cyMesh.pos
 
 /* ── speed ribbons and scarf ── */
 const TN=44,TR=[[0,.62,0,.05],[.17,.45,0,.035],[-.17,.45,0,.035],[.05,.0,0,.075],[.12,-.55,0,.03],[-.12,-.7,0,.03]];
-const trG=new THREE.BufferGeometry(),trP=new Float32Array(TR.length*TN*6),trA=new Float32Array(TR.length*TN*2);{const ix=[];TR.forEach((_,r)=>{for(let i=0;i<TN-1;i++){const b=(r*TN+i)*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}});trG.setAttribute('position',new THREE.BufferAttribute(trP,3));trG.setAttribute('a',new THREE.BufferAttribute(trA,1));trG.setIndex(ix)}
-const trM=new THREE.Mesh(trG,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:`attribute float a;varying float v;void main(){v=a;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,fragmentShader:`varying float v;void main(){gl_FragColor=vec4(mix(vec3(1.5,.1,.5),vec3(2.6,1.5,2.),smoothstep(.7,1.,v)),smoothstep(0.,.5,v)*.92);}`}));trM.frustumCulled=false;trM.renderOrder=5;scene.add(trM);
+const mkRibbon=()=>{const trG=new THREE.BufferGeometry(),trP=new Float32Array(TR.length*TN*6),trA=new Float32Array(TR.length*TN*2),ix=[];TR.forEach((_,r)=>{for(let i=0;i<TN-1;i++){const b=(r*TN+i)*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}});trG.setAttribute('position',new THREE.BufferAttribute(trP,3));trG.setAttribute('a',new THREE.BufferAttribute(trA,1));trG.setIndex(ix);
+ const trM=new THREE.Mesh(trG,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:`attribute float a;varying float v;void main(){v=a;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,fragmentShader:`varying float v;void main(){gl_FragColor=vec4(mix(vec3(1.5,.1,.5),vec3(2.6,1.5,2.),smoothstep(.7,1.,v)),smoothstep(0.,.5,v)*.92);}`}));trM.frustumCulled=false;trM.renderOrder=5;scene.add(trM);return{trG,trP,trA,mesh:trM}};
+const trail0={...mkRibbon(),...scarf0};export const mkTrail=mat=>({...mkRibbon(),...mkScarf(mat)});export{mkGhosts};
 const TC=Array.from({length:TN},()=>({p:V(),y:0}));
-export function updTrails(k){const w=now();for(let i=0;i<TN;i++){const ti=w-i*.0085,h=k.hist[k.find(ti)];TC[i].p.copy(k.at(ti));TC[i].y=h?h.yaw:0}const cs=TC,ko=k.out;
+export function updTrails(k,o_=trail0){const{trG,trP,trA,scG,scP}=o_;if(!(o_.mesh.visible=k.vis&&k.hist.length>1))return;const w=now();for(let i=0;i<TN;i++){const ti=w-i*.0085,h=k.hist[k.find(ti)];TC[i].p.copy(k.at(ti));TC[i].y=h?h.yaw:0}const cs=TC,ko=k.out;
  let j=0,kk=0;TR.forEach((o,ri)=>{let alive=k.vis?1:0;for(let i=0;i<TN;i++){const c=cs[i],n=cs[Math.min(i+1,TN-1)],pr=cs[Math.max(i-1,0)];if(c.p.distanceTo(n.p)>1)alive=0;const sp=pr.p.distanceTo(n.p)/(i===0||i===TN-1?.0085:.017);
   const cy=Math.cos(c.y),sy=Math.sin(c.y),wob=Math.sin((w-i*.0085)*37+ri*2)*.05*Math.min(1,i/8);_a.set(c.p.x+o[0]*cy,c.p.y+o[1]+wob,c.p.z-o[0]*sy);_b.copy(pr.p).sub(n.p).normalize();_c.copy(camera.position).sub(_a);_d.crossVectors(_b,_c).normalize().multiplyScalar(o[3]*(1-i/TN)*(sp>1?1:0));
   const a=alive*inv(10,24,sp)*(1-i/(TN-1))*Math.min(1,i/2.5+.1);trP[j++]=_a.x+_d.x;trP[j++]=_a.y+_d.y;trP[j++]=_a.z+_d.z;trP[j++]=_a.x-_d.x;trP[j++]=_a.y-_d.y;trP[j++]=_a.z-_d.z;trA[kk++]=a;trA[kk++]=a}});trG.attributes.position.needsUpdate=trG.attributes.a.needsUpdate=true;
@@ -102,23 +103,24 @@ export function updTrails(k){const w=now();for(let i=0;i<TN;i++){const ti=w-i*.0
    const wd=.05*(1-.35*i/SN),sd=_c.copy(side).multiplyScalar(.6).add(_d.set(0,.55*Math.sin(w*5-i*.4+r),.4)).normalize().multiplyScalar(wd);for(const s of[1,-1]){scP[j++]=p.x+sd.x*s;scP[j++]=p.y+sd.y*s;scP[j++]=p.z+sd.z*s}}}
  scG.attributes.position.needsUpdate=true;scG.computeVertexNormals()}
 /* after-images */
-export function updGhosts(k){for(const g of ghosts){const h=k.hist[k.find(now()-g.k*.03)],d=h?h.o.c.distanceTo(k.out.c):0,on=k.vis&&k.speed>10&&d<4&&d>.1;g.m.visible=on;if(on){g.bones.forEach((b,i)=>{b.matrix.compose(h.o.p[i],h.o.q[i],_one);b.matrixWorldNeedsUpdate=true});g.m.material.uniforms.uA.value=.55*(1-g.k/4.2)*inv(10,20,k.speed)}}}
+export function updGhosts(k,gs=ghosts){for(const g of gs){const h=k.hist[k.find(now()-g.k*.03)],d=h?h.o.c.distanceTo(k.out.c):0,on=k.vis&&k.speed>10&&d<4&&d>.1;g.m.visible=on;if(on){g.bones.forEach((b,i)=>{b.matrix.compose(h.o.p[i],h.o.q[i],_one);b.matrixWorldNeedsUpdate=true});g.m.material.uniforms.uA.value=.55*(1-g.k/4.2)*inv(10,20,k.speed)}}}
 const _sm=new THREE.Matrix4(),_t1=new THREE.Matrix4();
 export function smear(f,c,prev){const d=V().copy(c).sub(prev),sp=d.length()/.012;if(sp<10||sp>200)return;d.normalize();const k=1+.5*inv(10,42,sp),q=1/Math.sqrt(k),e=k-q;
  _sm.set(q+e*d.x*d.x,e*d.x*d.y,e*d.x*d.z,0,e*d.y*d.x,q+e*d.y*d.y,e*d.y*d.z,0,e*d.z*d.x,e*d.z*d.y,q+e*d.z*d.z,0,0,0,0,1);_sm.multiply(_t1.makeTranslation(-c.x,-c.y,-c.z)).premultiply(_t1.makeTranslation(c.x,c.y,c.z));for(const b of f.bones)b.matrix.premultiply(_sm)}
 
 /* sheets swept by the real path of each fist and foot */
-const AN=15,ARCS=[['a','haL',.24,.21,0],['a','haR',.24,.21,0],['k','haL',.08,.11,1],['k','haR',.08,.11,1],['k','ftL',.06,.15,1],['k','ftR',.06,.15,1]],arcP=new Float32Array(ARCS.length*AN*6),arcA=new Float32Array(ARCS.length*AN*2),arcG=new THREE.BufferGeometry();
-{const uv=[],k=[],ix=[];ARCS.forEach((a,r)=>{for(let i=0;i<AN;i++){uv.push(i/(AN-1),0,i/(AN-1),1);k.push(a[4],a[4]);if(i<AN-1){const b=(r*AN+i)*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}}});arcG.setAttribute('position',new THREE.BufferAttribute(arcP,3));arcG.setAttribute('al',new THREE.BufferAttribute(arcA,1));arcG.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));arcG.setAttribute('kd',new THREE.Float32BufferAttribute(k,1));arcG.setIndex(ix)}
+const AN=15,ARCS=[['a','haL',.24,.21,0],['a','haR',.24,.21,0],['k','haL',.08,.11,1],['k','haR',.08,.11,1],['k','ftL',.06,.15,1],['k','ftR',.06,.15,1]];export const mkArc=()=>{const arcP=new Float32Array(ARCS.length*AN*6),arcA=new Float32Array(ARCS.length*AN*2),arcG=new THREE.BufferGeometry();
+const uv=[],k=[],ix=[];ARCS.forEach((a,r)=>{for(let i=0;i<AN;i++){uv.push(i/(AN-1),0,i/(AN-1),1);k.push(a[4],a[4]);if(i<AN-1){const b=(r*AN+i)*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}}});arcG.setAttribute('position',new THREE.BufferAttribute(arcP,3));arcG.setAttribute('al',new THREE.BufferAttribute(arcA,1));arcG.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));arcG.setAttribute('kd',new THREE.Float32BufferAttribute(k,1));arcG.setIndex(ix);
 const arcM=new THREE.Mesh(arcG,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uT:{value:0}},vertexShader:`attribute float al,kd;varying float vA,vK;varying vec2 vU;void main(){vU=uv;vA=al;vK=kd;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
  fragmentShader:`varying float vA,vK;varying vec2 vU;uniform float uT;${NOISE}void main(){float e=abs(vU.y*2.-1.);vec3 c;float a;if(vK>.5){float st=fract(vU.y*3.+vU.x*.6);float n=n3(vec3(vU.x*5.-uT*9.,vU.y*12.,2.));a=step(vU.x*.95+e*.18,n*.55+.55);c=st<.36?vec3(1.25,.09,.42):st<.68?vec3(.88,.82,.68):vec3(.28,.78,.56);}
  else{float ro=vU.y*2.5,cx=vU.x*4.5+vU.y*1.6+h3(vec3(floor(ro),3.,1.))*.7,h=h3(vec3(floor(cx),floor(ro),4.)),ed=min(min(fract(cx),1.-fract(cx))*.6,min(fract(ro),1.-fract(ro)));a=step(vU.x*1.1+e*.2,h*.75+.35)*step(.05+.2*vU.x,ed+.04);float heat=1.-vU.x;c=heat+h*.5>1.05?vec3(1.5,.72,.2):heat+h*.5>.72?vec3(.95,.30,.06):vec3(.15,.17,.22);}
- a*=smoothstep(.0,.35,vA);if(a<.02)discard;gl_FragColor=vec4(c,a*.94);}`}));arcM.frustumCulled=false;arcM.renderOrder=4;scene.add(arcM);
+ a*=smoothstep(.0,.35,vA);if(a<.02)discard;gl_FragColor=vec4(c,a*.94);}`}));arcM.frustumCulled=false;arcM.renderOrder=4;scene.add(arcM);return{arcG,arcP,arcA,mesh:arcM}};const arc0=mkArc();
 const AP=Array.from({length:AN},()=>V()),AC=Array.from({length:AN},()=>V());
-export function updArcs(A){const w=now();let j=0,q=0;for(const[who,bn,off,wd]of ARCS){const act=A[who],b=B[bn];for(let i=0;i<AN;i++){const ti=w-i*.0095;AP[i].copy(act.sample(ti,h=>h.o.p[b].clone().addScaledVector(_d.set(0,-1,0).applyQuaternion(h.o.q[b]),off)));AC[i].copy(act.at(ti))}let alive=act.vis&&act.striking?1:0;
+/* A: {k,a} the fighters that swing; a side left out draws nothing */
+export function updArcs(A,o_=arc0){const{arcG,arcP,arcA}=o_,w=now(),busy=x=>x&&x.vis&&x.striking;if(!(o_.mesh.visible=!!(busy(A.k)||busy(A.a))))return;let j=0,q=0;for(const[who,bn,off,wd]of ARCS){const act=A[who],b=B[bn];if(!busy(act)){j+=AN*6;for(let i=0;i<AN*2;i++)arcA[q++]=0;continue}for(let i=0;i<AN;i++){const ti=w-i*.0095;AP[i].copy(act.sample(ti,h=>h.o.p[b].clone().addScaledVector(_d.set(0,-1,0).applyQuaternion(h.o.q[b]),off)));AC[i].copy(act.at(ti))}let alive=act.vis&&act.striking?1:0;
   for(let i=0;i<AN;i++){const c=AP[i],n=AP[Math.min(i+1,AN-1)],pv=AP[Math.max(i-1,0)],st=c.distanceTo(n);if(st>1.3)alive=0;const sp=pv.distanceTo(n)/(i===0||i===AN-1?.0095:.019),own=sp-AC[i].distanceTo(AC[Math.min(i+1,AN-1)])/.0095*.75;
    _a.copy(pv).sub(n).normalize();_b.copy(camera.position).sub(c);_c.crossVectors(_a,_b).normalize().multiplyScalar(wd*(1-.55*i/AN)*(sp>.5?1:0));arcP[j++]=c.x+_c.x;arcP[j++]=c.y+_c.y;arcP[j++]=c.z+_c.z;arcP[j++]=c.x-_c.x;arcP[j++]=c.y-_c.y;arcP[j++]=c.z-_c.z;const al=alive*inv(who==='a'?6:8,who==='a'?14:18,own);arcA[q++]=al;arcA[q++]=al}}
- arcG.attributes.position.needsUpdate=arcG.attributes.al.needsUpdate=true;arcM.material.uniforms.uT.value=w}
+ arcG.attributes.position.needsUpdate=arcG.attributes.al.needsUpdate=true;o_.mesh.material.uniforms.uT.value=w}
 
 /* ── projectiles ── */
 const crG=new THREE.TorusGeometry(.85,.085,8,40,PI*.95).rotateZ(PI*.025).scale(1,.62,1).rotateX(R).translate(0,0,-.35);

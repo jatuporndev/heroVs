@@ -60,18 +60,20 @@ export const NEEDLE=2.15,needle=new THREE.Group();scene.add(needle);
  const e=part(new THREE.TorusGeometry(.03,.0125,8,18),st,needle,[0,y0-.055,0]);e.scale.set(.8,2.1,1);
  const w=part(new THREE.CylinderGeometry(.0205,.0205,.26,10),toon({rim:.4,paint:`col=rgb(150.,176.,40.);if(fract(p.y*42.+atan(p.z,p.x)*.159)<.3)col=rgb(84.,100.,24.);`}),needle,[0,0,0])}
 hero.push(needle);
-const eyeP=new THREE.Object3D();eyeP.position.y=-.76;needle.add(eyeP);
+export const eyeP=new THREE.Object3D();eyeP.position.y=-.76;needle.add(eyeP);
+const TN=44;
 /* live thread: eye of the needle → slack loop → the other hand, plus a tail left on the wind */
-const TN=44,mkThread=()=>{const p=new Float32Array((TN+1)*4*3),i=[];for(let k=0;k<TN;k++)for(let j=0;j<4;j++){const a=k*4+j,b=k*4+(j+1)%4;i.push(a,b,a+4,b,b+4,a+4)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(i);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:C(LIME).multiplyScalar(1.5)}));m.frustumCulled=false;scene.add(m);return m};
-const threads=[mkThread(),mkThread()];hero.push(...threads);
+export const mkThread=()=>{const p=new Float32Array((TN+1)*4*3),i=[];for(let k=0;k<TN;k++)for(let j=0;j<4;j++){const a=k*4+j,b=k*4+(j+1)%4;i.push(a,b,a+4,b,b+4,a+4)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(i);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:C(LIME).multiplyScalar(1.5)}));m.frustumCulled=false;scene.add(m);return m};
+export const threads=[mkThread(),mkThread()];hero.push(...threads);
 const _t=V(),_u=V(),_n=V();
 function string(m,pts,r=.0055){const c=new THREE.CatmullRomCurve3(pts),a=m.geometry.attributes.position;for(let k=0;k<=TN;k++){c.getPoint(k/TN,_t);c.getTangent(k/TN,_u);_n.set(-_u.z,.001,_u.x).normalize();const q=_u.clone().cross(_n);[[1,0],[0,1],[-1,0],[0,-1]].forEach(([x,y],j)=>a.setXYZ(k*4+j,_t.x+(_n.x*x+q.x*y)*r,_t.y+(_n.y*x+q.y*y)*r,_t.z+(_n.z*x+q.z*y)*r))}a.needsUpdate=true}
 /* aim: unit vector in world space along which the needle points */
 const UP=V(0,1,0);
-export function pose(o,aim,t){spindle.apply(o);const h=o.p[B.haR],e=o.p[B.faR],hl=o.p[B.haL],el=o.p[B.faL];const g=_t.copy(h).sub(e).normalize();needle.position.copy(h).addScaledVector(g,.075);needle.quaternion.setFromUnitVectors(UP,aim.clone().normalize());needle.updateMatrixWorld(true);
- const a=eyeP.getWorldPosition(V()),b=hl.clone().addScaledVector(hl.clone().sub(el).normalize(),.08),w=(k,s)=>Math.sin(t*1.7+k)*s,back=aim.clone().negate();
+export const mkPose=({apply,needle,eye,threads})=>(o,aim,t)=>{apply(o);const h=o.p[B.haR],e=o.p[B.faR],hl=o.p[B.haL],el=o.p[B.faL];const g=_t.copy(h).sub(e).normalize();needle.position.copy(h).addScaledVector(g,.075);needle.quaternion.setFromUnitVectors(UP,aim.clone().normalize());needle.updateMatrixWorld(true);
+ const a=eye.getWorldPosition(V()),b=hl.clone().addScaledVector(hl.clone().sub(el).normalize(),.08),w=(k,s)=>Math.sin(t*1.7+k)*s,back=aim.clone().negate();
  string(threads[0],[a,a.clone().addScaledVector(back,.22).add(V(0,.1+w(0,.03),.06)),a.clone().lerp(b,.3).add(V(w(1,.05),-.42,.1)),a.clone().lerp(b,.68).add(V(w(2,.04),-.34,0)),b.clone().add(V(0,-.09,0)),b]);
- string(threads[1],[a,a.clone().addScaledVector(back,.2).add(V(0,.16,0)),a.clone().addScaledVector(back,.34).add(V(0,.5+w(3,.06),.05)),a.clone().addScaledVector(back,.12).add(V(.05,.72+w(4,.07),0)),a.clone().addScaledVector(back,-.05).add(V(0,.5,w(5,.05))),a.clone().addScaledVector(back,.3).add(V(w(6,.05),.3,0)),a.clone().addScaledVector(back,.75).add(V(0,.5+w(7,.1),0))],.0045)}
+ string(threads[1],[a,a.clone().addScaledVector(back,.2).add(V(0,.16,0)),a.clone().addScaledVector(back,.34).add(V(0,.5+w(3,.06),.05)),a.clone().addScaledVector(back,.12).add(V(.05,.72+w(4,.07),0)),a.clone().addScaledVector(back,-.05).add(V(0,.5,w(5,.05))),a.clone().addScaledVector(back,.3).add(V(w(6,.05),.3,0)),a.clone().addScaledVector(back,.75).add(V(0,.5+w(7,.1),0))],.0045)};
+export const pose=mkPose({apply:o=>spindle.apply(o),needle,eye:eyeP,threads});
 
 /* ── before the ring wakes: cream blouse, plum waistcoat, long skirt, tape round the neck ── */
 const cSpec=[
@@ -116,11 +118,13 @@ const lines=Array.from({length:14},()=>{const m=mkThread();m.visible=false;retur
 export const thread=(a,b,r=.012,sag=0)=>{const m=lines[nl++];if(!m)return;m.visible=true;string(m,[a,a.clone().lerp(b,.5).add(V(0,-sag,0)),b],r)};
 export const coil=(pts,r)=>{const m=lines[nl++];if(m){m.visible=true;string(m,pts,r)}};
 const born=new Map(),DOWN=V(0,-1,0);
-export function needles(fs,pj,w){let n=0;const seen=new Set();for(const f of fs)for(const q of f.nd||[]){const o=pool[n++];if(!o)break;seen.add(q.id);if(!born.has(q.id))born.set(q.id,w);const x=w-born.get(q.id),sh=Math.exp(-x*7)*Math.sin(x*70)*.16,a=q.id*2.4;o.visible=true;o.position.set(q.x,-.16,q.z);o.quaternion.setFromUnitVectors(UP,V(Math.cos(a)*.2+sh,1,Math.sin(a)*.2).normalize())}
- for(const p of pj)if(p.k==='pin'||p.k==='home'){const o=pool[n++];if(!o)break;const d=V(p.fx,0,p.fz);o.visible=true;o.position.set(p.x,1.15+(p.y||0),p.z).addScaledVector(d,.6);o.quaternion.setFromUnitVectors(DOWN,d);if(p.k==='home'){const h=spindle.out.p[B.haL];thread(h.clone(),o.position.clone().addScaledVector(d,-PL),.008,.1)}}
+/* outs: each side's solved skeleton */
+export function needles(fs,pj,w,outs){let n=0;const seen=new Set();for(const f of fs)for(const q of f.nd||[]){const o=pool[n++];if(!o)break;seen.add(q.id);if(!born.has(q.id))born.set(q.id,w);const x=w-born.get(q.id),sh=Math.exp(-x*7)*Math.sin(x*70)*.16,a=q.id*2.4;o.visible=true;o.position.set(q.x,-.16,q.z);o.quaternion.setFromUnitVectors(UP,V(Math.cos(a)*.2+sh,1,Math.sin(a)*.2).normalize())}
+ for(const p of pj)if(p.k==='pin'||p.k==='home'){const o=pool[n++];if(!o)break;const d=V(p.fx,0,p.fz);o.visible=true;o.position.set(p.x,1.15+(p.y||0),p.z).addScaledVector(d,.6);o.quaternion.setFromUnitVectors(DOWN,d);if(p.k==='home'){const h=outs[p.i].p[B.haL];thread(h.clone(),o.position.clone().addScaledVector(d,-PL),.008,.1)}}
  for(;n<pool.length;n++)pool[n].visible=false;for(const k of born.keys())if(!seen.has(k))born.delete(k)}
-const AN=14,aP=new Float32Array(AN*6),aA=new Float32Array(AN*2),aG=new THREE.BufferGeometry(),hist=[];{const ix=[];for(let i=0;i<AN-1;i++){const b=i*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}for(let i=0;i<AN;i++){aA[i*2]=1-i/(AN-1);aA[i*2+1]=(1-i/(AN-1))*.25}aG.setAttribute('position',new THREE.BufferAttribute(aP,3));aG.setAttribute('al',new THREE.BufferAttribute(aA,1));aG.setIndex(ix)}
+const AN=14,mkSweep=(tip,needle)=>{const aP=new Float32Array(AN*6),aA=new Float32Array(AN*2),aG=new THREE.BufferGeometry(),hist=[];{const ix=[];for(let i=0;i<AN-1;i++){const b=i*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}for(let i=0;i<AN;i++){aA[i*2]=1-i/(AN-1);aA[i*2+1]=(1-i/(AN-1))*.25}aG.setAttribute('position',new THREE.BufferAttribute(aP,3));aG.setAttribute('al',new THREE.BufferAttribute(aA,1));aG.setIndex(ix)}
 const arc=new THREE.Mesh(aG,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uA:{value:0}},vertexShader:`attribute float al;varying float v;void main(){v=al;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,fragmentShader:`varying float v;uniform float uA;void main(){float a=v*uA;if(a<.02)discard;gl_FragColor=vec4(mix(vec3(.30,.22,.75),vec3(.95,1.35,.2),smoothstep(.35,.9,v)),a*.6);}`}));arc.frustumCulled=false;arc.renderOrder=4;scene.add(arc);let arcA=0;
-export function sweep(on,dt){if(dt>0){const a=tip.getWorldPosition(V()),b=needle.position.clone().lerp(a,.6);if(hist[0]&&hist[0][0].distanceTo(a)>2.2)hist.length=0;hist.unshift([a,b]);if(hist.length>AN)hist.pop();arcA=on?Math.min(1,arcA+dt*14):Math.max(0,arcA-dt*9)}arc.visible=arcA>.02&&hist.length>2;if(!arc.visible)return;arc.material.uniforms.uA.value=arcA;let j=0;for(let i=0;i<AN;i++){const h=hist[Math.min(i,hist.length-1)];for(const p of h){aP[j++]=p.x;aP[j++]=p.y;aP[j++]=p.z}}aG.attributes.position.needsUpdate=true}
+ return(on,dt)=>{if(dt>0){const a=tip.getWorldPosition(V()),b=needle.position.clone().lerp(a,.6);if(hist[0]&&hist[0][0].distanceTo(a)>2.2)hist.length=0;hist.unshift([a,b]);if(hist.length>AN)hist.pop();arcA=on?Math.min(1,arcA+dt*14):Math.max(0,arcA-dt*9)}arc.visible=arcA>.02&&hist.length>2;if(!arc.visible)return;arc.material.uniforms.uA.value=arcA;let j=0;for(let i=0;i<AN;i++){const h=hist[Math.min(i,hist.length-1)];for(const p of h){aP[j++]=p.x;aP[j++]=p.y;aP[j++]=p.z}}aG.attributes.position.needsUpdate=true}};
+export{mkSweep};export const sweep=mkSweep(tip,needle);
 export const startFrame=()=>{nl=0};export const endFrame=()=>{for(let i=nl;i<lines.length;i++)lines[i].visible=false};
 dress('hero',false);
