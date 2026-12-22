@@ -10,9 +10,9 @@ const dt=1/60,sqrt=Math.sqrt,min=Math.min,max=Math.max,cl=(x,a,b)=>x<a?a:x>b?b:x
 export const PILLARS=Array.from({length:12},(_,i)=>{const a=(i*30-15)*Math.PI/180;return[Math.round(150000*Math.cos(a))/10000,Math.round(150000*Math.sin(a))/10000]});
 
 const fighter=(id,i)=>({id,i,x:0,y:0,z:0,vx:0,vy:0,vz:0,fx:1,fz:0,hp:HP,en:i>=0?30:0,sub:4,gd:100,st:'idle',f:0,mv:'',sn:0,con:0,hc:0,ar:0,
- stun:0,combo:0,cd:0,jug:0,awake:0,used:0,inv:0,pb:0,bb:0,bt:0,dk:0,dx:0,dz:0,th:'',ad:0,bn:0,tot:0,hv:0,hm:0,side:0,wins:0,mx:0,mz:0});
+ stun:0,combo:0,cd:0,jug:0,awake:0,used:0,inv:0,pb:0,bb:0,bt:0,dk:0,dx:0,dz:0,th:'',ad:0,bn:0,tot:0,hv:0,hm:0,side:0,wins:0,mx:0,mz:0,nd:[]});
 export function newGame(a='kite',b='anvil'){const g={t:0,wf:0,ph:'intro',f:0,round:1,time:ROUND,hs:0,slow:0,sp:0,pl:Array(12).fill(1),fs:[fighter(a,0),fighter(b,1)],pj:[],pid:0,cine:null,win:-1,ev:[]};place(g);return g}
-function place(g){const[a,b]=g.fs;for(const f of g.fs){const s=f.i?1:-1;Object.assign(f,{x:s*3.4,y:0,z:0,vx:0,vy:0,vz:0,fx:-s,fz:0,mx:0,mz:0});set(f,'idle')}}
+function place(g){const[a,b]=g.fs;for(const f of g.fs){const s=f.i?1:-1;Object.assign(f,{x:s*3.4,y:0,z:0,vx:0,vy:0,vz:0,fx:-s,fz:0,mx:0,mz:0,nd:[]});set(f,'idle')}}
 function nextRound(g){g.round++;g.ph='intro';g.f=INTRO1-INTRO;g.time=ROUND;g.hs=g.slow=g.sp=0;g.pj=[];g.cine=null;g.win=-1;
  for(const f of g.fs)Object.assign(f,{hp:HP,sub:4,gd:100,awake:0,used:0,combo:0,cd:0,jug:0,inv:0,bb:0,bt:0,en:min(100,max(30,f.en)),con:0,ad:0});place(g)}
 
@@ -60,6 +60,8 @@ function finish(g,w,why){g.ph='ko';g.f=0;g.win=w;g.pj=[];if(w>=0)g.fs[w].wins++;
  if(why==='ko'){g.slow=90;for(const f of g.fs)if(f.hp<=0&&f.st!=='launch'&&f.st!=='down')set(f,'launch',{vx:-f.fx*4,vz:-f.fz*4,vy:5,stun:60})}
  emit(g,'ko',{i:w,why})}
 
+// planted needles are replaced, never edited, so snapshots can share them
+const plant=(g,f,x,z)=>{const r=sqrt(x*x+z*z),k=r>ARENA?ARENA/r:1;f.nd=[...f.nd,{id:++g.pid,x:x*k,z:z*k}].slice(-3);emit(g,'plant',{i:f.i,x:x*k,y:.1,z:z*k})};
 function regen(f){if(f.inv>0)f.inv--;if(f.dk>0)f.dk--;f.sub=min(4,f.sub+1/420);if(f.st!=='guard'&&f.st!=='bstun')f.gd=min(100,f.gd+.28);
  if(f.awake)f.en=min(100,f.en+.1);else f.en=min(100,f.en+.018);
  if(!hurt(f)&&f.st!=='down'&&f.st!=='thrown'){if(f.cd>0&&--f.cd===0)f.combo=0}else f.cd=6}
@@ -96,7 +98,7 @@ function act(g,f,o,inp){const b=btns(inp),[dx,dz]=DIRS[dirOf(inp)],has=dx||dz,c=
  case'throwing':f.vx=f.vz=0;if(c.moves[f.th].spike){const T=c.moves[f.th];
    if(f.f===20){damage(g,f,o,T.dmg*(f.awake?1.15:1));o.x=f.x+f.fx*1.5;o.z=f.z+f.fz*1.5;bound(g,o);o.y=1.2;knock(o,f.fx*2.2,-17,f.fz*2.2);emit(g,'hit',{i:f.i,v:o.i,p:3,dmg:T.dmg,mv:f.th,n:o.combo,x:o.x,y:.9,z:o.z});g.hs=6}
    if(f.f>=23&&f.bb===BTN.H&&T.n){f.bb=0;start(g,f,o,T.n.H);return}if(f.f>=44)set(f,'idle');return}
-  if(f.f===20){const T=c.moves.T;damage(g,f,o,T.dmg*(f.awake?1.15:1));const s=f.id==='kite'?1:-1;knock(o,f.fx*T.kb*s,T.ku,f.fz*T.kb*s);if(s<0){o.x=f.x-f.fx*1.3;o.z=f.z-f.fz*1.3}else{o.x=f.x+f.fx*1.3;o.z=f.z+f.fz*1.3}emit(g,'hit',{i:f.i,v:o.i,p:3,dmg:T.dmg,mv:'T',x:o.x,y:1.2,z:o.z});g.hs=10}if(f.f>=42)set(f,'idle');return;
+  if(f.f===20){const T=c.moves.T;damage(g,f,o,T.dmg*(f.awake?1.15:1));const s=f.id==='anvil'?-1:1;knock(o,f.fx*T.kb*s,T.ku,f.fz*T.kb*s);if(s<0){o.x=f.x-f.fx*1.3;o.z=f.z-f.fz*1.3}else{o.x=f.x+f.fx*1.3;o.z=f.z+f.fz*1.3}emit(g,'hit',{i:f.i,v:o.i,p:3,dmg:T.dmg,mv:'T',x:o.x,y:1.2,z:o.z});g.hs=10}if(f.f>=42)set(f,'idle');return;
  case'thrown':f.vx=f.vz=0;if(f.f>30)set(f,'idle');return;
  default:slide(.8)}}
 function escape(g,f,o){if(f.f<3||f.sub<1||f.hp<=0||g.ph!=='fight'||f.bb!==BTN.D)return false;f.bb=0;f.sub-=1;emit(g,'sub',{i:f.i,x:f.x,y:f.y+.9,z:f.z});
@@ -104,18 +106,21 @@ function escape(g,f,o){if(f.f<3||f.sub<1||f.hp<=0||g.ph!=='fight'||f.bb!==BTN.D)
 function dash(g,f,o,fwd,dx,dz){face(f,o);const s=dx*f.fx+dz*f.fz;set(f,'dash');if(fwd||(!dx&&!dz)||s>.5)f.side=0;else{f.side=s<-.6?2:(dx*f.fz-dz*f.fx)>0?1:-1;f.dx=dx;f.dz=dz;f.inv=9}emit(g,'dash',{i:f.i,id:f.id,side:f.side,x:f.x,y:f.y,z:f.z})}
 function jump(g,f,dx,dz){const c=cfg(f);set(f,'jump');f.vy=c.jump;f.y=.01;f.ad=0;f.vx=dx*c.walk*1.35;f.vz=dz*c.walk*1.35;emit(g,'jump',{i:f.i,id:f.id,x:f.x,y:0,z:f.z})}
 function command(g,f,o,dx,dz){const k=take(f,BTN.U,BTN.T,BTN.S,BTN.H,BTN.L,BTN.J,BTN.D);
- if(k===BTN.L)return start(g,f,o,'L1');if(k===BTN.H)return start(g,f,o,'H1');if(k===BTN.T)return start(g,f,o,'T');if(k===BTN.U)return start(g,f,o,'U');
+ if(k===BTN.L)return start(g,f,o,'L1');if(k===BTN.H)return start(g,f,o,f.nd.length?'RC':'H1');if(k===BTN.T)return start(g,f,o,'T');if(k===BTN.U)return start(g,f,o,'U');
  if(k===BTN.S)return start(g,f,o,dx||dz?'B':'S');if(k===BTN.J){jump(g,f,dx,dz);return true}
  if(k===BTN.D){if(f.dk>0)return false;dash(g,f,o,0,dx,dz);return true}return false}
 function attack(g,f,o,M,dx,dz){const i=f.f,c=cfg(f),hot=i>=M.s&&i<M.s+M.a;
  if(i<=M.track)face(f,o);
  let v=null;for(const[a,b,s]of M.adv||[])if(i>=a&&i<b)v=s;const d=dist(f,o),gap=c.r+cfg(o).r+.12;
- if(v!==null&&!(d<gap+.1)){const q=v*(f.awake?1.1:1);f.vx=f.fx*q;f.vz=f.fz*q}else if(!M.leap||f.y<=0){const k=M.air?.95:.72;f.vx*=k;f.vz*=k}
+ if(M.inv&&i>=M.inv[0]&&i<M.inv[1])f.inv=2;
+ if(v!==null&&(v<0||!(d<gap+.1))){const q=v*(f.awake?1.1:1);f.vx=f.fx*q;f.vz=f.fz*q}else if(!M.leap||f.y<=0){const k=M.air?.95:.72;f.vx*=k;f.vz*=k}
  if(M.leap){const[a,b]=M.leap,n=(b-a)*dt;if(i===a){const q=min(max(0,d-.9),8.5);f.vy=GRAV*n/2;f.y=.01;f.vx=f.fx*q/n;f.vz=f.fz*q/n;emit(g,'jump',{i:f.i,id:f.id,x:f.x,y:0,z:f.z})}if(i>=b){f.y=0;f.vy=0;f.vx*=.5;f.vz*=.5}}
  if(M.blink){if(i===5){f.inv=M.blink+2;emit(g,'vanish',{i:f.i,x:f.x,y:.9,z:f.z})}if(i===M.blink&&vulnerable(o)){const q=c.r+cfg(o).r+.55;f.x=o.x-o.fx*q;f.z=o.z-o.fz*q;f.y=o.y>.8?o.y:0;f.vy=o.y>.8?4:0;bound(g,f);face(f,o);emit(g,'appear',{i:f.i,x:f.x,y:.9+f.y,z:f.z})}}
  if(M.air&&hurt(o)&&i<M.s){f.vx+=(o.x-f.fx*gap*1.1-f.x)*2.2;f.vz+=(o.z-f.fz*gap*1.1-f.z)*2.2;f.vx*=.8;f.vz*=.8;f.vy=max(f.vy,cl((o.y-f.y)*12,-3,15))}
  if(M.multi&&hot&&(i-M.s)%M.multi===0)f.hc=0;
  if(i===M.s){emit(g,'swing',{i:f.i,mv:f.mv,p:M.p,id:f.id});if(M.slam&&f.y<=0)emit(g,'slam',{i:f.i,r:M.slam,x:f.x+f.fx*(M.radial?0:1.5),z:f.z+f.fz*(M.radial?0:1.5)});
+  if(M.plant){const q=min(M.reach||.2,d+.95);plant(g,f,f.x+f.fx*q,f.z+f.fz*q)}
+  if(M.recall){for(const n of f.nd)g.pj.push({id:n.id,i:f.i,k:'home',x:n.x,y:0,z:n.z,fx:0,fz:1,l:PROJ.home.life});emit(g,'recall',{i:f.i,x:f.x,y:1.2,z:f.z,n:f.nd.length});f.nd=[]}
   if(M.proj){const P=PROJ[M.proj];g.pj.push({id:++g.pid,i:f.i,k:M.proj,x:f.x+f.fx*.9,y:f.y,z:f.z+f.fz*.9,fx:f.fx,fz:f.fz,l:P.life});emit(g,'shot',{i:f.i,kind:M.proj,x:f.x,y:f.y+1.1,z:f.z})}}
  // strings, launcher follow-up and cancels open once the move has touched something
  if(M.late&&i<M.late&&(f.bb===BTN.L||f.bb===BTN.H))f.bt=10; // remember the press until the follow-up may start
@@ -147,7 +152,7 @@ function test(f,o){const M=move(f);if(!M||f.hc||f.f<M.s||f.f>=M.s+M.a||M.proj||!
  if(M.radial)return x*x+z*z<(M.radial+R)*(M.radial+R);
  const u=x*f.fx+z*f.fz,w=x*f.fz-z*f.fx;return u>-.35&&u<M.reach+R&&(w<0?-w:w)<M.w+R*.8}
 const facing=(o,f)=>o.fx*(f.x-o.x)+o.fz*(f.z-o.z)>-.2;
-function damage(g,f,o,d){const s=o.combo<3?1:max(.35,1-.09*(o.combo-2));const n=Math.round(d*s);o.hp=max(0,o.hp-n);o.combo++;o.cd=6;o.tot=(o.combo===1?0:o.tot||0)+n;f.en=min(100,f.en+d*.07);o.en=min(100,o.en+d*.05);return n}
+function damage(g,f,o,d){const s=o.combo<3?1:max(.35,1-.09*(o.combo-2));const n=Math.round(d*s*(cfg(o).frail||1));o.hp=max(0,o.hp-n);o.combo++;o.cd=6;o.tot=(o.combo===1?0:o.tot||0)+n;f.en=min(100,f.en+d*.07);o.en=min(100,o.en+d*.05);return n}
 function knock(o,vx,vy,vz){set(o,'launch',{vx,vy,vz,stun:60,bn:0});if(o.y<=0)o.y=.01}
 /* one contact: f's move (or projectile) M against o */
 function land(g,f,o,M,pj){const hx=pj?pj.x:o.x-f.fx*cfg(o).r,hz=pj?pj.z:o.z-f.fz*cfg(o).r,hy=pj?1.1+o.y*.6:o.y+(M.p>1?1.25:1.35)*(cfg(o).h/1.9),at={x:hx,y:hy,z:hz};if(!pj)f.hc=1;
@@ -169,14 +174,14 @@ function land(g,f,o,M,pj){const hx=pj?pj.x:o.x-f.fx*cfg(o).r,hz=pj?pj.z:o.z-f.fz
   if(!pj&&M.air)f.vy=max(f.vy,up*.9)}
  else set(o,'hit',{stun:Math.round(M.hs*max(.6,1-.03*c)),vx:dx*M.kb,vz:dz*M.kb,hv:M.p,hm:M.crumple?2:c&1});
  emit(g,'hit',{i:f.i,v:o.i,p:M.p,dmg:n,mv:pj?'P':f.mv,n:c,...at})}
-function shots(g){const keep=[];for(const p of g.pj){const P=PROJ[p.k];p.x+=p.fx*P.spd*dt;p.z+=p.fz*P.spd*dt;p.l--;const o=g.fs[1-p.i],f=g.fs[p.i],x=o.x-p.x,z=o.z-p.z,R=P.r+cfg(o).r;
-  let dead=p.l<=0||p.x*p.x+p.z*p.z>(ARENA+3)*(ARENA+3);
-  if(!dead&&vulnerable(o)&&x*x+z*z<R*R&&o.y<p.y+P.y1&&o.y+cfg(o).h>p.y+P.y0){land(g,f,o,P,p);dead=true}
+function shots(g){const keep=[];for(const p of g.pj){const P=PROJ[p.k],o=g.fs[1-p.i],f=g.fs[p.i];let got=0;if(P.home){const hx=f.x-p.x,hz=f.z-p.z,hd=sqrt(hx*hx+hz*hz);if(hd<.75)got=1;else{p.fx=hx/hd;p.fz=hz/hd}}p.x+=p.fx*P.spd*dt;p.z+=p.fz*P.spd*dt;p.l--;const x=o.x-p.x,z=o.z-p.z,R=P.r+cfg(o).r;
+  let dead=got||p.l<=0||p.x*p.x+p.z*p.z>(ARENA+3)*(ARENA+3);
+  if(!dead&&!p.h&&vulnerable(o)&&x*x+z*z<R*R&&o.y<p.y+P.y1&&o.y+cfg(o).h>p.y+P.y0){land(g,f,o,P,p);if(P.home)p.h=1;else dead=true}
   if(!dead)for(const q of g.pj)if(q!==p&&q.i!==p.i&&!q.x0&&(q.x-p.x)*(q.x-p.x)+(q.z-p.z)*(q.z-p.z)<1.4){q.x0=p.x0=1;emit(g,'clash',{x:p.x,y:1,z:p.z})}
-  if(!dead&&!p.x0)keep.push(p);else emit(g,'shotend',{id:p.id})}g.pj=keep.filter(p=>!p.x0)}
+  if(!dead&&!p.x0)keep.push(p);else if(P.stick&&!p.x0&&f.id==='spindle')plant(g,f,p.x+p.fx*.6,p.z+p.fz*.6),emit(g,'shotend',{id:p.id});else emit(g,'shotend',{id:p.id})}g.pj=keep.filter(p=>!p.x0)}
 
 /* finishers: the sim owns timing and damage, the renderer owns the choreography */
-function beginCine(g,f,o){let x=(f.x+o.x)/2,z=(f.z+o.z)/2;const r=sqrt(x*x+z*z);if(r>6){x*=6/r;z*=6/r}g.cine={i:f.i,k:f.id,f:0,x,z,ax:f.fx,az:f.fz};g.pj=[];set(f,'cine');set(o,'cine');for(const q of[f,o])q.vx=q.vy=q.vz=q.y=0;emit(g,'ult',{i:f.i,id:f.id,name:CINE[f.id].name})}
+function beginCine(g,f,o){let x=(f.x+o.x)/2,z=(f.z+o.z)/2;const r=sqrt(x*x+z*z);if(r>6){x*=6/r;z*=6/r}g.cine={i:f.i,k:f.id,vk:o.id,f:0,x,z,ax:f.fx,az:f.fz};g.pj=[];set(f,'cine');set(o,'cine');for(const q of[f,o])q.vx=q.vy=q.vz=q.y=0;emit(g,'ult',{i:f.i,id:f.id,name:CINE[f.id].name})}
 function cine(g){const c=g.cine,D=CINE[c.k],f=g.fs[c.i],o=g.fs[1-c.i];c.f++;f.f++;o.f++;
  D.hits.forEach(([t,d,p],n)=>{if(t===c.f){const q=Math.round(d*(f.awake?1.15:1));o.hp=max(0,o.hp-q);o.combo=n+1;o.cd=6;o.tot=(n?o.tot:0)+q;emit(g,'chit',{i:f.i,v:o.i,n,p,dmg:q,kind:c.k,last:n===D.hits.length-1})}});
  if(c.f<D.len)return;

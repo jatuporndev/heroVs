@@ -33,17 +33,21 @@ export function makeBot(i,level='normal',seed=7){
   if(guard>0){guard--;last=0;return pack(BTN.G,0)}
   // punish openings
   const open=o.st==='stagger'||om&&o.f>om.s+om.a+2;
-  if(open&&gap<4&&rnd()<L.agg*.35){if(me.en>=100&&rnd()<L.ult)return tap(BTN.U);return gap<1.1?tap(BTN.L):tap(BTN.D,fw)}
+  if(open&&gap<4&&rnd()<L.agg*.35){if(me.en>=100&&rnd()<L.ult)return tap(BTN.U);return gap<(cfg(me).rng||1.1)?tap(BTN.L):tap(BTN.D,fw)}
   if(me.hp<=HP*.35&&!me.used&&gap>3.5||held&&!me.used&&me.hp<=HP*.35){held=1;last=0;return pack(BTN.C,0)}held=0;
   if(--pt<=0){const r=rnd();pt=L.think+(rnd()*L.think*1.5|0);if(rnd()<.35)strafe=-strafe;
    if(gap>4.5)plan=r<.25?'shot':r<.25+L.agg*.5?'rush':me.en<60&&r<.85?'charge':'walk';
-   else if(gap>1.25)plan=r<L.agg*.55?'rush':r<.62?'step':r<.72?'shot':r<.8&&me.en>=30?'blink':r<.88?'jump':'strafe';
+   else if(gap>(cfg(me).rng||1.25))plan=r<L.agg*.55?'rush':r<.62?'step':r<.72?'shot':r<.8&&me.en>=30?'blink':r<.88?'jump':'strafe';
    else plan=(o.st==='guard'||o.st==='bstun')&&r<.45?'throw':r<L.agg?'jab':r<L.agg+.1?'heavy':r<L.agg+.16?'back':'strafe'}
+  const J=cfg(me).rng||1.1;
+  // needles standing behind the opponent are worth calling home
+  if(me.nd.length&&me.st==='idle'){let q=0;for(const n of me.nd){const ax=me.x-n.x,az=me.z-n.z,L2=ax*ax+az*az||1,t=((op.x-n.x)*ax+(op.z-n.z)*az)/L2,ex=n.x+ax*t-op.x,ez=n.z+az*t-op.z;if(t>.05&&t<1&&ex*ex+ez*ez<.6)q++}if(q&&rnd()<L.agg*.05*q*(o.st==='idle'?1:1.6))return tap(BTN.H)}
+  if(me.id==='spindle'){if(plan==='blink'&&gap>2.2)plan='shot';if(plan==='shot'&&me.nd.length>2)plan='strafe';if(gap<1&&me.en>=18&&rnd()<L.agg*.03)return tap(BTN.S,bk)}
   const once=(b,dir)=>{plan='strafe';return tap(b,dir)};
   switch(plan){
    case'shot':return me.en>=22?once(BTN.S,0):once(BTN.D,fw);
    case'blink':return once(BTN.S,fw);
-   case'rush':if(me.st==='dash')return gap<1.6?once(rnd()<.6?BTN.L:rnd()<.5?BTN.T:BTN.H,fw):pack(0,fw);if(gap<1.1){plan='jab';return 0}return tap(BTN.D,fw);
+   case'rush':if(me.st==='dash')return gap<J+.5?once(rnd()<.6?BTN.L:rnd()<.5?BTN.T:BTN.H,fw):pack(0,fw);if(gap<J){plan='jab';return 0}return tap(BTN.D,fw);
    case'charge':last=0;return pack(BTN.C,0);
    case'throw':return once(BTN.T,0);
    case'jab':return once(BTN.L,0);
@@ -52,4 +56,4 @@ export function makeBot(i,level='normal',seed=7){
    case'step':return once(BTN.D,sd);
    case'back':return once(BTN.D,bk);
    case'walk':case'step2':last=0;return pack(0,fw);
-   default:last=0;return pack(0,gap>3?fw:gap<.7?bk:sd)}}}
+   default:last=0;return pack(0,gap>(me.id==='spindle'?4.5:3)?fw:gap<(me.id==='spindle'?1.5:.7)?bk:sd)}}}

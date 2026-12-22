@@ -40,15 +40,36 @@ export const CHARS={
   T:m({s:9,a:3,r:24,dmg:142,reach:1.75,w:.8,y1:1.8,adv:[[2,10,5]],grab:1,p:3,st:4,kb:12,ku:7}),
   S:m({s:20,a:1,r:22,dmg:66,reach:0,cost:22,proj:'wave',track:18,slam:1.5}),
   B:m({s:40,a:3,r:26,dmg:98,reach:0,radial:3.1,y0:-1,y1:1.4,cost:30,leap:[8,40],kb:11,ku:8,g:36,p:3,st:12,armor:[4,40],slam:3,track:8}),
-  U:m({s:20,a:26,r:32,dmg:0,reach:1.9,w:.9,y1:2.3,cost:100,ult:1,g:60,bs:28,adv:[[20,46,17]],track:46,p:3,armor:[4,46]})}}};
+  U:m({s:20,a:26,r:32,dmg:0,reach:1.9,w:.9,y1:2.3,cost:100,ult:1,g:60,bs:28,adv:[[20,46,17]],track:46,p:3,armor:[4,46]})}},
+ // Keeps you at the end of a needle. plant leaves one standing in the floor (three at most); recall calls them all home through whoever is in between.
+ spindle:{name:'Spindle',r:.4,h:2.05,walk:3.6,run:8.2,jump:9.6,dash:17.5,back:14,frail:1.04,rng:2,moves:{
+  L1:m({s:8,a:3,r:12,dmg:30,reach:2.35,w:.45,adv:[[2,9,3]],hs:20,n:{L:'L2',H:'TH'}}),
+  L2:m({s:8,a:3,r:13,dmg:32,reach:2.3,w:.8,adv:[[2,9,3.5]],hs:21,n:{L:'L3',H:'PN'}}),
+  L3:m({s:12,a:4,r:19,dmg:62,reach:2.4,w:.7,y1:2.6,adv:[[3,12,4]],kb:12,ku:4.8,g:18,p:3,st:10,plant:1}),
+  TH:m({s:10,a:4,r:15,dmg:36,reach:3.9,w:.55,hs:27,kb:-15,g:10,p:2,st:6,n:{L:'CT'},hit:1,thread:1}),
+  CT:m({s:8,a:4,r:18,dmg:70,reach:2.2,w:.9,adv:[[1,8,4]],kb:14,ku:5,g:18,p:3,st:11}),
+  PN:m({s:10,a:3,r:16,dmg:42,reach:2.4,w:.6,adv:[[2,11,4]],hs:40,kb:.4,g:12,p:2,st:8,plant:1,crumple:1,n:{H:'RC'}}),
+  RC:m({s:9,a:2,r:19,dmg:0,reach:0,recall:1,p:2}),
+  H1:m({s:16,a:5,r:21,dmg:72,reach:2.6,w:1.25,adv:[[6,16,5]],kb:12,ku:4.6,g:30,p:3,st:10,bs:18,track:12}),
+  A1:m({air:1,s:7,a:3,r:12,dmg:28,reach:2.1,y0:-1.2,y1:2.4,kb:3,ku:4.6}),
+  A3:m({air:1,s:12,a:6,r:16,dmg:62,reach:2,y0:-1.6,y1:2.2,kb:4,ku:-16,g:20,p:3,st:11}),
+  DA:m({s:8,a:6,r:19,dmg:50,reach:2.4,adv:[[0,13,13]],kb:11,ku:4.5,g:16,p:2,st:8}),
+  T:m({s:9,a:3,r:24,dmg:108,reach:1.6,y1:1.7,adv:[[1,10,5]],grab:1,p:3,st:4,kb:10,ku:6}),
+  S:m({s:14,a:1,r:17,dmg:50,reach:0,cost:13,proj:'pin',track:14}),
+  B:m({s:6,a:1,r:22,dmg:0,reach:0,cost:18,adv:[[6,21,-19]],inv:[3,20],plant:1,track:6}),
+  U:m({s:17,a:22,r:32,dmg:0,reach:2.4,w:.7,cost:100,ult:1,g:55,bs:26,adv:[[17,39,21]],track:39,p:3})}}};
 // What the menus teach. test/sim.test.js plays every one of these, so the list cannot drift from the frame data.
 export const COMBOS={
  kite:{style:'สายลอย เร็วและต่อยาว',list:[['JJJJJ','รัวแล้วเตะปลิว'],['JKJJJK','เตะลอย ต่อกลางอากาศ'],['JJKJJ','วาร์ปไขว้หลัง รัวต่อ'],['JJKKJJJK','วาร์ปแล้วเตะลอย']]},
- anvil:{style:'สายจับ ทุบและกระแทก',list:[['JJJ','ต่อยแล้วทุบพื้น'],['JKKK','ชกพับ จับฟาด หวดปลิว'],['JJKK','ดันยาว หวดใส่เสา'],['JJKJ','ดันยาว ทุบพื้น']]}};
+ anvil:{style:'สายจับ ทุบและกระแทก',list:[['JJJ','ต่อยแล้วทุบพื้น'],['JKKK','ชกพับ จับฟาด หวดปลิว'],['JJKK','ดันยาว หวดใส่เสา'],['JJKJ','ดันยาว ทุบพื้น']]},
+ spindle:{style:'สายคุมระยะ ปักเข็มแล้วเรียกกลับ',list:[['JJJ','แทงไกล แล้วปักเข็ม'],['JKJ','เกี่ยวเข้ามา ฟันสวน'],['JJKK','เย็บติดพื้น เรียกเข็มแทงหลัง'],['K','มีเข็มปักอยู่: เรียกกลับ']]}};
 export const PROJ={
  crescent:{spd:19,life:75,r:.7,y0:.2,y1:1.8,dmg:52,g:12,hs:22,bs:14,kb:6,ku:0,st:6,p:2},
- wave:{spd:12.5,life:75,r:.85,y0:-.2,y1:.8,dmg:66,g:22,hs:20,bs:18,kb:4,ku:8,st:7,p:3,hop:1}};
+ wave:{spd:12.5,life:75,r:.85,y0:-.2,y1:.8,dmg:66,g:22,hs:20,bs:18,kb:4,ku:8,st:7,p:3,hop:1},
+ pin:{spd:25,life:34,r:.4,y0:.5,y1:1.9,dmg:50,g:10,hs:22,bs:14,kb:4,ku:0,st:6,p:2,stick:1},
+ home:{spd:27,life:90,r:.5,y0:.2,y1:2,dmg:50,g:12,hs:24,bs:14,kb:3,ku:5.6,st:6,p:2,home:1}};
 // Cinematic finishers: length in frames, [frame, damage, weight] hits
 export const CINE={
  kite:{name:'Cyclone Blitz',end:-2.2,len:250,hits:[[62,18,2],[92,26,2],[108,26,2],[124,26,2],[140,26,2],[156,30,2],[196,148,3]]},
- anvil:{name:'Forgefall',end:-.2,len:250,hits:[[14,20,2],[58,70,3],[88,70,3],[186,160,3]]}};
+ anvil:{name:'Forgefall',end:-.2,len:250,hits:[[14,20,2],[58,70,3],[88,70,3],[186,160,3]]},
+ spindle:{name:'Final Stitch',end:-2.4,len:250,hits:[[14,20,2],[52,24,2],[76,24,2],[100,24,2],[124,28,2],[190,176,3]]}};

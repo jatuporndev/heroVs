@@ -1,0 +1,61 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "herovs": {
+      "lobby": {
+        ".read": "auth != null",
+        ".indexOn": "at",
+        "$code": {
+          ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && root.child('herovs/rooms/' + $code + '/host').val() === auth.uid) || (data.child('uid').val() === auth.uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['at','uid'])",
+          "at": { ".validate": "newData.val() === now" },
+          "uid": { ".validate": "newData.val() === auth.uid" },
+          "$x": { ".validate": false }
+        }
+      },
+      "rooms": {
+        "$code": {
+          ".read": "auth != null && (!data.exists() || !data.child('guest').exists() || data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid)",
+          ".write": "auth != null && (((!data.exists() || data.child('at').val() < now - 43200000) && newData.child('host').val() === auth.uid && !newData.child('guest').exists()) || (data.child('host').val() === auth.uid && !newData.exists()))",
+          ".validate": "$code.matches(/^[A-Z2-9]{5}$/) && newData.hasChildren(['at','host'])",
+          "at": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+          "host": { ".validate": "newData.val() === auth.uid || newData.val() === data.val()" },
+          "guest": {
+            ".write": "auth != null && data.parent().child('host').exists() && ((!data.exists() && newData.val() === auth.uid && data.parent().child('host').val() !== auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+            ".validate": "newData.isString() && newData.val().length < 129"
+          },
+          "p": {
+            "$i": {
+              ".write": "auth != null && (($i === '0' && data.parent().parent().child('host').val() === auth.uid) || ($i === '1' && data.parent().parent().child('guest').val() === auth.uid))",
+              ".validate": "($i === '0' || $i === '1') && newData.hasChildren(['hero','ready'])",
+              "hero": { ".validate": "newData.isString() && newData.val().matches(/^(kite|anvil|spindle)$/) && newData.val() !== newData.parent().parent().child($i === '0' ? '1' : '0').child('hero').val()" },
+              "ready": { ".validate": "newData.isBoolean()" },
+              "$x": { ".validate": false }
+            }
+          },
+          "sdp": {
+            "$i": {
+              ".write": "auth != null && (($i === '0' && data.parent().parent().child('host').val() === auth.uid) || ($i === '1' && data.parent().parent().child('guest').val() === auth.uid))",
+              ".validate": "($i === '0' || $i === '1') && newData.hasChildren(['to','s'])",
+              "to": { ".validate": "newData.isString() && newData.val().length < 129" },
+              "s": { ".validate": "newData.isString() && newData.val().length < 8000" },
+              "$x": { ".validate": false }
+            }
+          },
+          "relay": {
+            "$i": {
+              ".write": "auth != null && (($i === '0' && data.parent().parent().child('host').val() === auth.uid) || ($i === '1' && data.parent().parent().child('guest').val() === auth.uid))",
+              ".validate": "($i === '0' || $i === '1') && newData.isString() && newData.val().length < 400"
+            }
+          },
+          "go": {
+            ".write": "auth != null && data.parent().child('host').val() === auth.uid",
+            ".validate": "newData.hasChildren(['n','a','b']) && newData.child('n').isNumber() && (!data.exists() || newData.child('n').val() > data.child('n').val()) && newData.child('a').isString() && newData.child('a').val().length < 20 && newData.child('b').isString() && newData.child('b').val().length < 20"
+          },
+          "$x": { ".validate": false }
+        }
+      }
+    }
+  }
+}

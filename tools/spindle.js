@@ -1,0 +1,21 @@
+// Dev only: /tools/spindle.html?form=hero|civ&view=full|face|back|trio
+import * as R from '/src/render/view.js';
+import * as S from '/src/render/spindle.js';
+import {solveRig,newOut,DIM,X} from '/src/render/rig.js';
+import {V} from '/src/render/math.js';
+import {U} from '/src/render/gfx.js';const OW=U.ow;
+const D=R.debug,out=newOut();R.setQuality('high');await R.warm();
+const F=(id,i,x,z)=>({id,i,x,y:0,z,fx:.25,fz:.97,vx:0,vy:0,vz:0,st:'idle',sn:1,F:0,f:0,mv:'',awake:0,hp:1000});
+window.show=(form='hero',view='full',t=2)=>{const h=form==='hero',tr=view==='trio';const v={fs:[F('kite',0,tr?-1.5:-60,0),F('anvil',1,tr?1.75:60,0)],pj:[],cine:null,intro:null,ko:null,win:null,title:null};S.form(h);
+ const root={x:0,y:0,z:0,yaw:h?(view==='face'?.35:view==='back'?.5:1.15):.25};for(let i=0;i<20;i++)R.render(v,.03);const p=h?S.STAND.hero:S.STAND.civ;solveRig(DIM.spindle,root,p,null,out);S.pose(out,V(.12,-.16,1).applyAxisAngle(V(0,1,0),root.yaw),t);
+ S.small.position.copy(out.p[9]).add(V(.0,-.02,.09));S.small.rotation.set(1.1,0,.5);
+ const c=D.camera,hd=out.p[3];const cam={full:[[.6,1.35,5.4],[.15,1.05,0],32],face:[[hd.x+.5,hd.y+.1,hd.z+1.25],[hd.x,hd.y+.02,hd.z],32],back:[[-2.3,1.5,-3.9],[0,1.05,0],32],trio:[[0,1.5,7],[.1,1.1,0],36],chest:[[.6,1.6,1.9],[0,1.5,0],32]}[view];
+ c.position.set(...cam[0]);c.lookAt(...cam[1]);c.fov=cam[2];c.updateProjectionMatrix();c.updateMatrixWorld();OW.value=Math.hypot(c.position.x-cam[1][0],c.position.y-cam[1][1],c.position.z-cam[1][2])*Math.tan(cam[2]*Math.PI/360)*.0052;D.comp.render()};
+const c=document.createElement('canvas');
+window.board=l=>{const e=D.renderer.domElement,n=l.length;c.width=innerWidth;c.height=innerHeight;c.style.cssText='position:fixed;inset:0;width:100%;height:100%';const x=c.getContext('2d'),w=c.width/n;l.forEach(([f,v],i)=>{show(f,v);const s=e.height/c.height,sw=w*s;x.drawImage(e,(e.width-sw)/2,0,sw,e.height,i*w,0,w,c.height)});document.body.append(c)};
+const q=new URLSearchParams(location.search);let f=q.get('form')||'hero',vw=q.get('view')||'full',spin=true;
+document.body.insertAdjacentHTML('beforeend','<p>1 ก่อนแปลงร่าง · 2 หลังแปลงร่าง · 3 เทียบขนาดกับ Kite และ Anvil · Space หยุดหมุน</p>');
+let a=0,l=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-l)/1000);l=t;if(!spin||window.hold)return;a+=dt*.5;turn(a,t/1000)};
+const turn=(a,t)=>{S.pose(out,V(.12,-.16,1).applyAxisAngle(V(0,1,0),f==='hero'?1.15:.25),t);const c=D.camera,r=vw==='trio'?7:5.2,b=vw==='trio'?Math.sin(a)*.8:a;c.position.set(Math.sin(b)*r,1.45,Math.cos(b)*r);c.lookAt(0,1.05,0);c.updateMatrixWorld();U.time.value=t;D.comp.render()};
+const go=()=>{show(f,vw);a=0};addEventListener('keydown',e=>{if(e.key==='1')f='civ',vw='full';else if(e.key==='2')f='hero',vw='full';else if(e.key==='3')f='hero',vw='trio';else if(e.key===' '){spin=!spin;return}else return;go()});
+go();requestAnimationFrame(loop);window.ready=1;

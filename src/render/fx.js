@@ -23,7 +23,7 @@ float s=aA.z*(.35+.65*(1.-pow(1.-vAge,3.)))*1.15*smoothstep(1.6,5.,-mv.z);float 
 vFog=smoothstep(45.,360.,-mv.z);gl_Position=projectionMatrix*mv;}`;
 
 export const pU={uW:{value:0},uSun:{value:SUN},uTint:{value:C('#fff')},uFogC:{value:HZ.clone()}};
-const FRAG_S=`varying vec2 vU;varying float vAge,vC,vSeed,vFog;varying vec3 vL;void main(){float d=length(vU*vec2(.9,1.));float a=smoothstep(1.,.1,d);vec3 c=vC>.5?vec3(2.6,.28,1.05):vec3(3.,1.25,.28);gl_FragColor=vec4(mix(c,vec3(3.),smoothstep(.6,1.,a)*.6)*a*(1.-vAge*vAge),1.);}`;
+const FRAG_S=`varying vec2 vU;varying float vAge,vC,vSeed,vFog;varying vec3 vL;void main(){float d=length(vU*vec2(.9,1.));float a=smoothstep(1.,.1,d);vec3 c=vC>1.5?vec3(1.5,2.3,.25):vC>.5?vec3(2.6,.28,1.05):vec3(3.,1.25,.28);gl_FragColor=vec4(mix(c,vec3(3.),smoothstep(.6,1.,a)*.6)*a*(1.-vAge*vAge),1.);}`;
 const FRAG_M=`varying vec2 vU;varying float vAge,vC,vSeed,vFog;varying vec3 vL;uniform vec3 uTint,uFogC;${NOISE}
   void main(){float l=-9.,best=9.;float sh=1.-smoothstep(.35,1.,vAge);for(int i=0;i<6;i++){float f=float(i),h=fract(sin(f*12.9+vSeed*78.2)*4375.5);float an=f*1.2566+vSeed*6.28;vec2 c=i==5?vec2(0.):vec2(cos(an),sin(an))*(.36+.16*h);float R=(i==5?.6:.3+.2*h)*(i==5?sh:clamp(sh*(1.25-.5*h),0.,1.));if(R<.02)continue;float e=length(vU-c)/R;if(e<best){best=e;l=dot((vU-c)/R,vL.xy)*.38+dot(vU,vL.xy)*.95;}}if(best>1.)discard;
   vec3 hi=pow(vec3(.95,.87,.68),vec3(2.2)),lo=pow(vec3(.70,.60,.43),vec3(2.2)),dk=pow(vec3(.50,.46,.38),vec3(2.2));vec3 c=l>-.05?hi:(l>-.62?lo:dk);if(vC>.5)c=hi*1.15;c=mix(c*uTint,uFogC,vFog);gl_FragColor=vec4(c,1.);}`;
@@ -66,8 +66,8 @@ const addMat=(fs,u={})=>new THREE.ShaderMaterial({transparent:true,depthWrite:fa
 const ringG=new THREE.CylinderGeometry(1,.9,.1,72,1,true),dG=new THREE.SphereGeometry(1,48,24),starG=new THREE.PlaneGeometry(2,2);
 const pool=(n,mk)=>({i:0,l:Array.from({length:n},()=>{const m=mk();m.visible=false;m.frustumCulled=false;scene.add(m);return{m,w:-99,d:1}}),next(){this.i=(this.i+1)%this.l.length;const o=this.l[this.i];o.w=now();return o}});
 const RING=pool(8,()=>{const m=new THREE.Mesh(ringG,addMat(`float n=n3(vec3(vU.x*60.,vU.y*2.,1.));gl_FragColor=vec4(vec3(1.2,1.02,.74)*pow(clamp(1.-vU.y,0.,1.),1.6)*(.5+n)*uA*.34,1.);`));m.renderOrder=5;return m});
-const DOME=pool(4,()=>{const m=new THREE.Mesh(dG,addMat(`float f=1.-abs(dot(normalize(vN),normalize(vP)));vec3 c=uC>.5?vec3(1.6,.3,.9):vec3(1.5,.8,.35);gl_FragColor=vec4(c*pow(clamp(f,0.,1.),3.)*uA*1.4,1.);`));m.renderOrder=5;return m});
-const STAR=pool(10,()=>{const m=new THREE.Mesh(starG,addMat(`vec2 p=vU*2.-1.;float r=length(p),a=atan(p.y,p.x);float k=n3(vec3(cos(a)*3.2,sin(a)*3.2,uC*9.));float sp=pow(abs(sin(a*4.+k*5.)),5.);float e=.2+.75*sp*k*1.4;float v=smoothstep(e,e*.45,r);if(v<.01)discard;vec3 c=mod(uC,2.)>.99?vec3(2.4,.35,1.):vec3(2.5,1.25,.35);gl_FragColor=vec4(mix(c,vec3(2.6),smoothstep(.55,1.,v))*uA*v,1.);`));m.material.depthTest=false;m.renderOrder=7;return m});
+const DOME=pool(4,()=>{const m=new THREE.Mesh(dG,addMat(`float f=1.-abs(dot(normalize(vN),normalize(vP)));vec3 c=uC>1.5?vec3(.42,.66,.14):uC>.5?vec3(1.6,.3,.9):vec3(1.5,.8,.35);gl_FragColor=vec4(c*pow(clamp(f,0.,1.),3.)*uA*1.4,1.);`));m.renderOrder=5;return m});
+const STAR=pool(10,()=>{const m=new THREE.Mesh(starG,addMat(`vec2 p=vU*2.-1.;float r=length(p),a=atan(p.y,p.x);float k=n3(vec3(cos(a)*3.2,sin(a)*3.2,uC*9.));float sp=pow(abs(sin(a*4.+k*5.)),5.);float e=.2+.75*sp*k*1.4;float v=smoothstep(e,e*.45,r);if(v<.01)discard;vec3 c=uC>1.5?vec3(1.5,2.3,.3):mod(uC,2.)>.99?vec3(2.4,.35,1.):vec3(2.5,1.25,.35);gl_FragColor=vec4(mix(c,vec3(2.6),smoothstep(.55,1.,v))*uA*v,1.);`));m.material.depthTest=false;m.renderOrder=7;return m});
 export const shock=(p,r,d=.7)=>{const o=RING.next();o.r=r;o.d=d;o.m.position.copy(p);o.y=p.y},dome=(p,r,d=.6,c=0)=>{const o=DOME.next();o.r=r;o.d=d;o.m.position.copy(p);o.m.material.uniforms.uC.value=c};
 export const star=(p,s,c=0)=>{const o=STAR.next();o.r=s;o.d=.13+s*.03;o.m.position.copy(p);o.m.material.uniforms.uC.value=c;o.rot=rnd(0,6)};
 /* cracks painted into the paving, plus slabs that tilt up around them */
@@ -125,6 +125,7 @@ const crG=new THREE.TorusGeometry(.85,.085,8,40,PI*.95).rotateZ(PI*.025).scale(1
 const cres=[0,1,2].map(()=>{const g=new THREE.Group();for(const[s,c]of[[1,'#ff2e84'],[.86,'#fff3dc'],[.74,'#8fe6c4']]){const m=new THREE.Mesh(crG,new THREE.MeshBasicMaterial({color:C(c).multiplyScalar(s===1?2.4:1.3)}));m.scale.set(s,s,s);g.add(m)}g.visible=false;scene.add(g);return g});
 const lastSlab=new Map();
 export function updShots(list,dt){let n=0;for(const p of list){if(p.k==='crescent'){const g=cres[n++];if(!g)continue;g.visible=true;g.position.set(p.x,1.12+p.y,p.z);g.rotation.set(0,Math.atan2(p.fx,p.fz),.35);if(Math.random()<dt*70)sparks(g.position,1,{s:3,c:1,g:1})}
+  else if(p.k==='pin'||p.k==='home'){if(Math.random()<dt*50)sparks(V(p.x,1.15,p.z),1,{s:2,c:2,g:1,size:.03})}
   else{const q=lastSlab.get(p.id);if(!q||Math.hypot(p.x-q.x,p.z-q.z)>.55){lastSlab.set(p.id,{x:p.x,z:p.z});const a=Math.atan2(p.fz,p.fx);for(const s of[-1,0,1])raiseSlab(p.x-p.fz*s*.45,p.z+p.fx*s*.45,a+PI,rnd(.4,.62)*(s?.75:1.15),1.1,0,rnd(.8,1.15));dust(V(p.x,.1,p.z),4,{s:2.2,size:.6,up:3});sparks(V(p.x,.3,p.z),4,{s:6,dir:V(0,5,0)});chunks(V(p.x,.1,p.z),2,{s:2,up:6})}}}
  for(;n<3;n++)cres[n].visible=false}
 

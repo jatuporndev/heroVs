@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Two players</title><style>body{margin:0;display:flex;background:#000}iframe{flex:1;height:100vh;border:0}</style>
+<iframe name="a" src="/?gfx=low"></iframe><iframe name="b" src="/?gfx=low"></iframe>
+<script>
+// Dev only: both sides of an online match in one page. Run vite with VITE_FIREBASE_EMULATOR=1 and the emulators.
+window.w=i=>frames[i];window.q=(i,s)=>w(i).document.querySelector(s);window.tap=(i,s)=>q(i,s).click();window.at=i=>[...w(i).document.querySelectorAll('.screen')].find(e=>!e.hidden)?.id||'fight';
+window.until=async(f,ms=15000)=>{const t=performance.now();while(!f()){if(performance.now()-t>ms)throw Error('timed out: '+f+' '+at(0)+'/'+at(1));await new Promise(r=>setTimeout(r,60))}return Math.round(performance.now()-t)};
+window.key=(i,c,d=true)=>w(i).dispatchEvent(new (w(i).KeyboardEvent)(d?'keydown':'keyup',{code:c,key:c}));
+/* button mashing for both sides */
+window.mash=()=>{const K=['KeyJ','KeyJ','KeyJ','KeyK','KeyL','KeyI','KeyO','KeyU','Space','ShiftLeft','KeyW','KeyD','KeyA'];return setInterval(()=>{for(const i of[0,1]){const k=K[Math.random()*K.length|0];key(i,k);setTimeout(()=>key(i,k,false),60+Math.random()*250)}},90)};
+</script>

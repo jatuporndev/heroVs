@@ -162,6 +162,6 @@ const ghosts=[1,2,3].map(k=>{const bones=BN.map(()=>{const b=new THREE.Bone();b.
 const SN=16,scG=new THREE.BufferGeometry(),scP=new Float32Array(2*SN*6);{const ix=[];for(let r=0;r<2;r++)for(let i=0;i<SN-1;i++){const b=(r*SN+i)*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}scG.setAttribute('position',new THREE.BufferAttribute(scP,3));scG.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(2*SN*6),3));scG.setIndex(ix)}
 const scarf=new THREE.Mesh(scG,toon({color:'#ff2e84',side:THREE.DoubleSide,rim:.2,emissive:'#ff2e84',ei:.16}));scarf.castShadow=true;scarf.frustumCulled=false;scene.add(scarf);
 const collar=part(new THREE.TorusGeometry(.066,.026,10,20),toon({color:'#ff2e84',emissive:'#ff2e84',ei:.16}),kite.at('chest'),[0,.235,.0],[R-.15,0,0]);
-export {kite,anvil,kHeadM,headM,eyeMat,lavaM,GEAR,kiteC,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,ghosts,SN,scG,scP,scarf,collar,_one};
+export {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat,kite,anvil,kHeadM,headM,eyeMat,lavaM,GEAR,kiteC,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,ghosts,SN,scG,scP,scarf,collar,_one};
 // updForm() drives visibility each frame; `show` is the master switch for vanishing.
 kite.show=anvil.show=true;

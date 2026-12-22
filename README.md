@@ -6,10 +6,11 @@
 npm install
 npm run dev      # เล่นที่ http://localhost:5173
 npm test         # ทดสอบ simulation (บอทสู้กันจนจบแมตช์, ความเหมือนกันทุกเครื่อง, คอมโบ)
+npm run test:rules  # ทดสอบกฎ Firebase กับ emulator (ต้องมี Java)
 npm run build    # ไฟล์พร้อมขึ้นโฮสต์อยู่ใน dist/
 ```
 
-ตัวช่วยตอนพัฒนา: `?demo=1` ให้บอทเล่นทั้งสองฝั่ง, `?gfx=low|med|high` บังคับระดับกราฟิก, `tools/sheet.js` วางเฟรมของท่าเป็น contact sheet
+ตัวช่วยตอนพัฒนา: `?demo=1` ให้บอทเล่นทั้งสองฝั่ง, `?gfx=low|med|high` บังคับระดับกราฟิก, `tools/sheet.js` และ `tools/shots.js` วางเฟรมของท่าเป็น contact sheet, `tools/pair.html` เล่นออนไลน์สองฝั่งในหน้าเดียว (ใช้ emulator และ `VITE_FIREBASE_EMULATOR=1`)
 
 ## ลำดับหน้าจอ
 
@@ -24,12 +25,15 @@ npm run build    # ไฟล์พร้อมขึ้นโฮสต์อย�
 | `src/sim/` | กติกาเกมล้วน ๆ ไม่มี three.js: `moves.js` คือ frame data (ปรับสมดุลที่นี่), `game.js` เดินเกมทีละ tick, `bot.js` บอท, `input.js` รูปแบบ input |
 | `src/render/` | อ่าน state แล้ววาด: `anim.js` ท่าทางและฉากไม้ตาย, `fx.js` เอฟเฟกต์, `camera.js`, `view.js` แสงและระดับกราฟิก |
 | `src/tutorial.js` | ขั้นตอนบทฝึกและคู่ซ้อม |
+| `src/net/` | `rollback.js` เดินเกมออนไลน์และย้อนเฟรม, `online.js` ห้อง จับคู่ WebRTC |
 | `src/audio/` | เสียงสังเคราะห์ใน Web Worker |
 | `src/ui/` | HUD และเมนู |
 
-## ต่อออนไลน์ด้วย Firebase ทีหลัง
+## ออนไลน์
 
-- simulation เดินที่ 60 tick/วินาที ใช้ input เป็นเลขจำนวนเต็ม 1 ตัวต่อคนต่อ tick ไม่ใช้เวลาเครื่อง ไม่สุ่ม และไม่ใช้ตรีโกณระหว่างเกม
-- state เป็น JSON ล้วน จึงเก็บและย้อนเฟรม (rollback) ได้ มีเทสต์ยืนยันว่า input เดียวกันให้ผลเดียวกันแม้ผ่าน JSON
-- จุดเสียบคือ `src[1]` ใน `src/main.js` (ตอนนี้เป็นบอท) เปลี่ยนเป็นแหล่ง input จากเครือข่าย
-- แนะนำใช้ Firebase สำหรับล็อกอิน ห้อง และจับคู่ แล้วส่ง input ระหว่างผู้เล่นผ่าน WebRTC DataChannel โดยใช้ Realtime Database แลก signaling การส่ง input ทุก tick ผ่าน database ตรง ๆ จะหน่วงเกินไปสำหรับเกมต่อสู้
+- คัดลอก `.env.example` เป็น `.env` แล้วใส่ค่า Firebase บน Vercel ใช้ Import .env ใน Settings → Environment Variables แล้ว deploy ใหม่
+- ใน Firebase ต้องเปิด Realtime Database และ Authentication แบบ Anonymous
+- กฎอยู่ใน `database.rules.json` ขึ้นด้วย `firebase deploy --only database` ข้อมูลของเกมอยู่ใต้ `herovs/` เท่านั้น กฎชุดเดิมของโปรเจกต์เก็บไว้ที่ `reference/old-database-rules.json`
+- ปุ่มกดส่งตรงระหว่างเบราว์เซอร์ผ่าน WebRTC ถ้าต่อตรงไม่ได้จะผ่าน Realtime Database (หน่วงกว่า)
+- แต่ละเครื่องเดินเกมทันทีด้วยปุ่มของตัวเอง เดาปุ่มอีกฝั่ง แล้วย้อนเฟรมแก้เมื่อเดาผิด จึงห้ามใส่เวลา การสุ่ม หรือตรีโกณใน `src/sim/`
+- ห้องหนึ่งใช้ฮีโร่ซ้ำกันไม่ได้ เพราะมีโมเดลตัวละหนึ่งชุด
