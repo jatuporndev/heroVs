@@ -1,6 +1,6 @@
 // HUD and menus. Fights are keyboard only; menus take mouse or keyboard.
 import {HP,WINS} from '../sim/game.js';
-import {CHARS} from '../sim/moves.js';
+import {CHARS,COMBOS} from '../sim/moves.js';
 import {LEVELS} from '../sim/bot.js';
 const root=document.getElementById('ui'),el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},$=(s,p=root)=>p.querySelector(s);
 const name=(id,c='')=>`<span class="${id} ${c}">${CHARS[id].name}</span>`;
@@ -12,7 +12,7 @@ const S=[...hud.querySelectorAll('.side')].map(e=>({e,ring:$('.ring',e),fill:$('
 const C=[...hud.querySelectorAll('.combo')].map(e=>({e,b:$('b',e),s:$('span',e),n:0,t:0}));const time=$('#time'),shoutE=$('#shout div'),note=$('#note');
 const put=(o,k,v,f)=>{if(o[k]!==v){o[k]=v;f(v)}}; // touch the DOM only when something changed
 export const showHud=v=>hud.classList.toggle('off',!v),cineHud=v=>hud.classList.toggle('cine',v);
-export function setupHud(g){S.forEach((s,i)=>{const id=g.fs[i].id;s.e.className=`side p${i+1} of-${id}`;C[i].e.className=`combo p${i+1} of-${id}`;C[i].n=0;C[i].t=0;C[i].e.style.opacity=0;s.nm.innerHTML=name(id);s.l=1;s.c={}});shoutE.getAnimations().forEach(a=>a.cancel())}
+export function setupHud(g){S.forEach((s,i)=>{const id=g.fs[i].id;s.e.className=`side p${i+1} of-${id}`;C[i].e.className=`combo p${i+1} of-${id}`;C[i].n=0;C[i].t=0;C[i].e.style.opacity=0;s.nm.innerHTML=name(id);s.l=1;s.c={}});const me=g.fs[0].id,h=$('#pause .help');h.className=`help of-${me}`;h.innerHTML=name(me)+combos(me);shoutE.getAnimations().forEach(a=>a.cancel())}
 let noteT=0;export function say(t,ms=1400){note.innerHTML=t;note.classList.add('on');noteT=performance.now()+ms}
 const tc={};
 export function updHud(g,dt){put(tc,'t',g.ph==='intro'?80:Math.max(0,Math.ceil(g.time/60)),v=>time.textContent=v);
@@ -35,6 +35,7 @@ export const foeOf=id=>Object.keys(CHARS).find(k=>k!==id);
 
 /* ── menus ── */
 const STAT={kite:['ความเร็ว',5,'พลังโจมตี',2,'ความอึด',2],anvil:['ความเร็ว',2,'พลังโจมตี',5,'ความอึด',4]};
+const combos=id=>`<p>${COMBOS[id].style}</p><ul class="combos">${COMBOS[id].list.map(([k,t])=>`<li><span>${[...k].map(x=>`<kbd class="${x}">${x}</kbd>`).join('')}</span><small>${t}</small></li>`).join('')}</ul>`;
 const stats=id=>{const s=STAT[id];return`<dl>${[0,2,4].map(i=>`<dt>${s[i]}</dt><dd>${'<i class="on"></i>'.repeat(s[i+1])}${'<i></i>'.repeat(5-s[i+1])}</dd>`).join('')}</dl>`};
 const K=k=>`<kbd>${k}</kbd>`,row=(k,t,s)=>`<div><span>${k.split(' ').map(K).join('')}</span><span>${t}${s?`<small>${s}</small>`:''}</span></div>`;
 const seg=(id,label,opts)=>`<div class="seg" data-seg="${id}" role="radiogroup" aria-label="${label}"><span>${label}</span>${opts.map(([v,t])=>`<button role="radio" data-v="${v}">${t}</button>`).join('')}</div>`;
@@ -45,13 +46,13 @@ const screens={
 <div class="roster" role="radiogroup" aria-label="ตัวละคร">${Object.keys(CHARS).map(id=>`<button class="face of-${id}" role="radio" data-hero="${id}" aria-label="${CHARS[id].name}"><img alt=""></button>`).join('')}${'<i class="face none"></i>'.repeat(4)}</div>
 <footer><button data-go="title">${K('Esc')} กลับ</button><button class="main" data-act="versus">${K('Enter')} เข้าสนาม</button></footer>`,
  vs:`<div class="half a"><img alt=""><div></div></div><div class="half b"><img alt=""><div></div></div><b>VS</b>`,
- how:`<h2>ปุ่มบังคับ</h2><div class="how">${row('W A S D','เดิน','ทิศตามกล้อง ตัวละครล็อกเป้าคู่ต่อสู้เสมอ')}${row('Shift','พุ่งเข้าหา','กดพร้อมทิศข้างเพื่อหลบ หรือทิศหลังเพื่อถอย')}${row('J','โจมตีเบา','กดซ้ำเพื่อต่อคอมโบ')}${row('Shift','สลับร่างหนี','กดตอนโดนต่อย ใช้ช่องสีเขียว 1 ช่อง โผล่หลังศัตรู')}${row('K','โจมตีหนัก','กดต่อจาก J เพื่อเตะลอย แล้วกด J J K ต่อกลางอากาศ')}${row('U','กัน','กดพอดีจังหวะโดน ศัตรูจะเสียหลัก')}${row('L','สกิล','ยืนนิ่งคือท่าไกล กดพร้อมทิศคือท่าบุก')}${row('O','ทุ่ม','ชนะการกัน')}${row('I','ไม้ตาย','ใช้เมื่อแหวนเต็ม 100')}${row('Q','กดค้างชาร์จแหวน','เลือดต่ำกว่า 35% ค้างไว้เพื่อปลดพลัง ได้ยกละครั้ง')}${row('Space','กระโดด')}${row('Esc','หยุดเกม')}</div><div class="menu"><button class="main" data-back="sets">กลับ</button></div>`,
+ how:`<h2>ปุ่มบังคับ</h2><div class="how">${row('W A S D','เดิน','ทิศตามกล้อง ตัวละครล็อกเป้าคู่ต่อสู้เสมอ')}${row('Shift','พุ่งเข้าหา','กดพร้อมทิศข้างเพื่อหลบ หรือทิศหลังเพื่อถอย')}${row('J','โจมตีเบา','กดซ้ำเพื่อต่อคอมโบ')}${row('Shift','สลับร่างหนี','กดตอนโดนต่อย ใช้ช่องสีเขียว 1 ช่อง โผล่หลังศัตรู')}${row('K','โจมตีหนัก','กดแทรกระหว่าง J เพื่อเปลี่ยนคอมโบ แต่ละตัวไม่เหมือนกัน ดูได้ตอนเลือกตัวหรือหยุดพัก')}${row('U','กัน','กดพอดีจังหวะโดน ศัตรูจะเสียหลัก')}${row('L','สกิล','ยืนนิ่งคือท่าไกล กดพร้อมทิศคือท่าบุก')}${row('O','ทุ่ม','ชนะการกัน')}${row('I','ไม้ตาย','ใช้เมื่อแหวนเต็ม 100')}${row('Q','กดค้างชาร์จแหวน','เลือดต่ำกว่า 35% ค้างไว้เพื่อปลดพลัง ได้ยกละครั้ง')}${row('Space','กระโดด')}${row('Esc','หยุดเกม')}</div><div class="menu"><button class="main" data-back="sets">กลับ</button></div>`,
  sets:`<h2>ตั้งค่า</h2><div class="sets">${seg('gfx','กราฟิก',[['auto','อัตโนมัติ'],['low','เบา'],['med','กลาง'],['high','สวยสุด']])}${seg('fps','แสดง FPS',[['0','ปิด'],['1','เปิด']])}<label><span>เพลง</span><input type="range" min="0" max="1" step=".05" data-vol="music"></label><label><span>เสียงต่อสู้</span><input type="range" min="0" max="1" step=".05" data-vol="sfx"></label></div><div class="menu"><button class="main" data-go="how">ปุ่มบังคับ</button><button data-back>กลับ</button></div>`,
- pause:`<h2>หยุดพัก</h2><div class="menu col"><button class="main" data-act="resume">สู้ต่อ</button><button data-go="sets">ตั้งค่า</button><button data-act="restart">เริ่มใหม่</button><button data-act="quit" class="quit">กลับเมนูหลัก</button></div>`,
+ pause:`<h2>หยุดพัก</h2><div class="menu col"><button class="main" data-act="resume">สู้ต่อ</button><button data-go="sets">ตั้งค่า</button><button data-act="restart">เริ่มใหม่</button><button data-act="quit" class="quit">กลับเมนูหลัก</button></div><div class="help"></div>`,
  end:`<h1></h1><p></p><div class="menu"><button class="main" data-act="fight">สู้อีกครั้ง</button><button data-act="again">เปลี่ยนฮีโร่</button><button data-act="quit">กลับเมนูหลัก</button></div>`};
 const E={};for(const k in screens){E[k]=el(`<section class="screen ${['how','sets','pause'].includes(k)?'dim':''}" id="${k}" hidden>${screens[k]}</section>`);root.append(E[k])}
 export let current='';let back='title';
-export function initMenus(st,on){const mark=()=>{root.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-checked',b.dataset.hero===st.hero));root.querySelectorAll('[data-seg] button').forEach(b=>b.setAttribute('aria-checked',String(st[b.parentNode.dataset.seg])===b.dataset.v));root.querySelectorAll('[data-vol]').forEach(i=>i.value=st[i.dataset.vol]);const foe=foeOf(st.hero);for(const[q,id]of[['p1',st.hero],['p2',foe]]){const e=$(`#select .${q}`);e.className=`pick ${q} of-${id}`;$('.who',e).innerHTML=name(id)+stats(id)}};mark();
+export function initMenus(st,on){const mark=()=>{root.querySelectorAll('[data-hero]').forEach(b=>b.setAttribute('aria-checked',b.dataset.hero===st.hero));root.querySelectorAll('[data-seg] button').forEach(b=>b.setAttribute('aria-checked',String(st[b.parentNode.dataset.seg])===b.dataset.v));root.querySelectorAll('[data-vol]').forEach(i=>i.value=st[i.dataset.vol]);const foe=foeOf(st.hero);for(const[q,id]of[['p1',st.hero],['p2',foe]]){const e=$(`#select .${q}`);e.className=`pick ${q} of-${id}`;$('.who',e).innerHTML=name(id)+(q==='p1'?combos(id):stats(id))}};mark();
  root.addEventListener('click',e=>{if(current==='splash'){on.start();return}const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;on.sound('click');if(d.go){if(d.go==='sets')back=current;show(d.go);on.view(d.go)}else if('back'in d){const to=d.back||back;show(to);on.view(to)}else if(d.act)on[d.act]();else if(d.hero){if(st.hero===d.hero&&e.detail===0||e.detail===2)on.versus();else{st.hero=d.hero;mark();on.change('hero')}}else if(b.parentNode.dataset.seg){st[b.parentNode.dataset.seg]=d.v;mark();on.change(b.parentNode.dataset.seg)}});
  root.addEventListener('input',e=>{const k=e.target.dataset.vol;if(k){st[k]=+e.target.value;on.change(k)}});
  root.addEventListener('mouseover',e=>{e.target.closest?.('.list button:not(:disabled)')?.focus()});

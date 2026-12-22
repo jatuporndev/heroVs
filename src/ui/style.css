@@ -132,3 +132,9 @@ footer button:focus,footer button:hover{outline:2px solid var(--kite);outline-of
 /* game logo */
 .logo{margin:0;display:flex;align-items:baseline;gap:.1em;line-height:.8;font-size:clamp(54px,9.6vw,170px)}#title .logo{font-size:clamp(38px,5.6vw,100px)}
 .logo b{font:400 1em/.8 "Rubik Mono One",var(--latin);letter-spacing:-.05em}.logo i{font:italic 600 1.62em/.62 var(--latin);color:var(--kite);letter-spacing:-.01em}
+/* combo list: character select and pause */
+.who p,.help p{margin:6px 0 8px;font-size:18px;font-weight:500}
+.combos{list-style:none;margin:0;padding:0;display:grid;gap:7px}.combos li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}.combos span{display:flex;gap:3px;min-width:7.4em}
+.combos kbd{font-size:15px;min-width:22px;padding:1px 5px;text-align:center}.combos kbd.K{background:var(--c);color:var(--ink)}.combos small{font-size:15.5px;white-space:nowrap}
+#select .p1 .who>.kite,#select .p1 .who>.anvil{font-size:clamp(38px,5vw,88px);line-height:1}#select .p1 .who>.anvil{font-size:clamp(28px,3.8vw,66px)}
+.help{position:absolute;right:6vw;top:50%;transform:translateY(-50%)}.help>.kite{font-size:64px;line-height:1}.help>.anvil{font-size:44px;line-height:1.1}.help .combos{gap:13px}.help .combos kbd{font-size:21px;min-width:30px}.help .combos small{font-size:19px}

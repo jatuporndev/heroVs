@@ -21,7 +21,8 @@ export function makeBot(i,level='normal',seed=7){
   if(M){if(comboSn!==me.sn){comboSn=me.sn;comboGo=rnd()<L.combo}
    if(me.con&&comboGo){if(me.con===2&&me.en>=100&&rnd()<L.ult*.3)return tap(BTN.U);
     if(me.con===2&&!M.n&&!M.cost&&me.en>=45&&op.hp<500&&rnd()<.1)return tap(BTN.S,fw);
-    if(M.n)return tap(M.n.H==='LH'&&me.con===2&&rnd()<.3?BTN.H:BTN.L)}last=0;return 0}
+    if(M.n){const{L:l,H:h}=M.n;return tap(!l||h&&me.con===2&&!M.air&&!M.lift&&rnd()<.3?BTN.H:BTN.L)}}last=0;return 0}
+  if(me.st==='throwing')return cfg(me).moves[me.th].n&&comboGo&&me.f>20?tap(BTN.H):0;
   // reactions to what it saw a moment ago
   const om=o.st==='atk'?cfg(op).moves[o.mv]:null,threat=om&&(o.f<om.s+om.a)&&(gap<om.reach+1.6||om.ult&&gap<9||om.radial||om.blink)||o.pj&&gap>1||o.st==='dash'&&gap<4;
   if(threat&&o.sn!==seen){seen=o.sn;const r=rnd();resp=r<L.parry?3:r<L.block?1:r<L.block+.12?2:0;if(om&&om.grab)resp=rnd()<L.block*.7?4:0}
