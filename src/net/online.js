@@ -5,12 +5,12 @@ import {initializeAuth,browserSessionPersistence,inMemoryPersistence,signInAnony
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,query,orderByChild,limitToFirst,connectDatabaseEmulator} from 'firebase/database';
 import {CHARS} from '../sim/moves.js';
 const E=import.meta.env,ROOT='herovs',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',IDS=Object.keys(CHARS);
-let db,uid;
+let db,uid,nick='';export const setName=n=>{nick=n};
 export async function connect(){if(uid)return uid;
  if(!E.VITE_FIREBASE_API_KEY||!E.VITE_FIREBASE_DATABASE_URL)throw new Error('config');
  if(!db){const app=initializeApp({apiKey:E.VITE_FIREBASE_API_KEY,authDomain:E.VITE_FIREBASE_AUTH_DOMAIN,databaseURL:E.VITE_FIREBASE_DATABASE_URL,projectId:E.VITE_FIREBASE_PROJECT_ID,appId:E.VITE_FIREBASE_APP_ID});
   const auth=initializeAuth(app,{persistence:E.DEV&&E.VITE_FIREBASE_EMULATOR?inMemoryPersistence:browserSessionPersistence});db=getDatabase(app);connect.auth=auth;
-  if(E.DEV&&E.VITE_FIREBASE_EMULATOR){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectDatabaseEmulator(db,'127.0.0.1',9000)}}
+  if(E.DEV&&E.VITE_FIREBASE_EMULATOR){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectDatabaseEmulator(db,'127.0.0.1',+E.VITE_FIREBASE_EMULATOR_DB||9000)}}
  const c=await within(signInAnonymously(connect.auth),12000);
  await within(new Promise(r=>{const off=onValue(ref(db,'.info/connected'),s=>{if(s.val()){r();setTimeout(()=>off())}})}),12000);return uid=c.user.uid}
 const within=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('timeout')),ms))]);
@@ -32,7 +32,7 @@ class Room{
   if(v.go&&v.go.n>this.goN){this.goN=v.go.n;this.cb.go(v.go)}
   else if(!this.me&&peer&&a?.ready&&b?.ready&&a.hero!==b.hero&&this.asked!==this.goN+1){this.asked=this.goN+1;update(this.r(),{go:{n:this.asked,a:a.hero,b:b.hero},'p/0/ready':false}).catch(()=>{this.asked=0})}}
  /* a hero can be held by one side only; the rules enforce it, so losing a race just means taking the next free one */
- async pick(h){const foe=()=>this.v?.p?.[1-this.me]?.hero;for(const q of[h,...IDS.filter(x=>x!==h)]){if(q===foe())continue;try{await set(this.r('p',this.me),{hero:q,ready:false});this.hero=q;return q}catch{}}}
+ async pick(h){const foe=()=>this.v?.p?.[1-this.me]?.hero;for(const q of[h,...IDS.filter(x=>x!==h)]){if(q===foe())continue;try{await set(this.r('p',this.me),{hero:q,ready:false,...(nick&&{name:nick})});this.hero=q;return q}catch{}}}
  ready(r){return set(this.r('p',this.me,'ready'),r)}
  /* ── direct line ── */
  make(peer){const pc=this.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]});this.to=peer;pc.onconnectionstatechange=()=>{if(pc===this.pc&&/failed|closed/.test(pc.connectionState))this.dc=null};return pc}

@@ -1,6 +1,6 @@
 // Checks database.rules.json against the local emulator: npm run test:rules (needs Java).
 import assert from 'node:assert/strict';
-const DB='http://127.0.0.1:9000',NS='nowchess-b0ccc-default-rtdb';
+const DB='http://'+(process.env.FIREBASE_DATABASE_EMULATOR_HOST||'127.0.0.1:9000'),NS='nowchess-b0ccc-default-rtdb';
 const user=async()=>{const r=await(await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x',{method:'POST',headers:{'content-type':'application/json'},body:'{"returnSecureToken":true}'})).json();return{t:r.idToken,id:r.localId}};
 const call=async(m,p,u,b)=>(await fetch(`${DB}/${p}.json?ns=${NS}${u?'&auth='+u.t:''}`,{method:m,body:b===undefined?undefined:JSON.stringify(b)})).status;
 let n=0;const ok=async(t,...a)=>{assert.equal(await call(...a),200,t);n++},no=async(t,...a)=>{assert.equal(await call(...a),401,t);n++};
@@ -11,6 +11,7 @@ await no('lobby for another room','PUT',L,B,{at:now,uid:B.id});await ok('lobby',
 await ok('host hero','PUT',R+'/p/0',A,{hero:'kite',ready:false});await no('outsider sets host hero','PUT',R+'/p/0',B,{hero:'anvil',ready:false});await no('guest slot before joining','PUT',R+'/p/1',B,{hero:'anvil',ready:false});
 await no('host joins own room','PUT',R+'/guest',A,A.id);await no('join as another','PUT',R+'/guest',B,C.id);await ok('join','PUT',R+'/guest',B,B.id);await no('third person joins','PUT',R+'/guest',C,C.id);await no('third person kicks','DELETE',R+'/guest',C);await no('third person reads','GET',R,C);
 await no('same hero twice','PUT',R+'/p/1',B,{hero:'kite',ready:false});await no('unknown hero','PUT',R+'/p/1',B,{hero:'zeus',ready:false});await ok('guest hero','PUT',R+'/p/1',B,{hero:'spindle',ready:true});
+await ok('name','PUT',R+'/p/1',B,{hero:'spindle',ready:true,name:'น้ำผึ้ง42'});await no('name too long','PUT',R+'/p/1',B,{hero:'spindle',ready:true,name:'x'.repeat(25)});await no('empty name','PUT',R+'/p/1',B,{hero:'spindle',ready:true,name:''});await no('markup in name','PUT',R+'/p/1',B,{hero:'spindle',ready:true,name:'<b>'});await no('rename the other player','PUT',R+'/p/0/name',B,'x');
 await ok('sdp','PUT',R+'/sdp/1',B,{to:A.id,s:'v=0'});await no('sdp by outsider','PUT',R+'/sdp/1',C,{to:A.id,s:'v=0'});await no('sdp too long','PUT',R+'/sdp/1',B,{to:A.id,s:'x'.repeat(9000)});
 await ok('relay','PUT',R+'/relay/1',B,'abc');await no('relay as host slot','PUT',R+'/relay/0',B,'abc');await no('relay too long','PUT',R+'/relay/1',B,'x'.repeat(500));
 await no('guest starts','PUT',R+'/go',B,{n:1,a:'kite',b:'spindle'});await ok('host starts','PATCH',R,A,{go:{n:1,a:'kite',b:'spindle'},'p/0/ready':false});await no('start number goes back','PUT',R+'/go',A,{n:1,a:'kite',b:'spindle'});

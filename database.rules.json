@@ -31,6 +31,7 @@
               ".validate": "($i === '0' || $i === '1') && newData.hasChildren(['hero','ready'])",
               "hero": { ".validate": "newData.isString() && newData.val().matches(/^(kite|anvil|spindle)$/) && newData.val() !== newData.parent().parent().child($i === '0' ? '1' : '0').child('hero').val()" },
               "ready": { ".validate": "newData.isBoolean()" },
+              "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24 && !newData.val().contains('<') && !newData.val().contains('>')" },
               "$x": { ".validate": false }
             }
           },
