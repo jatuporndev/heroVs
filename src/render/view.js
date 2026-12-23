@@ -7,7 +7,9 @@ import {kite,anvil,lavaM,eyeMat} from './bodies.js';
 import * as Sp from './spindle.js';
 import * as Go from './gong.js';
 import * as Tp from './top.js';
+import * as Co from './coil.js';
 import {SEG} from '../sim/game.js';
+import {CHARS} from '../sim/moves.js';
 import {glowM} from './city.js';
 import {comp,msrt,lit,fin,bloom} from './post.js';
 import {Actor,formTimes,slot,cinePlay,SEAMS,SY} from './anim.js';
@@ -16,7 +18,7 @@ import {Twin} from './twin.js';
 import {updCam,cutCam,camYaw,thumb} from './camera.js';
 export {camYaw,thumb};
 const {fx}=F,_v=V(),_c0=C('#fff');
-const cast=()=>({kite:new Actor('kite'),anvil:new Actor('anvil'),spindle:new Actor('spindle'),gong:new Actor('gong'),top:new Actor('top')});const arcGong=F.mkArc(2),arcTop=F.mkArc(3);
+const cast=()=>({kite:new Actor('kite'),anvil:new Actor('anvil'),spindle:new Actor('spindle'),gong:new Actor('gong'),top:new Actor('top'),coil:new Actor('coil')});const arcGong=F.mkArc(2),arcTop=F.mkArc(3),arcCoil=F.mkArc(4);
 const TW={};/* second bodies, by hero */let A2={};const second=id=>A2[id]??=new Actor(id,TW[id]??=new Twin(id));
 let A=cast(),dn=0,rage=0,cyA=0,last=null,by=[null,null];
 
@@ -43,13 +45,13 @@ export function render(v,dt,calm){if(!calm)adapt(dt);if(!v)v=last;if(!v)return;l
  let fs=v.fs;if(v.title){const q=v.title.view,port=q.startsWith('port:')?q.slice(5):null,{a='kite',b='anvil',lit=0}=v.title,sel=!port&&q!=='home'&&q!=='splash';
   fs=port?[stand(port,0,.3,0)]:sel?[a&&stand(a,-1.75,.75,lit!==1?1:0),b&&stand(b,1.75,-.75,lit===1?1:0)].filter(Boolean):[stand('kite',q==='home'?-.75:-1.05,.8,0),stand('anvil',q==='home'?1.05:1.35,-.8,0)];if(!port)fs.forEach((f,i)=>{f.i=i});if(sel)for(const f of fs)f.sn+=10*(1+f.id.length)+f.i*3}
  // two of the same hero: the one who is not the player gets the second body
- const me=v.me||0,ti=fs[1]&&fs[0].id===fs[1].id?1-me:-1,tw=ti<0?null:second(fs[ti].id),body=tw?.body,K=A.kite,N=A.anvil,Q=A.spindle,O=A.gong,J=A.top,ids=fs.map(f=>f.id);by=fs.map((f,i)=>i===ti?tw:A[f.id]);for(const k in A)if(!by.includes(A[k]))A[k].vis=false;for(const k in TW)if(TW[k]!==body)TW[k].hide();
+ const me=v.me||0,ti=fs[1]&&fs[0].id===fs[1].id?1-me:-1,tw=ti<0?null:second(fs[ti].id),body=tw?.body,K=A.kite,N=A.anvil,Q=A.spindle,O=A.gong,J=A.top,Z=A.coil,ids=fs.map(f=>f.id);by=fs.map((f,i)=>i===ti?tw:A[f.id]);for(const k in A)if(!by.includes(A[k]))A[k].vis=false;for(const k in TW)if(TW[k]!==body)TW[k].hide();
  // whoever is being held is posed first, so the holder's hands can find them
  const hold=fs.find(f=>f.st==='throwing')||v.cine&&fs[v.cine.i]||fs[0],one=(s,o)=>by[s.i].update(s,{intro:v.intro,cine:v.cine,foe:o?.id,other:o&&by[o.i].out.c.lengthSq()?by[o.i].info(o):null},w,wd);Sp.startFrame();
  for(const s of fs)if(s!==hold)one(s,hold);one(hold,fs.find(f=>f!==hold));
  const T={tA:99,tK:99,tS:99};if(v.intro!=null)ids.forEach((id,i)=>{const q=formTimes(v.intro,id,ids[1-i]),k={kite:'tK',anvil:'tA',spindle:'tS'}[id];if(k)T[k]=q[k]});
- if(tw){kite.show=tw.id==='kite';anvil.show=tw.id==='anvil';Sp.dress(tw.form,tw.id==='spindle',tw.line);Go.dress(tw.form,tw.id==='gong',fs[ti].ec,tw.line);Tp.dress(tw.form,tw.id==='top',tw.ang,tw.line);F.updForm(T.tA,T.tK,tw.out,tw.out,w);body.sync(tw.vis)}
- kite.show=K.vis;anvil.show=N.vis;Sp.dress(Q.form,Q.vis,Q.line);Go.dress(O.form,O.vis,fs[by.indexOf(O)]?.ec,O.line);Tp.dress(J.form,J.vis,J.ang,J.line);F.updForm(T.tA,T.tK,N.out,K.out,w);
+ if(tw){kite.show=tw.id==='kite';anvil.show=tw.id==='anvil';Sp.dress(tw.form,tw.id==='spindle',tw.line);Go.dress(tw.form,tw.id==='gong',fs[ti].ec,tw.line);Tp.dress(tw.form,tw.id==='top',tw.ang,tw.line);Co.dress(tw.form,tw.id==='coil',tw.line);F.updForm(T.tA,T.tK,tw.out,tw.out,w);body.sync(tw.vis)}
+ kite.show=K.vis;anvil.show=N.vis;Sp.dress(Q.form,Q.vis,Q.line);Go.dress(O.form,O.vis,fs[by.indexOf(O)]?.ec,O.line);Tp.dress(J.form,J.vis,J.ang,J.line);Co.dress(Z.form,Z.vis,Z.line);F.updForm(T.tA,T.tK,N.out,K.out,w);
  fs.forEach((f,i)=>{const o=by[i];o.striking=f.st==='atk'||!!v.cine;if(o.id==='kite'&&o.vis&&o.hist.length>2)F.smear(o.body,o.out.c,o.at(w-.012))});
  // events that belong to the drawn body rather than the simulation
  for(const o of by)if(o.id==='anvil'&&o.vis&&o.stepped&&wd){const p=o.out.p[o.steps%2?12:15];F.dust(V(p.x,.05,p.z),4,{s:2,size:.45,up:1});fx.shake=Math.max(fx.shake,v.intro!=null?.05:.018)}
@@ -64,7 +66,7 @@ export function render(v,dt,calm){if(!calm)adapt(dt);if(!v)v=last;if(!v)return;l
  const pair=tw?(tw.id==='kite'?[tw,K]:[A[tw.id],tw]):by[1]&&slot(ids[0],ids[1])?[by[1],by[0]]:[by[0],by[1]||by[0]];
  if(v.intro!=null&&wd){const o=pair[v.intro<SEG?0:1];if(o.stepped)steps.push(o.id)}
  updCam({a:fs[me],b:fs[1-me],first:pair[0],second:pair[1],cine:v.cine,intro:v.intro,ko:v.ko,win:v.win,title:v.title},w,dt);
- F.updTrails(K);F.updGhosts(K);F.updArcs({k:K,a:N});if(tw?.id==='kite'){F.updTrails(tw,body.trail);F.updGhosts(tw,body.ghosts)}F.updArcs({k:O},arcGong);F.updArcs({k:J},arcTop);if(body?.arc)F.updArcs({[tw.id==='anvil'?'a':'k']:tw},body.arc);tolls(v,fs,w);whirls(v,fs,w,wd);F.updShots(v.pj||[],wd);
+ F.updTrails(K);F.updGhosts(K);F.updArcs({k:K,a:N});if(tw?.id==='kite'){F.updTrails(tw,body.trail);F.updGhosts(tw,body.ghosts)}F.updArcs({k:O},arcGong);F.updArcs({k:J},arcTop);F.updArcs({k:Z},arcCoil);if(body?.arc)F.updArcs({[tw.id==='anvil'?'a':'k']:tw},body.arc);tolls(v,fs,w);whirls(v,fs,w,wd);volts(v,fs,w,wd);F.updShots(v.pj||[],wd);
  light(v,fs,ti,T,w,dt);F.updFx(wd);Sp.endFrame();post(v,w,dt);
  renderer.info.reset();comp.render();stat.t=renderer.info.render.triangles;stat.c=renderer.info.render.calls}
 
@@ -92,7 +94,18 @@ function whirls(v,fs,w,wd){for(let i=0;i<2;i++){const f=fs[i],o=by[i],on=f&&f.id
   if(v.intro!=null){const t=formTimes(v.intro,'top',fs[1-i]?.id).tS,n=t<1.1?0:t<1.97?1:2;if(n>spun[i]&&t<2.6){F.dome(o.out.c.clone(),n===1?1.8:2.8,.5,4);F.sparks(o.out.c.clone(),n===1?16:40,{s:9,c:4});if(n===2)F.shock(V(o.root.x,.05,o.root.z),4,.5)}spun[i]=n}}
  if(v.intro==null)spun[0]=spun[1]=0;Tp.shots(v.pj||[],w)}
 
-const GLOW={top:'#ffb52e',gong:'#38d0ff',kite:'#ff3d92',anvil:'#ff7a22',spindle:'#b9e23a'},GONE={st:'gone',awake:0};
+/* COIL's current: over his hair, from hand to victim, the charges he has left, and the bolt that changes his clothes */
+const lit_=[0,0],marks=[null,null];
+function volts(v,fs,w,wd){const who=fs.map((f,i)=>{if(f.id!=='coil')return null;const o=by[i],foe=by[1-i],t=v.intro!=null?formTimes(v.intro,'coil',fs[1-i]?.id).tS:99,M=f.st==='atk'?CHARS.coil.moves[f.mv]:null,c=v.cine?.k==='coil'&&v.cine.i===i?v.cine.F:-1,near_=M&&f.F>M.s-7&&f.F<M.s+M.a+4,q={o,foe,n:v.cine||v.intro!=null||v.title||!foe?0:f.ch||0,k:0,hand:0,to:null};
+  if(v.intro!=null){const n=t<1.03?0:t<1.95?1:2;if(n>lit_[i]&&t<2.6){const p=o.out.c,h=o.out.p[3];if(n===1){Co.strike(h.x,h.y+.3,h.z,w,.13,4,.34);F.shock(V(p.x,.05,p.z),5,.6);F.groundHit(p.x,p.z,.55);fx.flash=Math.max(fx.flash,.35)}F.dome(p.clone(),n===1?2.6:2,.5,5);F.sparks(p.clone(),n===1?44:20,{s:9,c:5})}lit_[i]=n;if(t>.3&&t<1.03)q.hand=.5+.5*inv(.4,1,t);q.k=n===1?1:n?.35:0}
+  else{lit_[i]=0;q.k=o.vis?f.st==='charge'||f.st==='awaken'?1:f.awake?.6:.16+.14*q.n:0;if(o.vis)q.hand=f.st==='charge'?1:near_?M.zap?1.3:.8:0;
+   if(o.vis&&M&&M.zap&&!M.sky&&foe&&f.con>1&&f.F>=M.s-1&&f.F<M.s+M.a+6)q.to=foe.info(fs[1-i]).chest;
+   if(M&&f.mv==='B'&&f.F>=6&&f.F<14){q.dash=1;if(wd)F.sparks(o.out.c.clone(),2,{s:5,c:5,g:1})}}
+  if(c>=0){q.k=c>40?1:.4;q.hand=c>12&&c<28||c>44&&c<206?1:0;if(c>16&&c<28&&foe)q.to=foe.out.p[2]}
+  return q});
+ Co.currents(who,v.pj||[],w);fs.forEach((f,i)=>{const m=marks[i];if(!m)return;if(w-m.w>.5||f.mv!=='SK'){marks[i]=null;return}if(wd&&Math.random()<wd*70){const a=rnd(0,2*PI);F.sparks(V(m.x+Math.cos(a)*.8,.06,m.z+Math.sin(a)*.8),1,{s:1.4,c:5,up:3,size:.05})}})}
+
+const GLOW={coil:'#b44dff',top:'#ffb52e',gong:'#38d0ff',kite:'#ff3d92',anvil:'#ff7a22',spindle:'#b9e23a'},GONE={st:'gone',awake:0};
 function light(v,fs,ti,T,w,dt){const ai=Math.max(0,fs.findIndex(f=>f.id==='anvil'))||(fs[0].id==='anvil'?0:fs.length-1),ki=1-ai,as=fs[ai],ks=fs[ki]||GONE,N=by[ai],K=by[ki]||N,awake=fs.some(f=>f.awake),tw=ti<0?null:by[ti].body;
  kLight.color.set(GLOW[K.id]);aLight.color.set(GLOW[N.id]);
  dn=damp(dn,v.cine?.85:awake?1:0,2.2,dt);const heat=(f,i)=>f.awake?1:v.cine?.k==='anvil'&&v.cine.i===i?.6:f.st==='charge'?.35:0,glow=f=>f.awake||v.cine?.k==='kite'?1.7:f.st==='charge'?1.5:.9;let hot=0,kg=.9;
@@ -101,14 +114,14 @@ function light(v,fs,ti,T,w,dt){const ai=Math.max(0,fs.findIndex(f=>f.id==='anvil
  const nr=Math.min(...by.map(o=>camera.position.distanceTo(o.out.c)));U.ow.value=clamp(nr*Math.tan(camera.fov*PI/360)*.0052,.003,.02);
  sky.position.copy(camera.position);skyU.uT.value=w;skyU.uStorm.value=.8*dn;skyU.uN.value=dn;
  const mid=_v.copy(by[0].out.c).lerp((by[1]||by[0]).out.c,.5);mid.y=0;const sz=13;sun.target.position.copy(mid);sun.position.copy(mid).addScaledVector(SUN,70);const sc=sun.shadow.camera;if(sc.right!==sz){sc.left=sc.bottom=-sz;sc.right=sc.top=sz;sc.near=1;sc.far=140;sc.updateProjectionMatrix()}
- scene.fog.color.copy(DAY.hz).lerp(DUSK.hz,dn);F.pU.uFogC.value.copy(scene.fog.color);F.pU.uTint.value.copy(DAY.tint).lerp(DUSK.tint,dn);sun.color.copy(DAY.sun).lerp(DUSK.sun,dn);sun.intensity=lerp(3.1,2,dn);hemi.color.copy(DAY.sky).lerp(DUSK.sky,dn);hemi.groundColor.copy(DAY.gr).lerp(DUSK.gr,dn);hemi.intensity=lerp(1.36,1.2,dn);U.nt.value=dn;glowM.color.setScalar(lerp(.92,2.1,dn));U.gust.value=.12+.6*cyA+fx.gust;
- lit.c.uSh.value.setRGB(lerp(.36,.26,dn),lerp(.38,.26,dn),lerp(.48,.4,dn));lit.c.uK.value.setRGB(lerp(.4,.6,dn),lerp(.3,.24,dn),lerp(.14,.09,dn));
+ scene.fog.color.copy(DAY.hz).lerp(DUSK.hz,dn);const bk=Co.dark(v.cine),day=1-.93*bk;skyU.uB.value=bk*.96;scene.fog.color.multiplyScalar(day);F.pU.uFogC.value.copy(scene.fog.color);F.pU.uTint.value.copy(DAY.tint).lerp(DUSK.tint,dn).multiplyScalar(1-.7*bk);sun.color.copy(DAY.sun).lerp(DUSK.sun,dn);sun.intensity=lerp(3.1,2,dn)*day;hemi.color.copy(DAY.sky).lerp(DUSK.sky,dn);hemi.groundColor.copy(DAY.gr).lerp(DUSK.gr,dn);hemi.intensity=lerp(1.36,1.2,dn)*(1-.88*bk);U.nt.value=dn*(1-bk);glowM.color.setScalar(lerp(.92,2.1,dn)*(1-.95*bk));U.gust.value=.12+.6*cyA+fx.gust;
+ lit.c.uSh.value.setRGB(lerp(.36,.26,dn),lerp(.38,.26,dn),lerp(.48,.4,dn));lit.c.uK.value.setRGB(lerp(.4,.6,dn),lerp(.3,.24,dn),lerp(.14,.09,dn)).multiplyScalar(day);
  kLight.position.copy(K.out.c).add(_a.set(0,.1,.5));kLight.intensity=dn*.9+(ks.st==='charge'?.9:0)+1.8*step(4.6,4.9,T.tK)*(1-step(6,6.4,T.tK));aLight.position.copy(N.out.c).add(_a.set(0,.2,.9));aLight.intensity=dn*(.5+.8*rage)+(as.st==='charge'?2.5:0)+6*step(-.5,-.2,T.tA)*(1-step(1.1,1.5,T.tA));hitLight.intensity=fx.hit*(4+4*dn)*(REDUCED?.3:1)}
 function post(v,w){const u=fin.uniforms;_v.copy(fx.bp).project(camera);u.uC.value.set(clamp(_v.x*.5+.5,.1,.9),clamp(_v.y*.5+.5,.1,.9));u.uAb.value=(level==='high'?.1:0)+(fx.ab>.01?fx.ab:0);u.uB.value=REDUCED||fx.blur<.01?0:Math.min(fx.blur,1.1);u.uT.value=w;u.uAs.value=camera.aspect;
  u.uL.value=Math.min(1,fx.lines)*(REDUCED?.3:1);u.uI.value=!REDUCED&&fx.poster>0?1:0;u.uV.value=fx.pal;u.uF.value=fx.flash*(REDUCED?.4:1)}
 
 /* ── simulation events → effects ── */
-const tint=id=>id==='kite'?1:id==='spindle'?2:id==='gong'?3:id==='top'?4:0,alt=id=>id==='kite'?0:1,smoke=(p,n=14)=>{F.dust(p,n,{s:3.4,size:.6,up:2,r:.4,life:.8});F.sparks(p,10,{s:7,c:1})};
+const tint=id=>id==='kite'?1:id==='spindle'?2:id==='gong'?3:id==='top'?4:id==='coil'?5:0,alt=id=>id==='kite'?0:1,smoke=(p,n=14)=>{F.dust(p,n,{s:3.4,size:.6,up:2,r:.4,life:.8});F.sparks(p,10,{s:7,c:1})};
 export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.x,e.y??.1,e.z):null,f=e.i!=null?g.fs[e.i]:null,dir=f?V(f.fx,.25,f.fz).multiplyScalar(7):null;
  switch(e.k){
  case'hit':F.impact(p,[0,.62,1.0,1.7][e.p],{c:tint(id),dir});if(e.p>2){F.dome(p,2.2,.4,tint(id));fx.kick=1;fx.lines=.8}if(e.dmg>=90){fx.poster=.05;fx.pal=alt(id)}break;
@@ -119,6 +132,11 @@ export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.
  case'beat':F.sparks(V(f.x,1.3,f.z),8+4*e.n,{s:4,c:3,g:1});break;
  case'toll':{const d=V(f.fx,0,f.fz);for(let n=0;n<=e.n;n++)Go.wave(p,d.clone().multiplyScalar(.8+n*.6),1.2+n*.8,fx.w,.55,n*.07);F.dome(p,1.6+e.n*.9,.5,3);if(e.n>2){F.groundHit(p.x,p.z,1.6);fx.poster=.05;fx.pal=1}break}
  case'rev':if(e.n>2)F.dome(V(f.x,1.05,f.z),1.5,.35,4);F.sparks(V(f.x,1.0,f.z),8+8*e.n,{s:5+2*e.n,c:4,g:2});if(e.n>2)F.shock(V(f.x,.05,f.z),4,.5);break;
+ case'tag':F.sparks(p,6+5*e.n,{s:5,c:5,g:2});break;
+ case'leak':F.sparks(by[1-e.i].out.c.clone(),5,{s:2,c:5,g:3});break;
+ case'mark':marks[e.i]={x:e.x,z:e.z,w:fx.w};F.shock(V(e.x,.05,e.z),1.6,.4);break;
+ case'bolt':Co.strike(e.x,.05,e.z,fx.w,.1+.03*e.n,3,.26);F.groundHit(e.x,e.z,1+.25*e.n);F.sparks(V(e.x,.3,e.z),24,{s:9,c:5});fx.flash=Math.max(fx.flash,.12);fx.shake=Math.max(fx.shake,.1);break;
+ case'zap':{const o=by[e.v].out.c;if(!f.mv||f.mv!=='SK')Co.strike(o.x,Math.max(.3,o.y),o.z,fx.w,.05+.035*e.n,1+e.n,.24);F.sparks(p,12*e.n,{s:9,c:5});if(e.n>2){F.shock(V(p.x,.05,p.z),5,.5);fx.flash=Math.max(fx.flash,.16);fx.lines=.9}break}
  case'stall':F.dust(V(f.x,.05,f.z),5,{s:2.4,size:.5});break;
  case'clash':F.impact(p,1.9);F.dome(p,4,.5);F.shock(V(p.x,.05,p.z),7,.6);fx.poster=.05;fx.pal=1;fx.lines=1;fx.gust=.6;break;
  case'break':F.impact(p,1.5,{c:1});F.chunks(p,10,{s:5,size:.6});break;
@@ -134,13 +152,13 @@ export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.
  case'sub':case'vanish':smoke(p,18);break;case'appear':smoke(p,10);break;
  case'awaken':F.dome(p,7,.8,tint(id));F.shock(V(e.x,.05,e.z),11,.8);F.groundHit(e.x,e.z,2.2);fx.flash=.35;fx.lines=1.2;fx.gust=1.3;fx.kick=1;break;
  case'ult':fx.flash=.45;fx.lines=1.4;fx.kick=1;break;
- case'chit':{const o=by[e.v],q=o.out.c.clone(),ground=q.y<1.3&&(e.last||e.kind==='anvil'&&e.n>0);F.impact(q,e.last?2.4:e.p*.65,{c:tint(id)});F.dome(q,e.last?6:2.2,.5,tint(id));if(ground)F.groundHit(q.x,q.z,e.last?4:1.8);if(e.last||e.p>2){fx.poster=.066;fx.pal=alt(id)}if(e.last){fx.flash=.5;fx.gust=1.3}fx.lines=.8;break}
+ case'chit':{const o=by[e.v],q=o.out.c.clone();if(e.kind==='coil'&&e.n){Co.strike(q.x,e.last?.05:q.y,q.z,fx.w,e.last?.3:.12,e.last?7:3,e.last?.5:.24)}const ground=q.y<1.3&&(e.last||e.kind==='anvil'&&e.n>0);F.impact(q,e.last?2.4:e.p*.65,{c:tint(id)});F.dome(q,e.last?6:2.2,.5,tint(id));if(ground)F.groundHit(q.x,q.z,e.last?4:1.8);if(e.last||e.p>2){fx.poster=.066;fx.pal=alt(id)}if(e.last){fx.flash=.5;fx.gust=1.3}fx.lines=.8;break}
  case'ko':fx.lines=1.4;fx.kick=1.5;if(e.why==='ko'){fx.flash=.4;fx.poster=.08;fx.pal=1}break;
  case'reset':cutCam();F.clearFx();break}}
 /* roster portraits are photographed from the real models at start-up */
 const shot=document.createElement('canvas');shot.width=shot.height=640;
-function photo(id){const x=shot.getContext('2d'),e=renderer.domElement;for(let i=0;i<14;i++)render({title:{view:'port:'+id}},.03,true);const h=by[0].out.p[3],k={kite:1,anvil:1.75,spindle:1.3,gong:1.05,top:1.02}[id];camera.position.set(h.x+.75*k,h.y+.06*k,h.z+1.55*k);camera.lookAt(h.x+.02,h.y-.03*k,h.z);camera.fov=30;camera.updateProjectionMatrix();camera.updateMatrixWorld();U.ow.value=.006*k;if(id==='gong')Go.shield.position.y-=.24;comp.render();const s=Math.min(e.width,e.height);x.drawImage(e,(e.width-s)/2,(e.height-s)/2,s,s,0,0,640,640);return shot.toDataURL('image/jpeg',.86)}
-export function faces(){const o={};for(const id of['kite','anvil','spindle','gong','top'])o[id]=photo(id);A=cast();cutCam();return o}
+function photo(id){const x=shot.getContext('2d'),e=renderer.domElement;for(let i=0;i<14;i++)render({title:{view:'port:'+id}},.03,true);const h=by[0].out.p[3],k={kite:1,anvil:1.75,spindle:1.3,gong:1.05,top:1.02,coil:1.22}[id];camera.position.set(h.x+.75*k,h.y+.06*k,h.z+1.55*k);camera.lookAt(h.x+.02,h.y-.03*k,h.z);camera.fov=30;camera.updateProjectionMatrix();camera.updateMatrixWorld();U.ow.value=.006*k;if(id==='gong')Go.shield.position.y-=.24;comp.render();const s=Math.min(e.width,e.height);x.drawImage(e,(e.width-s)/2,(e.height-s)/2,s,s,0,0,640,640);return shot.toDataURL('image/jpeg',.86)}
+export function faces(){const o={};for(const id of['kite','anvil','spindle','gong','top','coil'])o[id]=photo(id);A=cast();cutCam();return o}
 /* compile every shader behind the loading screen, so the first hit does not stutter */
 export async function warm(){const v={title:{view:'home'}};fx.w=1;const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});try{await renderer.compileAsync(scene,camera)}catch{}for(const o of hid)o.visible=false;const a=auto;auto=false;for(let i=0;i<3;i++){render(v,.016);await new Promise(r=>setTimeout(r))}auto=a}
 export const debug={F,camera,scene,renderer,comp,THREE,get A(){return A}};

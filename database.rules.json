@@ -29,7 +29,7 @@
             "$i": {
               ".write": "auth != null && (($i === '0' && data.parent().parent().child('host').val() === auth.uid) || ($i === '1' && data.parent().parent().child('guest').val() === auth.uid))",
               ".validate": "($i === '0' || $i === '1') && newData.hasChildren(['hero','ready'])",
-              "hero": { ".validate": "newData.isString() && newData.val().matches(/^(kite|anvil|spindle|gong|top)$/)" },
+              "hero": { ".validate": "newData.isString() && newData.val().matches(/^(kite|anvil|spindle|gong|top|coil)$/)" },
               "ready": { ".validate": "newData.isBoolean()" },
               "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24 && !newData.val().contains('<') && !newData.val().contains('>')" },
               "$x": { ".validate": false }

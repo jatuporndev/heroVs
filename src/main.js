@@ -78,7 +78,7 @@ function on(e){R.event(e,g);const P=e.x!=null?{x:e.x,y:e.y??1,z:e.z}:null,p=snd.
  case'fight':ui.shout('Fight','',750);p('boom1',.6);break;
  case'swing':p(e.p>2||e.id==='anvil'?'heavy':'whoosh',.3+.08*e.p,null,e.id==='kite'?1.25:e.id==='top'?1+.16*revs(g.fs[e.i]):.9);break;
  case'hit':p('hit'+pick(3),.45+.16*e.p,P,e.p>2?.85:1);if(e.v===me)pad.rumble(e.p>2?.8:.4,e.p>2?170:80);if(e.p>2)p('boom'+pick(2),.42,P);if(you&&e.n>g.best)g.best=e.n;break;
- case'chit':pad.rumble(e.last?1:.35,e.last?320:70);p('hit'+pick(3),.7);if(e.p>2||e.kind==='anvil')p('boom0',e.last?1:.6);if(you)g.best=Math.max(g.best,e.n+1);break;
+ case'chit':pad.rumble(e.last?1:.35,e.last?320:70);p('hit'+pick(3),.7);if(e.kind==='coil')p('thunder',e.last?1:.7,null,e.last?.7:1);if(e.p>2||e.kind==='anvil')p('boom0',e.last?1:.6);if(you)g.best=Math.max(g.best,e.n+1);break;
  case'block':if(e.v===me)pad.rumble(.2,50);p('tap'+pick(3),.75,P);if(e.p>1)p('stick',.4,P);break;
  case'parry':p('clang',.6,P);if(!tut)ui.say(you?t('กันพอดีจังหวะ สวนเลย'):t('ศัตรูอ่านทางออก'),900);break;
  case'clash':p('clang',.8,P);p('boom1',.4,P);break;
@@ -86,6 +86,11 @@ function on(e){R.event(e,g);const P=e.x!=null?{x:e.x,y:e.y??1,z:e.z}:null,p=snd.
  case'counter':p('clang',1,P,.5);p('boom1',.5,P);if(!tut)ui.say(you?t('รับไว้แล้ว สวนกลับ'):t('ศัตรูรับไว้ได้'),900);break;
  case'beat':p('pluck2',.5,P,.8+.2*e.n);break;
  case'rev':p('zip',.3+.1*e.n,P,.8+.25*e.n);p('pluck2',.35,P,.9+.2*e.n);if(e.n>2&&you&&!tut)ui.say(t('หมุนเต็มกำลัง'),900);break;
+ case'tag':p('zap',.22+.08*e.n,P,1.5+.18*e.n);if(e.n>2&&e.up&&you&&!tut)ui.say(t('ประจุครบ สั่งฟ้าผ่าได้'),900);break;
+ case'leak':p('tap1',.3,null,1.4);break;
+ case'mark':p('zap',.35,P,.6);break;
+ case'bolt':p('thunder',.75,P,.9);p('boom0',.55,P);break;
+ case'zap':p('thunder',.45+.13*e.n,P,1.15-.1*e.n);if(e.n>1)p('boom1',.2+.15*e.n,P);break;
  case'stall':p('tap1',.5,P,.7);break;
  case'toll':p('clang',.7+.1*e.n,P,.62-.07*e.n);p('boom0',.3+.2*e.n,P);break;
  case'break':pad.rumble(.7,220);p('boom0',.7,P);p('crumble',.8,P);ui.say(you?t('การ์ดศัตรูแตก'):t('การ์ดแตก'),1100);break;
@@ -98,7 +103,7 @@ function on(e){R.event(e,g);const P=e.x!=null?{x:e.x,y:e.y??1,z:e.z}:null,p=snd.
  case'pillar':p('boom0',.9,P);p('crumble',1,P);break;
  case'plant':p('stick',.45,P,1.3);break;
  case'recall':p('zip',.6,P,1.5);p('pluck2',.5,P);break;
- case'shot':p(e.kind==='wave'?'boom1':'zip',.5,P);if(e.kind==='wave')p('crumble',.5,P);break;
+ case'shot':p(e.kind==='wave'?'boom1':e.kind==='orb'?'zap':'zip',.5,P);if(e.kind==='wave')p('crumble',.5,P);break;
  case'sub':p('pluck2',.6,P);p('zip',.5,P,1.4);break;
  case'vanish':case'appear':p('zip',.4,P,1.3);break;
  case'awaken':if(you)pad.rumble(.8,400);p('roar',e.x!=null&&g.fs[e.i].id==='anvil'?.9:0,P);p('boom0',.8,P);p('swell',.4,P,1.5);ui.shout(you?t('ปลดพลัง'):t('ศัตรูปลดพลัง'),'',900);break;
@@ -115,7 +120,7 @@ function tick(){const w=g.wf;step(g,src[0](g),src[1](g));if(g.wf!==w){prev=cur;c
 /* what the opening says and sounds like. A rematch online cuts it short by sending a press of its own, so both machines do it on the same tick */
 let cue=0,hint=false;function opening(){const f=g.f,on=g.ph==='intro'&&f<2*SEG;if(!on){if(hint){hint=false;if(g.ph==='intro')ui.showHud(f>=INTRO1-70)}return}const from=f-cue>6?f-1:cue;cue=f;const p=snd.play,ids=g.fs.map(x=>x.id),flip=R.slot(...ids);
  for(let k=from+1;k<=f;k++){const b=k>SEG?1:0,q=k-b*SEG,i=b^flip,id=ids[i];
-  if(q===118)p('swell',.35);if(q===144)p('boom1',.5);if(q===206&&id==='gong')p('clang',.9,null,.5);if(id==='top'&&q>=138&&q<204&&(q-138)%11===0)p('zip',.35,null,.6+(q-138)*.011);if(q===206&&id==='top')p('clang',.55,null,1.4);if(q===226){p(id==='anvil'?'clang':'heavy',.6);p('boom0',.5);const s=document.createElement('small');s.textContent=net?net.names[i===me?0:1]:'';hint=true;ui.introHud();ui.shout(CHARS[id].name+s.outerHTML,id+' enter',1050)}}}
+  if(q===118)p('swell',.35);if(q===144)p('boom1',.5);if(q===206&&id==='gong')p('clang',.9,null,.5);if(id==='top'&&q>=138&&q<204&&(q-138)%11===0)p('zip',.35,null,.6+(q-138)*.011);if(id==='coil'){if(q===137)p('stick',.8,null,1.2);if(q===143)p('thunder',1,null,.75);if(q>150&&q<196&&q%15===0)p('zap',.3,null,1+(q-150)*.01)}if(q===206&&id==='top')p('clang',.55,null,1.4);if(q===226){p(id==='anvil'?'clang':'heavy',.6);p('boom0',.5);const s=document.createElement('small');s.textContent=net?net.names[i===me?0:1]:'';hint=true;ui.introHud();ui.shout(CHARS[id].name+s.outerHTML,id+' enter',1050)}}}
 function low(){opening();const f=g.fs[me];if(g.ph==='fight'&&f.hp<=HP*.35&&!f.used&&hinted!==g.round){hinted=g.round;ui.say(t('กด <kbd>Q</kbd> ค้างไว้เพื่อปลดพลัง'),3500)}}
 function view(alpha){const fs=cur.fs.map((c,i)=>{const p=prev.fs[i],far=Math.abs(c.x-p.x)+Math.abs(c.z-p.z)>1.2,q=far?1:alpha;return{...c,x:p.x+(c.x-p.x)*q,y:p.y+(c.y-p.y)*q,z:p.z+(c.z-p.z)*q,F:Math.max(0,c.f-1+alpha)}});
  const c=cur.cine;return{me,fs,pj:cur.pj,cine:c?{...c,F:Math.max(0,c.f-1+alpha)}:null,intro:cur.ph==='intro'?cur.f-1+alpha:null,ko:cur.ph==='ko'||cur.ph==='over'?(cur.ph==='over'?290:cur.f):null,win:cur.ph==='over'||cur.ph==='ko'&&cur.f>=100&&g.win>=0?fs[cur.ph==='over'?(g.fs[0].wins>=2?0:1):g.win]:null,frozen:g.hs>0,slow:g.slow>0}}
