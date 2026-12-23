@@ -1,4 +1,4 @@
-:root{--bone:#f4ead0;--ink:#0b1c20;--deep:#060f11;--kite:#ff3d8b;--mint:#8fe6c4;--anvil:#ff8a2a;--iron:#5b6470;--lime:#cdf03c;--latin:"Barlow Condensed","Kanit",sans-serif;--thai:"Kanit","Barlow Condensed",sans-serif}
+:root{--bone:#f4ead0;--ink:#0b1c20;--deep:#060f11;--kite:#ff3d8b;--mint:#8fe6c4;--anvil:#ff8a2a;--iron:#5b6470;--lime:#cdf03c;--gong:#38d0ff;--latin:"Barlow Condensed","Kanit",sans-serif;--thai:"Kanit","Barlow Condensed",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);overflow:hidden;font-family:var(--thai);-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -183,3 +183,15 @@ footer button:focus,footer button:hover{outline:2px solid var(--kite);outline-of
 @media(prefers-reduced-motion:reduce){.seek *,.slots.bad,#wait.hit h2,#wait.hit .p2{animation:none!important}}
 #lang h2{line-height:1.5}#lang h2 span{font-size:.7em;font-weight:400}#lang .menu button{font-size:34px;font-weight:600;padding:16px 38px;border:2px solid #f4ead055}#offline p{font-size:22px;max-width:30em;margin:0 0 22px}
 #pause.online [data-act=restart]{display:none}
+/* GONG: a struck bronze rim, and the beats she has banked */
+.gong{font-family:var(--latin);font-weight:600;letter-spacing:.13em;text-transform:uppercase;text-shadow:0 0 .5em #38d0ff66,0 1px 8px #06161acc}
+.of-gong{--c:var(--gong)}.of-gong .hp{clip-path:polygon(0 0,100% 0,calc(100% - 4px) 25%,calc(100% - 13px) 75%,calc(100% - 22px) 100%,0 100%)}
+.of-gong .hp .now{background:repeating-radial-gradient(circle at 0 50%,#38d0ff 0 16px,#7fe2ff 16px 18px)}
+.of-gong .pips b,.of-gong .pips b::after{border-radius:50% 50% 50% 0}
+.beats{display:none;gap:4px}.of-gong .beats{display:flex}.p2 .beats{flex-direction:row-reverse}.beats b{width:13px;height:13px;border-radius:50%;border:2px solid #e8b23e;background:#060f11aa}.beats b.on{background:var(--gong);box-shadow:0 0 10px var(--gong)}
+.meta .gong{font-size:31px;line-height:1.05}.combo.of-gong b{font-style:normal}
+#shout .gong.big{font:600 clamp(64px,12vw,190px)/1 var(--latin);letter-spacing:.1em}#end h1.gong{font-size:clamp(60px,11vw,180px);font-weight:600}
+.pick .who>.gong{display:block;font-size:clamp(50px,6.8vw,118px);line-height:1}.half .gong{font-size:clamp(60px,10vw,178px)}.help>.gong{font-size:56px;line-height:1.1}
+/* a hero's name as they walk in: low and to the side, clear of the face */
+#shout .enter{place-self:end start;margin:0 0 9vh 6vw;text-align:left}#shout .enter small:empty{display:none}
+#hud.intro .side,#hud.intro #time,#hud.intro .combo{opacity:0!important}#hud.intro #note{left:auto;right:4vw;bottom:6vh;transform:none;font-size:17px}

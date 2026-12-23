@@ -1,5 +1,6 @@
 // Boot, fixed 60 Hz simulation loop, and the glue from simulation events to sound, effects and HUD.
-import {newGame,step,INTRO1,HP} from './sim/game.js';
+import {newGame,step,INTRO1,INTRO,SEG,HP} from './sim/game.js';
+import {CHARS} from './sim/moves.js';
 import {makeBot} from './sim/bot.js';
 import {Rollback} from './net/rollback.js';
 import {makeTutorial} from './tutorial.js';
@@ -29,7 +30,8 @@ const keyboard=()=>{let b=tapped,x=0,y=0;tapped=0;for(const k of down){b|=KEY[k]
 let net=null,room=null,rb=null,me=0,quiet=0,looking=0;
 let tut=null,g=null,prev,cur,src=[],acc=0,last=0,paused=false,hinted=0,over=0;
 const snap=()=>({fs:g.fs.map(f=>({...f})),pj:g.pj.map(p=>({...p})),cine:g.cine?{...g.cine}:null,ph:g.ph,f:g.f});
-function fight(){tut=null;net=rb=null;me=0;ui.lesson(null);g=newGame(st.hero,ui.foeOf(st.hero,st.foe));g.best=0;prev=cur=snap();acc=0;paused=false;over=0;hinted=0;down.clear();
+/* again: the same two as last time, who need no introduction */
+function fight(again){tut=null;net=rb=null;me=0;ui.lesson(null);g=newGame(st.hero,ui.foeOf(st.hero,st.foe));if(again===true)g.f=INTRO1-INTRO;g.best=0;cue=g.f;prev=cur=snap();acc=0;paused=false;over=0;hinted=0;down.clear();
  const sd=(Math.random()*1e9)|0;src=[Q.has('demo')?makeBot(0,'hard',sd^77):keyboard,makeBot(1,st.level,sd)];
  ui.show('');ui.setupHud(g);ui.showHud(false);ui.cineHud(false);R.resetMatch();snd.music('battle');snd.setHot(0);snd.suspend(false)}
 function versus(){g=null;ui.versus(st.hero,ui.foeOf(st.hero,st.foe));snd.play('heavy',.6);snd.play('clang',.5);setTimeout(()=>{if(ui.current==='vs')fight()},1700)}
@@ -38,7 +40,7 @@ let api=null,meeting=0;const lobbyState={me:null,foe:null},mine=()=>({name:st.na
 /* somebody turned up: hold on the search screen while they step in, then open the room */
 const unmeet=()=>{clearTimeout(meeting);meeting=0},meet=()=>{if(net||meeting)return;ui.found(mine(),lobbyState.foe);snd.play('boom0',.7);snd.play('clang',.5);snd.play('swell',.35);meeting=setTimeout(()=>{meeting=0;if(room?.peer&&!net&&ui.current==='wait'){ui.show('room');draw()}},1800)};
 const WHY={none:'ไม่พบห้องนี้ ตรวจรหัสอีกครั้ง',full:'ห้องนี้เต็มแล้ว'};
-const cbs=()=>{const id=looking;return{peer(on){if(id!==looking)return;if(on){if(room)api.closeLobby(room);lobbyState.foe=null;meet()}else{unmeet();lobbyState.foe=null;if(net)dropped(t('คู่ต่อสู้ออกจากห้อง'));else backToWait(ui.current==='room'?t('คู่ต่อสู้ออกจากห้อง'):'')}},
+const cbs=()=>{const id=looking;return{peer(on){if(id!==looking)return;if(on){if(room){api.closeLobby(room);room.lastPair=''}lobbyState.foe=null;meet()}else{unmeet();lobbyState.foe=null;if(net)dropped(t('คู่ต่อสู้ออกจากห้อง'));else backToWait(ui.current==='room'?t('คู่ต่อสู้ออกจากห้อง'):'')}},
  state(s){if(id!==looking)return;if(s.foe?.ready&&!lobbyState.foe?.ready)snd.play('clang',.35);Object.assign(lobbyState,{me:s.me,foe:s.foe});if(ui.current==='room')draw();else if(meeting)ui.found(mine(),s.foe)},link(){if(ui.current==='room')draw()},go(v){goOnline(v)},gone(){if(id!==looking)return;unmeet();room=null;if(net)dropped(t('คู่ต่อสู้ออกจากห้อง'));else left()}}};
 const backToWait=(msg='',listed=false)=>{if(!room)return online();ui.waiting(room.open_?'seek':'host',room.open_?'':room.code,msg);if(room.open_&&!listed)api.relist(room).catch(()=>{})};
 function online(){net=null;ui.show('online')}
@@ -49,19 +51,19 @@ const leave=()=>{looking++;unmeet();room?.leave();room=null;online()},toBot=()=>
 /* whatever broke online, the bot is one key away */
 let again=()=>online();const offline=why=>{net=null;ui.offline(why)},left=()=>{net=null;again=seek;ui.offline(t('หาคู่ใหม่ได้ทันที หรือไปซ้อมกับบอทก่อน'),t('คู่ต่อสู้ออกจากห้อง'))};
 function goOnline(v){unmeet();const F=lobbyState.foe?.name;net={n:v.n,names:[st.name,F||t('คู่ต่อสู้')]};me=room.me;tut=null;ui.lesson(null);ui.versus(...(me?[v.b,v.a]:[v.a,v.b]),net.names);snd.play('heavy',.6);const mine=net;g=null;
- setTimeout(()=>{if(net!==mine||!room)return;g=newGame(v.a,v.b);g.best=0;prev=cur=snap();acc=0;paused=false;over=0;hinted=0;quiet=performance.now();down.clear();const r=room;rb=new Rollback({g,me,id:v.n,delay:r.p2p?2:4,max:r.p2p?10:14,on,send:b=>r.send(b)});r.data=b=>{quiet=performance.now();rb?.receive(b)};
+ setTimeout(()=>{if(net!==mine||!room)return;g=newGame(v.a,v.b);g.best=0;cue=0;const pr=v.a+v.b;mine.again=room.lastPair===pr;room.lastPair=pr;prev=cur=snap();acc=0;paused=false;over=0;hinted=0;quiet=performance.now();down.clear();const r=room;rb=new Rollback({g,me,id:v.n,delay:r.p2p?2:4,max:r.p2p?10:14,on,send:b=>r.send(b)});r.data=b=>{quiet=performance.now();rb?.receive(b)};
   ui.show('');ui.setupHud(g,me,net.names);ui.showHud(false);ui.cineHud(false);R.resetMatch();snd.music('battle');snd.setHot(0);snd.suspend(false)},1700)}
 function dropped(why,gone=true){if(over){net=rb=null;return}net=rb=null;g=null;ui.showHud(false);R.resetMatch();snd.music('menu');if(room)backToWait(why);else if(gone)left();else offline(why)}
 function netTick(){const now=performance.now();if(now-quiet>8000&&!over){const r=room;room=null;r?.leave();dropped(t('ขาดการติดต่อกับคู่ต่อสู้ ลองใหม่ หรือสู้กับบอทได้เลย'),false);return false}if(now-quiet>1200)ui.say(t('รอสัญญาณจากคู่ต่อสู้…'),300);
  if(rb.desync){const r=room;room=null;r?.leave();dropped(t('ข้อมูลสองเครื่องไม่ตรงกัน จึงต้องจบแมตช์นี้ ลองใหม่ หรือสู้กับบอทได้เลย'),false);return false}
- const w=g.wf,r=rb.rolls,ran=rb.tick(rb.can()?(ui.current?0:keyboard()):0);if(!g)return false;if(ran&&g.wf!==w||rb.rolls!==r){prev=cur;cur=snap()}return ran}
+ const w=g.wf,r=rb.rolls,ran=rb.tick(rb.can()?((ui.current?0:keyboard())|(net.again&&g.ph==='intro'&&g.f>24&&g.f<90&&g.f%8<2?BTN.L:0)):0);if(!g)return false;if(ran&&g.wf!==w||rb.rolls!==r){prev=cur;cur=snap()}return ran}
 /* first run goes straight here from the splash screen; later it lives in the main menu */
 function tutorial(){net=rb=null;me=0;tut=makeTutorial(ui,()=>{st.learned=1;save();ui.shout(t('พร้อมสู้'),'',1400);setTimeout(()=>{if(tut)quit('title')},1700)});g=tut.g;prev=cur=snap();acc=0;paused=false;hinted=1;down.clear();src=[keyboard,()=>tut.foe()];ui.show('');ui.setupHud(g);ui.showHud(true);ui.cineHud(false);R.resetMatch();snd.music('battle');snd.setHot(0);snd.suspend(false);ui.shout(t('บทฝึก<small>กด Esc เพื่อหยุดหรือข้าม</small>'),'',1300)}
 const start=()=>{snd.unlock();snd.play('clang',.4);st.learned?ui.show('title'):tutorial()};
 function pause(){if(!g||g.ph==='over')return;if(net){down.clear();document.querySelector('#pause .quit').textContent=t('ออกจากแมตช์');ui.show('pause');return}paused=true;down.clear();document.querySelector('#pause .quit').textContent=tut?t('ข้ามบทฝึก'):t('กลับเมนูหลัก');ui.show('pause');snd.suspend(true)}
 function quit(v='title'){if(tut){st.learned=1;save();tut=null;ui.lesson(null)}if(net){net=rb=null;room?.leave();room=null}me=0;g=null;paused=false;ui.showHud(false);ui.show(v);R.resetMatch();snd.suspend(false);snd.music('menu')}
 const rematch=want=>{g=null;net=rb=null;ui.showHud(false);R.resetMatch();snd.music('menu');if(!room)left();else if(!room.peer)backToWait();else{ui.show('room');draw();if(want)room.ready(true)}};
-ui.initMenus(st,{fight:()=>net?rematch(true):fight(),versus,online:()=>online(),quick:seek,host:()=>enter(a=>a.host(st.hero,cbs()),'host'),join:()=>{const c=ui.joinCode();if(c.length<5){ui.joinErr(t('ใส่รหัสห้องให้ครบ 5 ตัว'));return}enter(a=>a.join(c,st.hero,cbs()),'join',c)},leave,bot:toBot,retry:()=>again(),lang(l){st.lang=l;save();ui.setLanguage(l);ui.show('splash')},copy(){navigator.clipboard?.writeText(room?.code||'').then(()=>ui.copied()).catch(()=>{})},ready:()=>room?.ready(!lobbyState.me?.ready).catch(()=>{}),pickOnline(h){if(!lobbyState.me?.ready)room?.pick(h).then(q=>{if(q){st.hero=q;save()}})},tutorial,start,restart:()=>tut?tutorial():fight(),resume(){paused=false;ui.show('');snd.suspend(false)},quit:()=>quit(),again:()=>net?rematch(false):quit('select'),view(){},sound:k=>{snd.unlock();snd.play(k==='click'?'pluck2':'stick',k==='click'?.4:.25)},change(k){save();if(k==='lang')ui.setLanguage(st.lang);if(k==='gfx')R.setQuality(st.gfx);if(k==='music'||k==='sfx')snd.setVol(st)}});
+ui.initMenus(st,{fight:()=>net?rematch(true):fight(true),versus,online:()=>online(),quick:seek,host:()=>enter(a=>a.host(st.hero,cbs()),'host'),join:()=>{const c=ui.joinCode();if(c.length<5){ui.joinErr(t('ใส่รหัสห้องให้ครบ 5 ตัว'));return}enter(a=>a.join(c,st.hero,cbs()),'join',c)},leave,bot:toBot,retry:()=>again(),lang(l){st.lang=l;save();ui.setLanguage(l);ui.show('splash')},copy(){navigator.clipboard?.writeText(room?.code||'').then(()=>ui.copied()).catch(()=>{})},ready:()=>room?.ready(!lobbyState.me?.ready).catch(()=>{}),pickOnline(h){if(!lobbyState.me?.ready)room?.pick(h).then(q=>{if(q){st.hero=q;save()}})},tutorial,start,restart:()=>tut?tutorial():fight(true),resume(){paused=false;ui.show('');snd.suspend(false)},quit:()=>quit(),again:()=>net?rematch(false):quit('select'),view(){},sound:k=>{snd.unlock();snd.play(k==='click'?'pluck2':'stick',k==='click'?.4:.25)},change(k){save();if(k==='lang')ui.setLanguage(st.lang);if(k==='gfx')R.setQuality(st.gfx);if(k==='music'||k==='sfx')snd.setVol(st)}});
 addEventListener('pointerdown',()=>snd.unlock());addEventListener('keydown',()=>snd.unlock());
 
 const pick=n=>Math.random()*n|0;
@@ -76,6 +78,9 @@ function on(e){R.event(e,g);const P=e.x!=null?{x:e.x,y:e.y??1,z:e.z}:null,p=snd.
  case'parry':p('clang',.6,P);if(!tut)ui.say(you?t('กันพอดีจังหวะ สวนเลย'):t('ศัตรูอ่านทางออก'),900);break;
  case'clash':p('clang',.8,P);p('boom1',.4,P);break;
  case'armor':p('clang',.35,P,1.3);p('hit0',.5,P);break;
+ case'counter':p('clang',1,P,.5);p('boom1',.5,P);if(!tut)ui.say(you?t('รับไว้แล้ว สวนกลับ'):t('ศัตรูรับไว้ได้'),900);break;
+ case'beat':p('pluck2',.5,P,.8+.2*e.n);break;
+ case'toll':p('clang',.7+.1*e.n,P,.62-.07*e.n);p('boom0',.3+.2*e.n,P);break;
  case'break':p('boom0',.7,P);p('crumble',.8,P);ui.say(you?t('การ์ดศัตรูแตก'):t('การ์ดแตก'),1100);break;
  case'grab':p('tap0',.9,P);break;
  case'dash':p('zip',e.side?.25:.4,P,e.id==='kite'?1.1:.7);break;
@@ -100,7 +105,11 @@ function on(e){R.event(e,g);const P=e.x!=null?{x:e.x,y:e.y??1,z:e.z}:null,p=snd.
 
 function tick(){const w=g.wf;step(g,src[0](g),src[1](g));if(g.wf!==w){prev=cur;cur=snap()}for(const e of g.ev)on(e);if(tut){tut.after();ui.lessonKeys(down);if(!tut)return}
  low()}
-function low(){const f=g.fs[me];if(g.ph==='fight'&&f.hp<=HP*.35&&!f.used&&hinted!==g.round){hinted=g.round;ui.say(t('กด <kbd>Q</kbd> ค้างไว้เพื่อปลดพลัง'),3500)}}
+/* what the opening says and sounds like. A rematch online skips itself, through the same key a player would press */
+let cue=0,hint=false;function opening(){const f=g.f,on=g.ph==='intro'&&f<2*SEG;if(!on){if(hint){hint=false;ui.say('',1);if(g.ph==='intro')ui.showHud(f>=INTRO1-70)}return}const from=f-cue>6?f-1:cue;cue=f;const p=snd.play,ids=g.fs.map(x=>x.id),flip=R.slot(...ids);
+ for(let k=from+1;k<=f;k++){const b=k>SEG?1:0,q=k-b*SEG,i=b^flip,id=ids[i];if(k===20&&!net?.again){hint=true;ui.introHud();ui.say(t('กด <kbd>J</kbd> เพื่อข้าม'),6e4)}
+  if(q===118)p('swell',.35);if(q===144)p('boom1',.5);if(q===206&&id==='gong')p('clang',.9,null,.5);if(q===226){p(id==='anvil'?'clang':'heavy',.6);p('boom0',.5);const s=document.createElement('small');s.textContent=net?net.names[i===me?0:1]:'';hint=true;ui.introHud();ui.shout(CHARS[id].name+s.outerHTML,id+' enter',1050)}}}
+function low(){opening();const f=g.fs[me];if(g.ph==='fight'&&f.hp<=HP*.35&&!f.used&&hinted!==g.round){hinted=g.round;ui.say(t('กด <kbd>Q</kbd> ค้างไว้เพื่อปลดพลัง'),3500)}}
 function view(alpha){const fs=cur.fs.map((c,i)=>{const p=prev.fs[i],far=Math.abs(c.x-p.x)+Math.abs(c.z-p.z)>1.2,q=far?1:alpha;return{...c,x:p.x+(c.x-p.x)*q,y:p.y+(c.y-p.y)*q,z:p.z+(c.z-p.z)*q,F:Math.max(0,c.f-1+alpha)}});
  const c=cur.cine;return{me,fs,pj:cur.pj,cine:c?{...c,F:Math.max(0,c.f-1+alpha)}:null,intro:cur.ph==='intro'?cur.f-1+alpha:null,ko:cur.ph==='ko'||cur.ph==='over'?(cur.ph==='over'?290:cur.f):null,win:cur.ph==='over'||cur.ph==='ko'&&cur.f>=100&&g.win>=0?fs[cur.ph==='over'?(g.fs[0].wins>=2?0:1):g.win]:null,frozen:g.hs>0,slow:g.slow>0}}
 const titleView=()=>{const c=ui.current;return c==='select'||c==='vs'&&!net?{view:'select',a:st.hero,b:ui.foeOf(st.hero,st.foe),lit:ui.step()-1}:c==='room'||c==='wait'?{view:'select',a:lobbyState.me?.hero||st.hero,b:lobbyState.foe?.hero||null}:{view:c==='splash'||c==='lang'?'splash':'home'}};
@@ -109,7 +118,7 @@ let fpsE=null,fN=0,fT=0;
 let stale=true;for(const k of['resize','input','click'])addEventListener(k,()=>{stale=true});
 function frame(t){requestAnimationFrame(frame);const still=g&&paused,gap=t-last;if(still?!stale&&gap<500:gap<(g?9.4:30))return;stale=false;let dt=Math.min(.1,(t-last)/1000||0);last=t;
  if(g&&!paused){acc+=dt;let n=0;while(acc>=1/60&&n++<6){acc-=1/60;if(net){if(rb)netTick();if(g&&rb)low()}else tick();if(!g)break}if(n>=6)acc=0;
-  if(g){const a=acc*60,al=g.hs>0?1:g.slow>0?(g.sp+a)/3:a;R.render(view(Math.min(1,al)),dt);ui.updHud(g,dt);snd.setHot(g.fs.some(f=>f.awake)?1:0)}}
+  if(g){const a=acc*60,al=g.hs>0?1:g.slow>0?(g.sp+a)/3:a;R.render(view(Math.min(1,al)),dt);ui.updHud(g,dt);for(const id of R.steps.splice(0))snd.play(id==='anvil'?'step0':'tap1',id==='anvil'?.7:.3);snd.setHot(g.fs.some(f=>f.awake)?1:0)}}
  else if(g)R.render(null,0);else R.render({title:titleView()},dt,true);
  fN++;if(t-fT>500){if(st.fps==='1'){fpsE??=document.body.appendChild(Object.assign(document.createElement('div'),{id:'fps'}));const i=R.info();fpsE.textContent=`${Math.round(fN*1000/(t-fT))} FPS  ${i.level} ×${i.scale}  ${(i.tris/1e3)|0}k tris  ${i.calls} calls`}else if(fpsE){fpsE.remove();fpsE=null}fN=0;fT=t}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!net&&!Q.has('demo'))pause()});

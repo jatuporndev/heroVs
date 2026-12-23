@@ -26,6 +26,8 @@ export function makeBot(i,level='normal',seed=7){
   // reactions to what it saw a moment ago
   const om=o.st==='atk'?cfg(op).moves[o.mv]:null,threat=om&&(o.f<om.s+om.a)&&(gap<om.reach+1.6||om.ult&&gap<9||om.radial||om.blink)||o.pj&&gap>1||o.st==='dash'&&gap<4;
   if(threat&&o.sn!==seen){seen=o.sn;const r=rnd();resp=r<L.parry?3:r<L.block?1:r<L.block+.12?2:0;if(om&&om.grab)resp=rnd()<L.block*.7?4:0}
+  // the gong is a better answer than a plain guard, when there is ring energy for it
+  if(threat&&resp===1&&me.id==='gong'&&me.en>=12&&!(om&&(om.grab||om.ult))&&(gap<3.2||o.pj)&&rnd()<L.agg*.9){resp=0;return tap(BTN.S)}
   if(threat&&resp===1)guard=10+(rnd()*8|0);
   if(threat&&resp===2){resp=0;return tap(BTN.D,sd)}
   if(threat&&resp===4){resp=0;return tap(BTN.J,bk)}
@@ -43,6 +45,7 @@ export function makeBot(i,level='normal',seed=7){
   // needles standing behind the opponent are worth calling home
   if(me.nd.length&&me.st==='idle'){let q=0;for(const n of me.nd){const ax=me.x-n.x,az=me.z-n.z,L2=ax*ax+az*az||1,t=((op.x-n.x)*ax+(op.z-n.z)*az)/L2,ex=n.x+ax*t-op.x,ez=n.z+az*t-op.z;if(t>.05&&t<1&&ex*ex+ez*ez<.6)q++}if(q&&rnd()<L.agg*.05*q*(o.st==='idle'?1:1.6))return tap(BTN.H)}
   if(me.id==='spindle'){if(plan==='blink'&&gap>2.2)plan='shot';if(plan==='shot'&&me.nd.length>2)plan='strafe';if(gap<1&&me.en>=18&&rnd()<L.agg*.03)return tap(BTN.S,bk)}
+  if(me.id==='gong'&&me.ec>1&&gap<1.6&&me.st==='idle'&&rnd()<L.agg*.05*me.ec)return tap(BTN.H);
   const once=(b,dir)=>{plan='strafe';return tap(b,dir)};
   switch(plan){
    case'shot':return me.en>=22?once(BTN.S,0):once(BTN.D,fw);

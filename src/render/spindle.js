@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import {PI,R,V,lerp} from './math.js';
 import {B,DIM,P,X} from './rig.js';
-import {scene,C,toon,part,BALL_} from './gfx.js';
-import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat} from './bodies.js';
+import {scene,C,toon,part,BALL_,U,inkClip} from './gfx.js';
+import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat,wardrobe} from './bodies.js';
 const SK='#b98062',HAIR='#e9e6ee',LIME='#cdf03c';
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.135,0,0],fR:[.135,0,0]});
 /* rest-pose landmarks: hip 1.20, waist 1.33, chest 1.54, shoulder (.175,1.77), wrist (.65,1.32) */
@@ -25,8 +25,8 @@ const sPaint=`vec3 ind=rgb(70.,58.,146.),dk=rgb(34.,29.,74.),li=rgb(205.,240.,60
  if(p.y<1.12){if(p.y>.64&&ax>.105+.02*p.y&&abs(p.z+.004)<.0065)gGlow+=li*1.2*step(.4,fract(p.y*15.));if(p.y<.62){col=ind*.9;float h=.62-.10*smoothstep(.0,.09,p.z);if(p.y>h-.02)col=bo;}if(p.y<.025)col=bo;}
  if(arm){if(s<.13){col=ind;float r=fract(atan(p.z,dot(q,vec2(.687,.727)))*2.2);col*=mix(.72,1.,step(.16,r));}else if(s<.36)col=dk;else{col=bo;}if(abs(s-.135)<.008)col=bo;if(abs(s-.37)<.008)gGlow+=li*1.3;
   if(s>.15&&s<.36){float w=fract(s*15.+atan(p.z,dot(q,vec2(.687,.727)))*.159);if(w<.1)gGlow+=li*.9;}if(s>.655)col=dk;}`;
-export const spindle=new Fighter(DIM.spindle,REST,sSpec,.0168,.018,toon({paint:sPaint,rest:true,rim:.55}));
-const hero=[spindle.mesh,spindle.ink],civ=[],put=(l,m)=>{l.push(m);return m};
+export const spindle=new Fighter(DIM.spindle,REST,sSpec,.0168,.018,toon({paint:sPaint,rest:true,rim:.55,clip:'uFs-p.y',clipC:'vec3(1.5,2.2,.3)'}),inkClip('uFs-p.y'));
+const hero=[spindle.mesh,spindle.ink],civ=[],cut=m=>{m.userData.clip=true;return m};hero.forEach(cut);const put=(l,m)=>{l.push(m);return m};
 
 /* ── head: bare jaw, dark mask, and a thimble for a helmet ── */
 const face=[{b:'head',a:[0,.125,-.005],r3:[.08,.112,.1],c:SK},{b:'head',a:[0,.042,.036],r3:[.046,.05,.054],k:.05,c:SK},{b:'head',m:1,a:[.05,.092,.06],r:.022,k:.03,c:SK},{b:'head',a:[0,.128,.09],e:[0,.08,.121],r:.0085,r2:.0135,k:.018,c:SK},{b:'head',m:1,a:[.081,.1,-.005],r3:[.013,.03,.02],k:.012,c:SK}];
@@ -88,7 +88,7 @@ const cPaint=`vec3 bl=rgb(236.,228.,208.),pl=rgb(92.,58.,112.),sk=rgb(58.,54.,84
   if(p.y<=1.24){col=sk;float w=fract(atan(p.x,p.z)*2.55+n3(p*3.)*.12);if(w<.09)col=sk*.68;if(abs(p.y-.43)<.007)col=li*.8;if(p.y<.385){col=rgb(236.,226.,206.);if(fract(atan(p.x,p.z)*5.1)<.12)col*=.8;}if(p.y<.2)col=rgb(150.,128.,120.);if(p.y<.1)col=rgb(66.,42.,40.);}
   if(p.y>1.8&&ax<.075)col=rgb(185.,128.,98.);}
  if(arm){if(abs(s-.61)<.012)col=bl*.8;if(s>.635)col=rgb(185.,128.,98.);if(p.z>.02&&s>.42&&s<.5&&false)col=li;}`;
-{const g=sdfGeo(both(cSpec),spindle.bn,.0168,true,.026),m=put(civ,spindle.skin(toon({paint:cPaint,rest:true,rim:.3}),g));m.castShadow=m.receiveShadow=true;put(civ,spindle.skin(spindle.ink.material,g))}
+{const g=sdfGeo(both(cSpec),spindle.bn,.0168,true,.026),m=put(civ,cut(spindle.skin(toon({paint:cPaint,rest:true,rim:.3,clip:'p.y-uFs',clipC:'vec3(1.5,2.2,.3)'}),g)));m.castShadow=m.receiveShadow=true;put(civ,cut(spindle.skin(inkClip('p.y-uFs'),g)))}
 const cHead=put(civ,part(sdfGeo(both([...face,...bun,{b:'head',m:1,a:[.062,.15,-.035],r3:[.042,.075,.07],k:.02,c:HAIR},{b:'head',a:[0,.182,-.03],r3:[.094,.076,.096],k:.014,c:HAIR},{b:'head',m:1,a:[.03,.21,.05],e:[.082,.13,-.02],r:.026,r2:.018,k:.02,c:HAIR},{b:'head',m:1,a:[.018,.153,.093],e:[.05,.149,.074],r:.005,r2:.0035,k:.006,c:HAIR}]),null,.007),toon({vc:true,rim:.35,paint:`float ax=abs(p.x);if(col.r<col.b+.2&&col.b>.3){float w=fract((p.y*1.2+ax*2.)*30.+p.z*18.);if(w<.16)col*=.8;}else{
  if(p.z>.05&&abs(ax-.027-(.075-p.y)*.3)<.0017&&p.y>.03&&p.y<.076)col*=.68;if(p.z>.05&&abs(p.y-.186-.004*cos(ax*70.))<.0013&&ax<.036)col*=.75;if(p.z>.045&&abs(p.y-.112+ax*.1)<.0014&&ax>.022&&ax<.05)col*=.7;if(ax>.058&&p.z>.03&&abs(fract(p.y*62.)-.5)<.1&&p.y>.115&&p.y<.15)col*=.78;}`}),spindle.at('head')));
 for(const s of[-1,1]){const w=new THREE.Mesh(BALL_,flat('#f4efe2',.85));w.scale.set(.0155,.0085,.014);w.position.set(s*.033,.13,.076);const i=new THREE.Mesh(BALL_,flat('#3c3458'));i.scale.set(.0078,.0082,.006);i.position.set(s*.033,.129,.088);cHead.add(w,i)}
@@ -106,10 +106,10 @@ export const small=new THREE.Group();scene.add(small);civ.push(small);part(new T
 export const STAND={
  hero:P({hy:.94,hp:.04,hw:-.35,cp:.06,cy:-.5,np:-.06,ny:.62,aL:[.02,-.02,.78],aR:[.42,-.36,-.3],fL:[.12,0,.36],fR:[.2,0,-.36],rp:.3}),
  civ:P({hy:.965,hz:-.02,hp:.1,cp:.34,np:-.12,ny:.12,cy:.08,aL:[-.02,-.42,.42],aR:[-.1,-.26,.5],fL:[.1,0,.05],fR:[.11,0,-.03]})};
-export function form(h){for(const m of hero)m.visible=h;for(const m of civ)m.visible=!h}
+export const form=h=>dress(h?'hero':'civ',true);
 
 /* ── in a fight: planted and flying needles, taut threads, the sweep of the needle ── */
-export const dress=(m,on)=>{for(const x of hero)x.visible=on&&m==='hero';for(const x of civ)x.visible=on&&m==='civ'};
+export const dress=wardrobe(hero,civ,U.fs,[[coat,1.3],[needle,1.2],...threads.map(t=>[t,1.2]),[small,1.2]]);
 spindle.pose=pose;
 export const tip=new THREE.Object3D();tip.position.y=1.43;needle.add(tip);
 const PL=1.32,pinG=new THREE.CylinderGeometry(.013,.003,PL,8).translate(0,PL/2,0),pinM=toon({color:'#d5d8e4',rim:1}),eyeG=new THREE.TorusGeometry(.028,.011,6,14);

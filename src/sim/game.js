@@ -4,17 +4,18 @@
 import {BTN,DIRS,btns,dirOf} from './input.js';
 import {CHARS,PROJ,CINE} from './moves.js';
 export const HP=1000,ARENA=12.2,GRAV=27,ROUND=80*60,WINS=2;
-export const INTRO1=400,INTRO=110,READY=70;
+/* the opening gives each hero SEG frames alone on screen, then INTRO for both together; later rounds and rematches only get INTRO */
+export const SEG=290,INTRO=110,INTRO1=2*SEG+INTRO,READY=70;
 const dt=1/60,sqrt=Math.sqrt,min=Math.min,max=Math.max,cl=(x,a,b)=>x<a?a:x>b?b:x;
 // pillar anchors, precomputed to 1e-4 so no trig runs inside a tick
 export const PILLARS=Array.from({length:12},(_,i)=>{const a=(i*30-15)*Math.PI/180;return[Math.round(150000*Math.cos(a))/10000,Math.round(150000*Math.sin(a))/10000]});
 
 const fighter=(id,i)=>({id,i,x:0,y:0,z:0,vx:0,vy:0,vz:0,fx:1,fz:0,hp:HP,en:i>=0?30:0,sub:4,gd:100,st:'idle',f:0,mv:'',sn:0,con:0,hc:0,ar:0,
- stun:0,combo:0,cd:0,jug:0,awake:0,used:0,inv:0,pb:0,bb:0,bt:0,dk:0,dx:0,dz:0,th:'',ad:0,bn:0,tot:0,hv:0,hm:0,side:0,wins:0,mx:0,mz:0,nd:[]});
+ stun:0,combo:0,cd:0,jug:0,awake:0,used:0,inv:0,pb:0,bb:0,bt:0,dk:0,dx:0,dz:0,th:'',ad:0,bn:0,tot:0,hv:0,hm:0,side:0,wins:0,mx:0,mz:0,nd:[],ec:0,pw:0});
 export function newGame(a='kite',b='anvil'){const g={t:0,wf:0,ph:'intro',f:0,round:1,time:ROUND,hs:0,slow:0,sp:0,pl:Array(12).fill(1),fs:[fighter(a,0),fighter(b,1)],pj:[],pid:0,cine:null,win:-1,ev:[]};place(g);return g}
 function place(g){const[a,b]=g.fs;for(const f of g.fs){const s=f.i?1:-1;Object.assign(f,{x:s*3.4,y:0,z:0,vx:0,vy:0,vz:0,fx:-s,fz:0,mx:0,mz:0,nd:[]});set(f,'idle')}}
 function nextRound(g){g.round++;g.ph='intro';g.f=INTRO1-INTRO;g.time=ROUND;g.hs=g.slow=g.sp=0;g.pj=[];g.cine=null;g.win=-1;
- for(const f of g.fs)Object.assign(f,{hp:HP,sub:4,gd:100,awake:0,used:0,combo:0,cd:0,jug:0,inv:0,bb:0,bt:0,en:min(100,max(30,f.en)),con:0,ad:0});place(g)}
+ for(const f of g.fs)Object.assign(f,{hp:HP,sub:4,gd:100,awake:0,used:0,combo:0,cd:0,jug:0,inv:0,bb:0,bt:0,en:min(100,max(30,f.en)),con:0,ad:0,ec:0,pw:0});place(g)}
 
 export const cfg=f=>CHARS[f.id];
 export const move=f=>f.st==='atk'?CHARS[f.id].moves[f.mv]:null;
@@ -25,7 +26,7 @@ export const vulnerable=f=>!f.inv&&!['down','getup','vanish','awaken','ko','win'
 const hurt=f=>f.st==='hit'||f.st==='launch';
 const dist=(a,b)=>{const x=b.x-a.x,z=b.z-a.z;return sqrt(x*x+z*z)};
 function face(f,o){const x=o.x-f.x,z=o.z-f.z,d=sqrt(x*x+z*z);if(d>.05){f.fx=x/d;f.fz=z/d}}
-function start(g,f,o,mv){const M=cfg(f).moves[mv];if(f.en<M.cost){emit(g,'noen',{i:f.i});return false}f.en-=M.cost;face(f,o);set(f,'atk',{mv});f.vx*=.3;f.vz*=.3;f.ar=M.armor?2:0;
+function start(g,f,o,mv){const M=cfg(f).moves[mv];if(f.en<M.cost){emit(g,'noen',{i:f.i});return false}f.en-=M.cost;face(f,o);set(f,'atk',{mv});f.vx*=.3;f.vz*=.3;f.ar=M.armor?2:0;f.pw=0;if(M.spend){f.pw=f.ec;f.ec=0}
  if(M.lift)f.lifted=0;if(M.air&&f.y<=0){f.y=.01;f.vy=6}emit(g,'move',{i:f.i,mv,id:f.id});return true}
 
 export function step(g,in0,in1){
@@ -159,6 +160,10 @@ function land(g,f,o,M,pj){const hx=pj?pj.x:o.x-f.fx*cfg(o).r,hz=pj?pj.z:o.z-f.fz
  const dx=pj?pj.fx:f.fx,dz=pj?pj.fz:f.fz;
  const blocking=(o.st==='guard'||o.st==='bstun'&&(o.pb&BTN.G))&&o.y<=0&&facing(o,pj?{x:pj.x-dx*2,z:pj.z-dz*2}:f);
  if(M.grab){const th=f.mv;set(f,'throwing',{th});set(o,'thrown',{th});face(f,o);face(o,f);const q=cfg(f).r+cfg(o).r+.1;o.x=f.x+f.fx*q;o.z=f.z+f.fz*q;bound(g,o);emit(g,'grab',{i:f.i,v:o.i,...at});return}
+ const CM=move(o);
+ if(CM&&CM.counter&&!M.ult&&o.f>=CM.counter[0]&&o.f<=CM.counter[1]&&facing(o,pj?{x:pj.x-dx*2,z:pj.z-dz*2}:f)){o.ec=min(3,o.ec+1);g.hs=pj?7:12;emit(g,'counter',{i:o.i,v:f.i,...at});
+  if(!pj){set(f,'stagger',{stun:30,vx:-dx*2,vz:-dz*2});start(g,o,f,'CR');return}
+  if(M.home)return;const x=f.x-pj.x,z=f.z-pj.z,q=sqrt(x*x+z*z)||1;pj.i=o.i;pj.fx=x/q;pj.fz=z/q;pj.l=M.life;pj.x=o.x+pj.fx*.9;pj.z=o.z+pj.fz*.9;return true}
  if(blocking){if(o.st==='guard'&&o.f<=8&&!M.ult){o.en=min(100,o.en+14);g.hs=12;emit(g,'parry',{i:o.i,v:f.i,...at});if(!pj){f.vx=-dx*5;f.vz=-dz*5;set(f,'stagger',{stun:40})}o.f=0;return}
   o.gd-=M.g*(f.awake?1.15:1);o.en=min(100,o.en+2);if(!pj)f.con=1;
   if(o.gd<=0){o.gd=60;set(o,'stagger',{stun:72,vx:dx*5,vz:dz*5});g.hs=14;emit(g,'break',{i:f.i,v:o.i,...at});return}
@@ -166,17 +171,18 @@ function land(g,f,o,M,pj){const hx=pj?pj.x:o.x-f.fx*cfg(o).r,hz=pj?pj.z:o.z-f.fz
  const OM=move(o);
  if(OM&&OM.armor&&o.ar>0&&o.f>=OM.armor[0]&&o.f<OM.armor[1]&&!M.ult){o.ar--;const n=damage(g,f,o,M.dmg*.6);o.combo=0;if(!pj)f.con=1;g.hs=M.st;emit(g,'armor',{i:f.i,v:o.i,p:M.p,dmg:n,...at});return}
  if(M.ult){beginCine(g,f,o);return}
- const n=damage(g,f,o,M.dmg*(f.awake?1.18:1));if(!pj)f.con=2;const airborne=o.y>.05||o.st==='launch',dead=o.hp<=0;
- g.hs=M.st+(dead?10:0);const c=o.combo;
+ const pw=!pj&&M.spend?f.pw:0,n=damage(g,f,o,M.dmg*(f.awake?1.18:1)*(1+.34*pw));if(!pj){f.con=2;if(M.store&&f.ec<3){f.ec++;emit(g,'beat',{i:f.i,n:f.ec})}}
+ if(pw)emit(g,'toll',{i:f.i,v:o.i,n:pw,...at});const airborne=o.y>.05||o.st==='launch',dead=o.hp<=0;
+ g.hs=M.st+pw*2+(dead?10:0);const c=o.combo;
  if(dead)knock(o,dx*max(9,M.kb),max(7,M.ku),dz*max(9,M.kb));
  else if(M.ku<0){const bn=o.bn;knock(o,dx*M.kb,airborne?M.ku:9,dz*M.kb);if(airborne)o.bn=bn}
- else if(M.ku>0||airborne){o.jug=airborne?o.jug+1:0;const up=max(M.ku,4.4)*max(.25,1-.11*o.jug),bn=o.bn;knock(o,dx*M.kb,up,dz*M.kb);if(airborne)o.bn=bn;
+ else if(M.ku>0||airborne){o.jug=airborne?o.jug+1:0;const up=max(M.ku,4.4)*max(.25,1-.11*o.jug),bn=o.bn;knock(o,dx*(M.kb+pw*2),up,dz*(M.kb+pw*2));if(airborne)o.bn=bn;
   if(!pj&&M.air)f.vy=max(f.vy,up*.9)}
  else set(o,'hit',{stun:Math.round(M.hs*max(.6,1-.03*c)),vx:dx*M.kb,vz:dz*M.kb,hv:M.p,hm:M.crumple?2:c&1});
  emit(g,'hit',{i:f.i,v:o.i,p:M.p,dmg:n,mv:pj?'P':f.mv,n:c,...at})}
 function shots(g){const keep=[];for(const p of g.pj){const P=PROJ[p.k],o=g.fs[1-p.i],f=g.fs[p.i];let got=0;if(P.home){const hx=f.x-p.x,hz=f.z-p.z,hd=sqrt(hx*hx+hz*hz);if(hd<.75)got=1;else{p.fx=hx/hd;p.fz=hz/hd}}p.x+=p.fx*P.spd*dt;p.z+=p.fz*P.spd*dt;p.l--;const x=o.x-p.x,z=o.z-p.z,R=P.r+cfg(o).r;
   let dead=got||p.l<=0||p.x*p.x+p.z*p.z>(ARENA+3)*(ARENA+3);
-  if(!dead&&!p.h&&vulnerable(o)&&x*x+z*z<R*R&&o.y<p.y+P.y1&&o.y+cfg(o).h>p.y+P.y0){land(g,f,o,P,p);if(P.home)p.h=1;else dead=true}
+  if(!dead&&!p.h&&vulnerable(o)&&x*x+z*z<R*R&&o.y<p.y+P.y1&&o.y+cfg(o).h>p.y+P.y0){const back=land(g,f,o,P,p);if(P.home)p.h=1;else if(!back)dead=true}
   if(!dead)for(const q of g.pj)if(q!==p&&q.i!==p.i&&!q.x0&&(q.x-p.x)*(q.x-p.x)+(q.z-p.z)*(q.z-p.z)<1.4){q.x0=p.x0=1;emit(g,'clash',{x:p.x,y:1,z:p.z})}
   if(!dead&&!p.x0)keep.push(p);else if(P.stick&&!p.x0&&f.id==='spindle')plant(g,f,p.x+p.fx*.6,p.z+p.fz*.6),emit(g,'shotend',{id:p.id});else emit(g,'shotend',{id:p.id})}g.pj=keep.filter(p=>!p.x0)}
 

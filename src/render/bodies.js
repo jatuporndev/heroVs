@@ -39,6 +39,10 @@ class Fighter{constructor(d,rest,specs,cell,sigma,mat,ink=inkMat){this.out=newOu
  apply(o){this.bones.forEach((b,i)=>b.matrix.compose(o.p[i],o.q[i],_one));this.bones.forEach(b=>b.matrixWorldNeedsUpdate=true)}
  at(n){return this.bones[B[n]]}}
 const _one=V(1,1,1);
+/* Two outfits on one body. A change climbs from the floor: cloth is cut at the line in its shader (userData.clip), solid pieces swap as it passes them.
+   u: the uniform holding the line, at: heights for pieces that do not hang from a bone */
+export const wardrobe=(hero,civ,u,at=[])=>{const y=new Map(at),all=new Set([...hero,...civ]);for(const x of all)if(!y.has(x)){x.updateWorldMatrix(true,false);y.set(x,x.getWorldPosition(V()).y)}
+ return(form,on,line=0)=>{const mix=form==='mix';u.value=mix?line:form==='civ'?-9:99;for(const x of all){const h=hero.includes(x),c=civ.includes(x),k=x.userData.clip;x.visible=on&&(h&&c||h&&(form==='hero'||mix&&(k||line>y.get(x)))||c&&(form==='civ'||mix&&(k||line<=y.get(x))))}}};
 
 const KD_=`(p.x<-.2&&p.y>.75?length(p.xy-vec2(-.543,1.118)):.52+length(p.xy-vec2(-.165,1.475)))`;
 const kSpec=[
