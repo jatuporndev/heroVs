@@ -12,4 +12,5 @@ export function music(k){want=k;if(!ac)return;const t=ac.currentTime,names=k==='
  if(layers)for(const{s,g}of layers.l){g.gain.setTargetAtTime(0,t,.25);s.stop(t+1.5)}
  layers={k,l:names.map((n,i)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[n];s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(i===0||hot&&i?1:0,t,.4);s.connect(g).connect(mus);s.start(t+.05);return{s,g}})};if(k!=='menu')setHot(hot,true)}
 export function setHot(h,force){if(h===hot&&!force)return;hot=h;if(!layers||layers.k==='menu')return;layers.l[0].g.gain.setTargetAtTime(h?0:1,ac.currentTime,.3);layers.l[1].g.gain.setTargetAtTime(h?1:0,ac.currentTime,.3)}
+export const locked=()=>!ac||ac.state!=='running';
 export const suspend=p=>{if(ac)p?ac.suspend():ac.resume()};

@@ -195,3 +195,101 @@ footer button:focus,footer button:hover{outline:2px solid var(--kite);outline-of
 /* a hero's name as they walk in: low and to the side, clear of the face */
 #shout .enter{place-self:end start;margin:0 0 9vh 6vw;text-align:left}#shout .enter small:empty{display:none}
 #hud.intro .side,#hud.intro #time,#hud.intro .combo{opacity:0!important}#hud.intro #note{left:auto;right:4vw;bottom:6vh;transform:none;font-size:17px}
+
+/* ── button caps for the device in hand ── */
+.ot,[data-in=touch] .nt{display:none}[data-in=touch] .ot{display:inline}
+html,body{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+kbd svg{width:1.1em;height:1.1em;display:block;fill:currentColor}kbd svg.line{fill:none;stroke:currentColor;stroke-width:3.4}kbd i{font-style:normal}kbd i svg{display:inline-block;vertical-align:-.16em}
+kbd.ic{display:inline-grid;place-items:center;vertical-align:-.3em;padding:.24em;min-width:0}kbd.wide{white-space:nowrap}kbd u{text-decoration:none;opacity:.6;margin:0 .18em}
+[data-in=pad] kbd:has(>i:only-child),[data-in=touch] kbd.ic{border-radius:50%}
+[data-pad=xbox] kbd .f0{color:#1d7a34}[data-pad=xbox] kbd .f1{color:#c02626}[data-pad=xbox] kbd .f2{color:#1c5fc4}[data-pad=xbox] kbd .f3{color:#96660a}
+[data-pad=ps] kbd .f0{color:#2b63c9}[data-pad=ps] kbd .f1{color:#c8283c}[data-pad=ps] kbd .f2{color:#b43b8e}[data-pad=ps] kbd .f3{color:#12806a}
+[data-in=touch] button kbd{display:none}.combos kbd.ic{padding:3px;min-width:0}
+/* ── on-screen controls: rings like the ones the heroes wear ── */
+#touch{position:fixed;inset:0;z-index:3;touch-action:none;--u:min(1vh,5.6px);--sr:max(env(safe-area-inset-right),6px);--sl:max(env(safe-area-inset-left),6px);--sb:env(safe-area-inset-bottom);--c:var(--kite)}
+#touch[data-mine=anvil],[data-in=touch][data-mine=anvil]{--c:var(--anvil)}#touch[data-mine=spindle],[data-in=touch][data-mine=spindle]{--c:var(--lime)}#touch[data-mine=gong],[data-in=touch][data-mine=gong]{--c:var(--gong)}
+.tb{position:absolute;right:calc(var(--x)*var(--u) + var(--sr));bottom:calc(var(--y)*var(--u) + var(--sb));width:calc(var(--d)*var(--u));height:calc(var(--d)*var(--u));transform:translate(50%,50%);display:grid;place-items:center;border-radius:50%;background:#060f11a6;box-shadow:inset 0 0 0 calc(.7*var(--u)) #f4ead0a6,0 0 0 calc(.55*var(--u)) #060f1199;color:var(--bone);transition:opacity .2s}
+.tb::before{content:"";position:absolute;top:0;left:50%;width:calc(3.4*var(--u));height:calc(3.4*var(--u));transform:translate(-50%,-42%) rotate(45deg);background:var(--iron);box-shadow:0 0 0 calc(.5*var(--u)) #060f11}
+.tb>svg{width:50%;height:50%;fill:currentColor}
+.tb>b{font:600 calc(3.1*var(--u))/1 var(--thai);margin-top:calc(-1.6*var(--u))}.tb:has(>b){align-content:center;row-gap:calc(1.8*var(--u))}.tb>svg:not(.gauge){width:calc(7.4*var(--u));height:calc(7.4*var(--u))}
+.tb[data-b=J],.tb[data-b=K]{color:var(--ink);background:var(--bone);box-shadow:inset 0 0 0 calc(.55*var(--u)) var(--bone),inset 0 0 0 calc(1.1*var(--u)) #0b1c2055,0 0 0 calc(.7*var(--u)) #060f11cc;opacity:.93}.tb[data-b=K]{background:var(--c);box-shadow:inset 0 0 0 calc(.55*var(--u)) var(--c),inset 0 0 0 calc(1.1*var(--u)) #0b1c2055,0 0 0 calc(.7*var(--u)) #060f11cc}
+.tb[data-b=J]>svg{width:54%;height:54%}.tb[data-b=K]>svg{width:58%;height:58%}
+.tb[data-b=J]::before{background:var(--bone)}.tb[data-b=K]::before{background:var(--c)}
+.teach .tb:not(.want):not(.stop){opacity:.42}.tb.flick::after{content:"";position:absolute;bottom:calc(100% + 2*var(--u));left:50%;border:calc(3.4*var(--u)) solid transparent;border-top:0;border-bottom:calc(5*var(--u)) solid var(--bone);margin-left:calc(-3.4*var(--u));animation:flick .7s infinite cubic-bezier(.2,.7,.3,1)}@keyframes flick{from{transform:translateY(60%);opacity:0}50%{opacity:1}to{transform:translateY(-50%);opacity:0}}
+.tb.dn,.tb[data-b=K].dn,.tb[data-b=J].dn{background:var(--c);color:var(--ink);transform:translate(50%,50%) scale(.92)}.tb.dn::before{background:#fff}
+.tb.want{animation:want .55s infinite alternate ease-in-out}@keyframes want{to{background:var(--bone);color:var(--ink);box-shadow:inset 0 0 0 calc(.7*var(--u)) var(--c),0 0 0 calc(1.6*var(--u)) var(--c)}}
+.tb[data-b=ring]{background:none;box-shadow:none}.tb[data-b=ring]::before{display:none}
+.gauge{overflow:visible}.tb>.gauge{width:112%;height:124%;margin-top:-12%}.gauge .bed{fill:#060f11a6;stroke:#060f11cc;stroke-width:11}.gauge .band{fill:none;stroke:var(--bone);stroke-opacity:.35;stroke-width:6}.gauge .fill{fill:none;stroke:var(--c);stroke-width:6;stroke-dasharray:0 200;transform:rotate(-90deg);transform-origin:39px 47px}.gauge .gem{fill:var(--iron);stroke:#060f11;stroke-width:2.5}.gauge .star{fill:var(--bone);opacity:.5}
+.tb.full .gem,.tb.full .star,.tb.wake .gem{fill:var(--c);opacity:1}.tb.full .fill{stroke:#fff}.tb.full .gauge,.tb.wake .gauge{animation:beat .5s infinite alternate ease-in-out}
+.tb[data-b=ring].dn .bed{fill:var(--c)}.tb[data-b=ring].dn .star{fill:#fff;opacity:1}.tb[data-b=ring].want .bed{animation:wantr .55s infinite alternate ease-in-out}.tb[data-b=ring].want{animation:none}@keyframes wantr{to{fill:var(--bone)}}
+.stick{position:absolute;left:calc(24*var(--u) + var(--sl));bottom:calc(8*var(--u) + var(--sb));width:calc(30*var(--u));height:calc(30*var(--u));transform:translateX(-50%);border-radius:50%;display:grid;place-items:center;background:#060f1166;box-shadow:inset 0 0 0 calc(.7*var(--u)) #f4ead066,0 0 0 calc(.55*var(--u)) #060f1166;opacity:.75}
+.stick.dn{transform:translate(-50%,-50%);opacity:1}.stick i{width:44%;height:44%;border-radius:50%;background:var(--bone);box-shadow:0 0 0 calc(.8*var(--u)) #060f11aa;opacity:.85}.stick.dn i{background:var(--c);opacity:1}
+.stick.want{animation:want .55s infinite alternate ease-in-out}
+.stop{--d:11;left:calc(3vw + max(0px,env(safe-area-inset-left) - 3vw) + 27px);right:auto;top:84px;bottom:auto;transform:translate(-50%,0)}.stop::before{display:none}.stop.dn{transform:translate(-50%,0)}
+#touch.quiet .tb,#touch.quiet .stick{opacity:0}#touch.intro .tb:not(.stop),#touch.intro .stick{opacity:0}#touch.intro .stop{top:calc(4*var(--u))}
+/* upright phone */
+#turn{display:none;position:fixed;inset:0;z-index:8;background:var(--ink);place-content:center;justify-items:center;gap:26px;font-size:24px}#turn svg{width:150px;fill:none;stroke:var(--bone);stroke-width:6;animation:tilt 1.8s infinite cubic-bezier(.6,0,.3,1)}#turn path{fill:var(--kite);stroke:none}@keyframes tilt{0%,20%{transform:none}60%,100%{transform:rotate(90deg)}}
+@media(orientation:portrait) and (pointer:coarse){#turn{display:grid}}
+#toast{position:fixed;left:50%;top:4vh;transform:translate(-50%,-200%);z-index:7;background:var(--bone);color:var(--ink);font-weight:500;font-size:18px;padding:9px 20px;transition:transform .25s}#toast.on{transform:translate(-50%,0)}
+/* the thumbs own the bottom corners, so words move up */
+[data-in=touch] #note{bottom:auto;top:23vh}
+/* ── short screens: a phone on its side. Keep clear of the notch too ── */
+.side.p1,.pick.p1,.combo.p1{margin-left:max(0px,env(safe-area-inset-left) - 3vw)}.side.p2,.pick.p2,.combo.p2,.me{margin-right:max(0px,env(safe-area-inset-right) - 3vw)}
+@media(max-height:520px){
+.screen{padding-left:max(5vw,env(safe-area-inset-left));padding-right:max(5vw,env(safe-area-inset-right))}
+.side{top:12px;grid-template-columns:54px 1fr;column-gap:9px}.side.p2{grid-template-columns:1fr 54px}.ring{width:54px;height:60px}.hp{height:17px}.of-anvil .hp{height:19px}.hp i{inset:2px}
+.meta{height:24px;margin-top:4px;gap:8px}.meta .kite{font-size:25px}.meta .anvil{font-size:17px}.meta .spindle,.meta .gong{font-size:21px}.meta .tag{font-size:15px}.pips b{width:11px;height:11px}.pips b::after{inset:2px}.wins b{width:10px;height:10px}.beats b{width:11px;height:11px}.gd{width:46px;height:4px}
+#time{top:10px;font-size:42px}.combo{top:25vh}.combo b,.combo.of-anvil b{font-size:46px}.combo.of-anvil b{font-size:36px}.combo span{font-size:14px}
+#note{font-size:15px;padding:5px 13px}#hud.intro #note{font-size:15px}
+#lesson{padding:7px 14px 8px;gap:7px 14px;min-width:0;width:max-content;max-width:min(62vw,560px)}#lesson kbd{font-size:18px}#lesson .say b{font-size:17px}#lesson .say span{font-size:13px;display:block;line-height:1.35}#lesson .say span kbd{font-size:12px}#lesson .n{font-size:22px}#lesson.ok .n::after{font-size:26px}#lesson em{font-size:13px}
+#shout small{font-size:16px}
+#select,#room,#wait{padding-top:10px;padding-bottom:10px}#select h2,#room h2,#wait h2{font-size:21px}
+.pick,#wait .pick{bottom:66px}.pick>small,#room .pick>small,#wait .pick>small{font-size:16px}.pick dl{font-size:13px;gap:2px 8px;margin-top:6px}.pick dd i{width:15px;height:7px}
+.who p,.help p{font-size:13.5px;margin:2px 0 5px}.combos{gap:4px}.combos li{gap:8px}.combos span{min-width:0;gap:2px}.combos kbd{font-size:12px;min-width:16px;padding:1px 3px}.combos kbd.ic{padding:2px}.combos small{font-size:12px;line-height:1.2;white-space:normal}
+.screen .p1 .who>.kite,.screen .p1 .who>.spindle,.screen .p1 .who>.gong{font-size:32px}.screen .p1 .who>.anvil,.screen .p2 .who>.anvil{font-size:25px}.screen .p2 .who>.kite,.screen .p2 .who>.spindle,.screen .p2 .who>.gong{font-size:36px}
+.pick .seg{margin-top:8px}.pick .seg button{padding:8px 13px;font-size:15px}
+.roster{bottom:66px;grid-template-columns:repeat(4,clamp(54px,7.6vw,72px));gap:6px}.face.none{display:none}
+footer{gap:12px;font-size:15px}footer .tip{font-size:15px}footer button{font-size:16px;padding:9px 14px}footer button.main{font-size:18px;padding:9px 20px}#select footer .main{margin-left:auto}
+.list button{padding-top:5px;padding-bottom:5px}.me{gap:10px;padding-right:22px}.me i{width:54px;height:48px}.me b{font-size:21px}.me small{font-size:12px}
+.screen.dim{padding-top:8px;padding-bottom:8px}h2{font-size:21px;margin-bottom:10px}.menu button{font-size:17px;padding:10px 16px}.menu button.main{font-size:19px}
+.sets{grid-template-columns:auto auto;gap:14px 5vw;justify-content:start;margin-bottom:18px}.sets label,.seg>span,.seg button{font-size:15px}.sets label>span,.sets .seg>span{min-width:5.2em}.sets .seg button{padding:9px 13px}input[type=range]{width:min(200px,24vw)}
+.how{grid-template-columns:repeat(3,1fr);gap:8px 3vw;font-size:14.5px;margin-bottom:10px;justify-content:stretch}.how div{gap:9px}.how div>span:first-child{min-width:0;gap:3px}.how small{font-size:11.5px;line-height:1.35}
+#join,#name{justify-content:flex-start;padding-top:12px}#join footer,#name footer{margin-top:12px}#name p{font-size:14px;margin:8px 0 0}#nick{font-size:36px}.slots b{width:52px;font-size:42px}#join .err{margin-top:8px;font-size:15px}
+#wait .code b{width:40px;font-size:34px}#wait .msg{font-size:15px;margin-top:5px}.seek{width:150px;top:50%}#offline p{font-size:16px;margin-bottom:14px}#lang .menu button{font-size:26px}
+.help{right:max(5vw,env(safe-area-inset-right));max-width:46vw}.help>.kite,.help>.spindle,.help>.gong{font-size:38px}.help>.anvil{font-size:28px}.help .combos{gap:7px}.help .combos kbd{font-size:15px;min-width:20px}.help .combos small{font-size:14px}
+#end p{font-size:16px;margin:8px 0 12px}#shout .enter{margin-bottom:7vh}}
+[data-in=touch] #hud.intro #note{top:auto}.seg button{white-space:nowrap}
+[data-in=touch] .combo.p2{right:calc(26*min(1vh,5.6px));top:19vh}
+@media(max-height:520px){#select .pick.p1,#room .pick.p1{width:33vw}.roster{left:55%;grid-template-columns:repeat(4,clamp(46px,7.4vw,72px))}}
+#toast{opacity:0}#toast.on{opacity:1}
+html[data-in=pad] .combos kbd.K i,html[data-in=pad] .main kbd i{color:inherit}
+@media(max-height:520px){.pick dl{grid-template-columns:4.6em auto}.roster{left:53.5%}}
+
+/* caps on a touch screen are small copies of the buttons themselves */
+[data-in=touch] kbd.ic,[data-in=touch] kbd:has(>.cap){background:none!important;box-shadow:none!important;padding:0!important;min-width:0!important;display:inline-flex;align-items:center;gap:.2em;vertical-align:middle;color:var(--bone);border-radius:0;transform:none!important}
+[data-in=touch] kbd.ic>svg{width:1.7em;height:1.7em}[data-in=touch] kbd u{opacity:1;margin:0;font-size:1.1em}
+.cap{display:inline-grid;place-items:center;height:1.75em;min-width:1.75em;border-radius:1em;font:600 1em/1 var(--thai);background:#0b1c20;color:var(--bone);box-shadow:inset 0 0 0 .12em #f4ead0b0}.cap svg{width:1.25em;height:1.25em;fill:currentColor}
+.cap.cJ,.cap.cK{color:var(--ink);background:var(--bone);box-shadow:none}.cap.cK{background:var(--c)}
+.dn>.cap{background:#fff;color:var(--ink);box-shadow:0 0 0 .18em var(--c)}
+[data-in=touch] .combos .ot{display:flex;align-items:center;gap:5px}[data-in=touch] .combos .nt{display:none}.ot em{font:600 15px/1 var(--latin);font-style:normal;margin:0 3px 0 -2px}[data-in=touch] .combos kbd{font-size:13.5px}[data-in=touch] .help .combos kbd{font-size:16px}
+[data-in=touch] .how kbd{font-size:13px}[data-in=touch] .combo.p1{left:13vw}
+/* the lesson is a strip along the top edge, between shortened health bars; the long line shows for a moment and folds away */
+#lesson .ot{display:none}[data-in=touch] #lesson .nt{display:none}[data-in=touch] #lesson .ot{display:flex}
+[data-in=touch] .tut #time,[data-in=touch] .tut .pips,[data-in=touch] .tut .wins,[data-in=touch] .tut .gd{display:none}[data-in=touch] .tut .side{width:23vw}
+[data-in=touch] #lesson{bottom:auto;top:6px;padding:6px 12px 7px;gap:5px 12px;width:47vw;max-width:560px;min-width:0;grid-template-columns:auto 1fr auto}
+[data-in=touch] #lesson kbd{font-size:14px}[data-in=touch] #lesson .caps{gap:5px}[data-in=touch] #lesson .say{display:contents}[data-in=touch] #lesson .say b{font-size:15.5px;line-height:1.25}[data-in=touch] #lesson .n{font-size:19px;grid-row:2;grid-column:3}[data-in=touch] #lesson .bar i{height:3px}
+[data-in=touch] #lesson .say>span{display:none;grid-column:1/-1;font-size:13px;line-height:1.5}[data-in=touch] #lesson.more .say>span{display:block}[data-in=touch] #lesson .say>span kbd{font-size:11px}
+[data-in=touch] #lesson .hold kbd{box-shadow:none}
+#lesson{--c:var(--kite)}
+html:not([data-in=touch]) .ot{display:none!important}
+[data-in=touch]:not([data-mine]),[data-in=touch][data-mine=kite]{--c:var(--kite)}
+[data-in=touch] button kbd{display:none!important}
+@media(max-height:520px){[data-in=touch] .pick .combos kbd{font-size:11.5px}[data-in=touch] .pick .combos .ot{gap:3px}.pick .ot em{font-size:13px;margin:0 2px 0 -1px}}
+
+/* choosing a hero on a phone: one side at a time, big faces, the combo list behind a button */
+.moves{display:none}#moves .help{position:static;transform:none;margin-bottom:18px;max-width:none}
+@media(max-height:520px){[data-in=touch] .pick .combos,[data-in=touch] #room .pick dl{display:none}[data-in=touch] .moves{display:inline-block;margin-top:6px;padding:9px 16px;font-size:15px;background:#060f11cc;box-shadow:inset 0 -3px 0 var(--c)}
+[data-in=touch] #select[data-step="1"] .p2,[data-in=touch] #select[data-step="2"] .p1{display:none}
+[data-in=touch] #select .who>span:first-child,[data-in=touch] #room .who>span:first-child{font-size:44px}[data-in=touch] #select .who>.anvil,[data-in=touch] #room .who>.anvil{font-size:32px}
+[data-in=touch] .who p{font-size:14px;max-width:24vw;line-height:1.35}[data-in=touch] .roster{left:50%;gap:8px;grid-template-columns:repeat(4,clamp(58px,9vw,82px))}[data-in=touch] #room .pick.p1{width:27vw}
+[data-in=touch] #moves .help .combos kbd{font-size:19px}[data-in=touch] #moves .help .combos small{font-size:16px}[data-in=touch] #moves .ot em{font-size:18px}}

@@ -12,8 +12,8 @@ import {comp,msrt,lit,fin,bloom} from './post.js';
 import {Actor,formTimes,slot,cinePlay,SEAMS,SY} from './anim.js';
 import * as F from './fx.js';
 import {Twin} from './twin.js';
-import {updCam,cutCam,camYaw} from './camera.js';
-export {camYaw};
+import {updCam,cutCam,camYaw,thumb} from './camera.js';
+export {camYaw,thumb};
 const {fx}=F,_v=V(),_c0=C('#fff');
 const cast=()=>({kite:new Actor('kite'),anvil:new Actor('anvil'),spindle:new Actor('spindle'),gong:new Actor('gong')});const arcGong=F.mkArc(2);
 const TW={};/* second bodies, by hero */let A2={};const second=id=>A2[id]??=new Actor(id,TW[id]??=new Twin(id));
@@ -23,8 +23,10 @@ let A=cast(),dn=0,rage=0,cyA=0,last=null,by=[null,null];
 const LV={low:{pr:.9,sh:1024,lit:false,bloom:true,msaa:0,ghost:true},med:{pr:1.25,sh:1536,lit:true,bloom:true,msaa:2,ghost:true},high:{pr:1.75,sh:3072,lit:true,bloom:true,msaa:4,ghost:true}};
 let level='med',auto=true,scale=1,slow=0,cnt=0;
 function apply(){const q=LV[level];lit.enabled=q.lit;lit.quality(level==='high');U.lq.value=level==='low'?1:0;bloom.enabled=q.bloom;if(msrt.samples!==q.msaa){msrt.samples=q.msaa;msrt.dispose()}if(sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);sun.shadow.map?.dispose();sun.shadow.map=null}size()}
-function size(){const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio,LV[level].pr)*scale;renderer.setPixelRatio(pr);renderer.setSize(w,h);comp.setPixelRatio(pr);comp.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
-export function setQuality(q){auto=q==='auto';level=auto?'med':q;scale=1;slow=cnt=0;apply()}
+/* a phone packs its few points densely, so it can afford more pixels for each */
+const COARSE=matchMedia('(pointer:coarse)').matches;
+function size(){const w=innerWidth,h=innerHeight,pr=Math.min(devicePixelRatio,LV[level].pr*(Math.min(w,h)<560?1.6:COARSE?1.3:1))*scale;renderer.setPixelRatio(pr);renderer.setSize(w,h);comp.setPixelRatio(pr);comp.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+export function setQuality(q){auto=q==='auto';level=auto?COARSE?'low':'med':q;scale=1;slow=cnt=0;apply()}
 addEventListener('resize',size);
 /* automatic mode gives up resolution first, then whole effects */
 function adapt(dt){if(!auto||dt<=0||dt>=.1)return;cnt++;if(dt>.0195)slow++;if(cnt>=80){if(slow>36){if(scale>.8)scale*=.88;else if(level==='med'){level='low';scale=1}else if(scale>.6)scale*=.88;else auto=false;apply()}slow=cnt=0}}

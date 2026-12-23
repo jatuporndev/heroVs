@@ -7,6 +7,8 @@ import {cinePlay,WALK,POSE} from './anim.js';
 import {SEG} from '../sim/game.js';
 const p=V(),l=V(),tp=V(),tl=V();let th=PI/2,sgn=1,fov=42,cut=true,mode='';
 export const camYaw=()=>th;
+/* on a touch screen the right thumb covers part of the picture, so the fight is framed a little to the left */
+export const thumb={on:false};let off=0;
 export const cutCam=()=>{cut=true;sgn=1};
 function fight(a,b,dt){const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz),phi=Math.atan2(dz,dx),k=lerp(.16,1.16,sm(inv(3,7.5,d))),mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,R=3.8+d*.55+Math.max(a.y,b.y)*.45;
  const cost=s=>{const t=phi+s*(PI/2+k),r=Math.hypot(mx+Math.cos(t)*R,mz+Math.sin(t)*R);return Math.abs(wrap(t-th))*.5+Math.max(0,r-13.4)*.8};if(!cut&&cost(-sgn)+.7<cost(sgn))sgn=-sgn;
@@ -35,4 +37,4 @@ export function updCam(v,w,dt){let f=42,k=9,m='fight';
  if(cut||hard){p.copy(tp);l.copy(tl);fov=f;cut=false}else{const e=1-Math.exp(-dt*k);p.lerp(tp,e);l.lerp(tl,e);fov=lerp(fov,f,1-Math.exp(-dt*7))}
  const a=fx.shake*(REDUCED?.2:1),n=(q,o)=>Math.sin(w*q+o)+.6*Math.sin(w*q*1.7+o*2);fx.kick*=Math.exp(-dt*9);
  camera.position.set(p.x+n(61,0)*a*.5,Math.max(.22,p.y+n(73,2)*a*.5),p.z+n(57,4)*a*.5);camera.lookAt(l.x+n(67,1)*a*.4,l.y+n(71,3)*a*.4,l.z);camera.rotateZ(n(49,5)*a*.05);
- const asp=camera.aspect,ff=fov-fx.kick*5;camera.fov=clamp(asp<1.6?2*Math.atan(Math.tan(ff*PI/360)*1.6/asp)*180/PI:ff,20,85);camera.updateProjectionMatrix();camera.updateMatrixWorld()}
+ const asp=camera.aspect,ff=fov-fx.kick*5;camera.fov=clamp(asp<1.6?2*Math.atan(Math.tan(ff*PI/360)*1.6/asp)*180/PI:ff,20,85);const to=thumb.on&&m==='fight'?.06:0;off=hard?to:lerp(off,to,1-Math.exp(-dt*6));if(off>.001)camera.setViewOffset(1000*asp,1000,1000*asp*off,0,1000*asp,1000);else if(camera.view?.enabled)camera.clearViewOffset();camera.updateProjectionMatrix();camera.updateMatrixWorld()}
