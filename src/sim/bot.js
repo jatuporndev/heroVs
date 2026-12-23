@@ -25,7 +25,9 @@ export function makeBot(i,level='normal',seed=7){
   if(me.st==='throwing')return cfg(me).moves[me.th].n&&comboGo&&me.f>20?tap(BTN.H):0;
   // reactions to what it saw a moment ago
   const om=o.st==='atk'?cfg(op).moves[o.mv]:null,threat=om&&(o.f<om.s+om.a)&&(gap<om.reach+1.6||om.ult&&gap<9||om.radial||om.blink)||o.pj&&gap>1||o.st==='dash'&&gap<4;
-  if(threat&&o.sn!==seen){seen=o.sn;const r=rnd();resp=r<L.parry?3:r<L.block?1:r<L.block+.12?2:0;if(om&&om.grab)resp=rnd()<L.block*.7?4:0}
+  if(threat&&o.sn!==seen){seen=o.sn;const r=rnd();resp=r<L.parry?3:r<L.block?1:r<L.block+.12?2:0;if(om&&om.grab)resp=rnd()<L.block*.7?4:0;
+   // a guard raised in the last few frames is a parry. Those are rolled for above, not handed out because a move's startup happens to match the lag
+   if(resp===1&&om&&!om.ult&&me.st!=='guard'){const left=om.s-o.f-past.length+1;if(left<=8)resp=left>3&&rnd()<.4?2:0}}
   // the gong is a better answer than a plain guard, when there is ring energy for it
   if(threat&&resp===1&&me.id==='gong'&&me.en>=12&&!(om&&(om.grab||om.ult))&&(gap<3.2||o.pj)&&rnd()<L.agg*.9){resp=0;return tap(BTN.S)}
   if(threat&&resp===1)guard=10+(rnd()*8|0);
@@ -48,6 +50,8 @@ export function makeBot(i,level='normal',seed=7){
   if(me.id==='gong'&&me.ec>1&&gap<1.6&&me.st==='idle'&&rnd()<L.agg*.05*me.ec)return tap(BTN.H);
   // three charges are worth a snap from anywhere, and so is a whiff or a landing
   if(me.id==='coil'&&me.ch&&me.st==='idle'&&gap<7.5&&rnd()<L.agg*(me.ch>2?.07:.012)*(o.st==='atk'||open?2.5:1))return tap(BTN.H);if(me.id==='coil'&&plan==='blink'&&gap>4)plan='shot';
+  // CHAIR goes back for it when there is room, or kicks you at it when you stand in between
+  if(me.id==='chair'&&me.kd===2&&me.st==='idle'){const ax=me.kx-me.x,az=me.kz-me.z,q=Math.sqrt(ax*ax+az*az)||1,on=(ax*dx+az*dz)/q/d;if(gap<1.5&&q>d&&on>.9&&rnd()<L.agg*.08)return tap(BTN.H);if((gap>3||me.kt>240)&&rnd()<L.agg*.05)return tap(BTN.S)}
   // a wound-up top does not stop to think
   if(me.rg>0&&me.st==='idle'&&(plan==='strafe'||plan==='charge')&&rnd()<L.agg*.12)plan=gap<J?'jab':'rush';
   if(me.id==='top'&&plan==='shot'&&gap<2.4&&me.en>=24)plan='blink';

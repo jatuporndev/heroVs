@@ -44,14 +44,14 @@ export function versus(a,b,names){for(const[q,id,n]of[['a',a,names?.[0]],['b',b,
 const IDS=Object.keys(CHARS);export const foeOf=(id,want)=>want&&CHARS[want]?want:IDS.find(k=>k!==id);
 
 /* ── menus ── */
-const STAT={kite:['ความเร็ว',5,'พลังโจมตี',2,'ความอึด',2],anvil:['ความเร็ว',2,'พลังโจมตี',5,'ความอึด',4],spindle:['ความเร็ว',3,'พลังโจมตี',3,'ความอึด',2],gong:['ความเร็ว',3,'พลังโจมตี',3,'ความอึด',3],top:['ความเร็ว',4,'พลังโจมตี',3,'ความอึด',2],coil:['ความเร็ว',3,'พลังโจมตี',4,'ความอึด',2]};
+const STAT={kite:['ความเร็ว',5,'พลังโจมตี',2,'ความอึด',2],anvil:['ความเร็ว',2,'พลังโจมตี',5,'ความอึด',4],spindle:['ความเร็ว',3,'พลังโจมตี',3,'ความอึด',2],gong:['ความเร็ว',3,'พลังโจมตี',3,'ความอึด',3],top:['ความเร็ว',4,'พลังโจมตี',3,'ความอึด',2],coil:['ความเร็ว',3,'พลังโจมตี',4,'ความอึด',2],chair:['ความเร็ว',4,'พลังโจมตี',3,'ความอึด',3]};
 const combos=id=>`<p>${tr(COMBOS[id].style)}</p><ul class="combos">${COMBOS[id].list.map(([k,t])=>`<li><span class="nt">${[...k].map(x=>`<kbd class="${x}">${x}</kbd>`).join('')}</span><span class="ot">${runs(k)}</span><small>${tr(t)}</small></li>`).join('')}</ul>`;
 /* on a phone the hero screens show only the style line; the list is one tap away */
 const brief=id=>combos(id)+`<button class="moves" data-act="moves" data-of="${id}">${tr('ดูคอมโบ')}</button>`;
 const stats=id=>{const s=STAT[id];return`<dl>${[0,2,4].map(i=>`<dt>${tr(s[i])}</dt><dd>${'<i class="on"></i>'.repeat(s[i+1])}${'<i></i>'.repeat(5-s[i+1])}</dd>`).join('')}</dl>`};
 const K=k=>`<kbd>${k}</kbd>`,row=(k,t,s)=>`<div><span>${k.split(' ').map(K).join('')}</span><span>${t}${s?`<small>${s}</small>`:''}</span></div>`;
 const seg=(id,label,opts)=>`<div class="seg" data-seg="${id}" role="radiogroup" aria-label="${label}"><span>${label}</span>${opts.map(([v,t])=>`<button role="radio" data-v="${v}">${t}</button>`).join('')}</div>`;
-const roster=`<div class="roster" role="radiogroup" aria-label="ตัวละคร">${IDS.map(id=>`<button class="face of-${id}" role="radio" data-hero="${id}" aria-label="${CHARS[id].name}"><img alt=""></button>`).join('')}${'<i class="face none"></i>'.repeat(Math.max(0,6-IDS.length))}</div>`;
+const roster=`<div class="roster" role="radiogroup" aria-label="ตัวละคร">${IDS.map(id=>`<button class="face of-${id}" role="radio" data-hero="${id}" aria-label="${CHARS[id].name}"><img alt=""></button>`).join('')}${'<i class="face none"></i>'.repeat(Math.max(0,8-IDS.length))}</div>`;
 /* the player's own plate, top right of the menus */
 const plate=`<button class="me" data-act="rename"><i><img alt=""></i><span><small>ชื่อผู้เล่น</small><b></b></span></button>`;
 /* what a player can read while waiting */

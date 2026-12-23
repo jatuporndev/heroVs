@@ -4,6 +4,7 @@
 // counter [from,to] frames in which a strike is swallowed and answered with CR, a projectile thrown back · store banks a beat on a clean hit (three at most) · spend cashes them in
 // spin (hero): clean hits wind up the rv meter, see game.js
 // tag leaves a charge on whoever it hits (three at most) · zap sets them all off · sky falls where the victim stood a moment earlier, from any distance
+// drop leaves the chair standing behind the victim · fetch runs to it · bare what a button means while the chair is out of her hands
 // hit follow-up only on a clean hit · late first frame a follow-up may start · crumple folds the victim · chain a grab that catches a reeling victim · spike slams it into the floor
 const D={g:8,bs:12,hs:18,kb:3,ku:0,w:.55,y0:.2,y1:1.9,st:5,p:1,en:4,track:6,cost:0};
 const m=o=>({...D,...o});
@@ -113,6 +114,27 @@ export const CHARS={
   T:m({s:8,a:3,r:22,dmg:112,reach:1.4,y1:1.7,adv:[[1,9,5.5]],grab:1,p:3,st:4,kb:9,ku:6}),
   S:m({s:14,a:1,r:14,dmg:44,reach:0,cost:12,proj:'orb',track:14}),
   B:m({s:14,a:6,r:17,dmg:76,reach:1.6,w:.75,adv:[[7,18,21]],cost:25,kb:9,ku:5,g:22,p:3,st:10,track:14,inv:[7,13],tag:1}),
+  U:m({s:17,a:22,r:32,dmg:0,reach:1.6,w:.8,cost:100,ult:1,g:55,bs:26,adv:[[17,39,22]],track:39,p:3})}},
+ // A red plastic chair. In her hands it is long and heavy; thrown or kicked away it stays where it landed, her bare kicks come out sooner, and anyone knocked into it pays for it.
+ chair:{name:'Chair',r:.41,h:1.7,walk:4,run:9,jump:9.7,dash:19.5,back:13.5,frail:.96,bare:{L1:'F1',H1:'FH',S:'GT',B:'GT'},moves:{
+  L1:m({s:7,a:3,r:11,dmg:31,reach:1.8,w:.6,adv:[[1,8,4.5]],hs:20,g:10,n:{L:'L2',H:'TR'}}),
+  L2:m({s:8,a:3,r:12,dmg:35,reach:1.75,w:.9,adv:[[1,9,5]],hs:22,g:10,p:2,n:{L:'L3',H:'KT'}}),
+  L3:m({s:12,a:4,r:21,dmg:62,reach:1.75,w:.8,y1:2.6,adv:[[2,12,6]],kb:11,ku:5,g:22,p:3,st:11}),
+  TR:m({s:10,a:4,r:15,dmg:34,reach:1.75,w:.8,y0:-.2,y1:1.1,adv:[[1,10,4.8]],hs:36,kb:.6,g:12,p:2,st:7,crumple:1,hit:1,n:{H:'ST'}}),
+  ST:m({s:14,a:4,r:23,dmg:74,reach:1.5,w:.8,y0:-.3,adv:[[2,14,6]],kb:7,ku:4.8,g:24,p:3,st:13,slam:1.3}),
+  KT:m({s:10,a:4,r:14,dmg:40,reach:1.7,w:.7,adv:[[1,10,5]],hs:30,kb:2.4,g:14,p:2,st:8,drop:1,n:{L:'F2',H:'FH'}}),
+  F1:m({s:5,a:3,r:10,dmg:27,reach:1.4,adv:[[0,6,5]],n:{L:'F2',H:'FH'}}),
+  F2:m({s:6,a:3,r:11,dmg:31,reach:1.45,adv:[[0,7,5.5]],hs:20,n:{L:'F3',H:'FH'}}),
+  F3:m({s:9,a:4,r:18,dmg:54,reach:1.65,w:.8,y1:2.3,adv:[[1,9,6.5]],kb:15,ku:4.8,g:18,p:3,st:10}),
+  FH:m({s:12,a:4,r:19,dmg:62,reach:1.75,w:.75,adv:[[3,12,8]],kb:17,ku:4.6,g:26,p:3,st:11,bs:17,track:10}),
+  H1:m({s:17,a:5,r:21,dmg:80,reach:1.95,w:1.15,adv:[[6,17,6.5]],kb:13,ku:5,g:34,p:3,st:11,bs:19,track:13}),
+  A1:m({air:1,s:6,a:3,r:11,dmg:26,reach:1.5,y0:-1,y1:2.2,kb:2,ku:4.6}),
+  A3:m({air:1,s:11,a:6,r:15,dmg:66,reach:1.7,w:.7,y0:-1.6,y1:2.2,kb:4.5,ku:-17,g:21,p:3,st:11}),
+  DA:m({s:7,a:8,r:17,dmg:52,reach:1.5,y1:1.3,adv:[[0,14,14]],kb:9,ku:5,g:15,p:2,st:8}),
+  T:m({s:8,a:3,r:22,dmg:112,reach:1.4,y1:1.7,adv:[[1,9,5.5]],grab:1,p:3,st:4,kb:11,ku:6}),
+  S:m({s:15,a:1,r:16,dmg:56,reach:0,cost:14,proj:'seat',track:15}),
+  B:m({s:14,a:14,r:19,dmg:78,reach:1.45,w:.75,adv:[[5,28,14]],cost:25,kb:12,ku:5,g:26,p:3,st:11,track:14,armor:[4,26]}),
+  GT:m({s:4,a:1,r:32,dmg:0,reach:0,fetch:1,inv:[2,12],track:0}),
   U:m({s:17,a:22,r:32,dmg:0,reach:1.6,w:.8,cost:100,ult:1,g:55,bs:26,adv:[[17,39,22]],track:39,p:3})}}};
 // What the menus teach. test/sim.test.js plays every one of these, so the list cannot drift from the frame data.
 export const COMBOS={
@@ -121,7 +143,8 @@ export const COMBOS={
  spindle:{style:'สายคุมระยะ ปักเข็มแล้วเรียกกลับ',list:[['JJJ','แทงไกล แล้วปักเข็ม'],['JKJ','เกี่ยวเข้ามา ฟันสวน'],['JJKK','เย็บติดพื้น เรียกเข็มแทงหลัง'],['K','มีเข็มปักอยู่: เรียกกลับ']]},
  gong:{style:'สายสวนกลับ รับด้วยฆ้องแล้วคืน',list:[['JJJ','ศอก เข่า ก้านคอ เก็บจังหวะ'],['JKJ','เตะขา เข่าลอย เก็บจังหวะ'],['JJKK','ตีเข่ารัว แล้วฟาดฆ้อง'],['L','ยกฆ้องรับหมัด สวนทันที'],['K','ปล่อยจังหวะที่เก็บไว้']]},
  top:{style:'สายบุก ยิ่งตียิ่งหมุนเร็ว',list:[['JJJJ','หมุนตีรัว แล้วเตะปลิว'],['JKJJ','กวาดขา แล้วหมุนเตะปลิว'],['JJKK','หมุนเป็นพายุ แล้วถีบสว่าน'],['L','ปล่อยลูกข่างวิ่งใส่']]},
- coil:{style:'สายฝากประจุ แล้วสั่งฟ้าผ่า',list:[['JJJ','แตะสามที ฝากประจุครบ'],['JJK','ฝากประจุ แล้วสั่งฟ้าผ่า'],['JKJ','ช็อตให้ชา แล้วซัดฝ่ามือ'],['K','มีประจุฝากไว้: ฟ้าผ่าได้จากไกล'],['L','ลูกไฟฟ้าลอยช้า โดนแล้วฝากประจุ']]}};
+ coil:{style:'สายฝากประจุ แล้วสั่งฟ้าผ่า',list:[['JJJ','แตะสามที ฝากประจุครบ'],['JJK','ฝากประจุ แล้วสั่งฟ้าผ่า'],['JKJ','ช็อตให้ชา แล้วซัดฝ่ามือ'],['K','มีประจุฝากไว้: ฟ้าผ่าได้จากไกล'],['L','ลูกไฟฟ้าลอยช้า โดนแล้วฝากประจุ']]},
+ chair:{style:'สายเก้าอี้ ขว้างทิ้งแล้วเตะรัว',list:[['JJJ','ฟาดสองที แล้วทุ่มลงหัว'],['JKK','เกี่ยวขาให้ล้ม แล้วนั่งทับ'],['JJKJJ','ถีบเก้าอี้ไปตั้งข้างหลัง เตะอัดใส่'],['L','ขว้างเก้าอี้ กดซ้ำเพื่อพุ่งไปเก็บ'],['K','มือเปล่า: เตะปลิวใส่เก้าอี้ที่ตั้งอยู่']]}};
 export const PROJ={
  crescent:{spd:19,life:75,r:.7,y0:.2,y1:1.8,dmg:52,g:12,hs:22,bs:14,kb:6,ku:0,st:6,p:2},
  wave:{spd:12.5,life:75,r:.85,y0:-.2,y1:.8,dmg:66,g:22,hs:20,bs:18,kb:4,ku:8,st:7,p:3,hop:1},
@@ -129,6 +152,7 @@ export const PROJ={
  tone:{spd:15,life:44,r:.75,y0:0,y1:2,dmg:50,g:14,hs:22,bs:15,kb:7,ku:0,st:6,p:2},
  toy:{spd:11.5,life:72,r:.55,y0:-.3,y1:1,dmg:48,g:12,hs:25,bs:14,kb:4,ku:0,st:6,p:2},
  orb:{spd:7.4,life:110,r:.65,y0:-.1,y1:1.9,dmg:52,g:12,hs:26,bs:15,kb:3,ku:0,st:6,p:2,tag:1},
+ seat:{spd:15,life:36,r:.6,y0:-.1,y1:1.8,dmg:56,g:16,hs:26,bs:16,kb:6,ku:0,st:8,p:2},
  home:{spd:27,life:90,r:.5,y0:.2,y1:2,dmg:50,g:12,hs:24,bs:14,kb:3,ku:5.6,st:6,p:2,home:1}};
 // Cinematic finishers: length in frames, [frame, damage, weight] hits
 export const CINE={
@@ -137,4 +161,5 @@ export const CINE={
  spindle:{name:'Final Stitch',end:-2.4,len:250,hits:[[14,20,2],[52,24,2],[76,24,2],[100,24,2],[124,28,2],[190,176,3]]},
  gong:{name:'Final Bell',end:-2.1,len:250,hits:[[16,22,2],[54,26,2],[74,26,2],[94,28,2],[114,30,2],[188,168,3]]},
  top:{name:'Heaven Drill',end:-2.2,len:250,hits:[[14,20,2],[74,24,2],[92,24,2],[110,24,2],[128,28,2],[146,28,2],[190,164,3]]},
- coil:{name:'Blackout',end:-2.6,len:250,hits:[[16,22,2],[72,26,2],[96,26,2],[116,28,2],[132,28,2],[186,168,3]]}};
+ coil:{name:'Blackout',end:-2.6,len:250,hits:[[16,22,2],[72,26,2],[96,26,2],[116,28,2],[132,28,2],[186,168,3]]},
+ chair:{name:'Full House',end:-2.4,len:250,hits:[[14,20,2],[66,24,2],[84,24,2],[102,26,2],[120,28,2],[138,28,2],[188,166,3]]}};

@@ -11,11 +11,11 @@ const dt=1/60,sqrt=Math.sqrt,min=Math.min,max=Math.max,cl=(x,a,b)=>x<a?a:x>b?b:x
 export const PILLARS=Array.from({length:12},(_,i)=>{const a=(i*30-15)*Math.PI/180;return[Math.round(150000*Math.cos(a))/10000,Math.round(150000*Math.sin(a))/10000]});
 
 const fighter=(id,i)=>({id,i,x:0,y:0,z:0,vx:0,vy:0,vz:0,fx:1,fz:0,hp:HP,en:i>=0?30:0,sub:4,gd:100,st:'idle',f:0,mv:'',sn:0,con:0,hc:0,ar:0,
- stun:0,combo:0,cd:0,jug:0,awake:0,used:0,inv:0,pb:0,bb:0,bt:0,dk:0,dx:0,dz:0,th:'',ad:0,bn:0,tot:0,hv:0,hm:0,side:0,wins:0,mx:0,mz:0,nd:[],ec:0,pw:0,rv:0,rg:0,qk:0,ch:0,ct:0,sx:0,sz:0});
+ stun:0,combo:0,cd:0,jug:0,awake:0,used:0,inv:0,pb:0,bb:0,bt:0,dk:0,dx:0,dz:0,th:'',ad:0,bn:0,tot:0,hv:0,hm:0,side:0,wins:0,mx:0,mz:0,nd:[],ec:0,pw:0,rv:0,rg:0,qk:0,ch:0,ct:0,sx:0,sz:0,kd:0,kx:0,kz:0,kt:0,kp:0});
 export function newGame(a='kite',b='anvil'){const g={t:0,wf:0,ph:'intro',f:0,round:1,time:ROUND,hs:0,slow:0,sp:0,pl:Array(12).fill(1),fs:[fighter(a,0),fighter(b,1)],pj:[],pid:0,cine:null,win:-1,ev:[]};place(g);return g}
 function place(g){const[a,b]=g.fs;for(const f of g.fs){const s=f.i?1:-1;Object.assign(f,{x:s*3.4,y:0,z:0,vx:0,vy:0,vz:0,fx:-s,fz:0,mx:0,mz:0,nd:[]});set(f,'idle')}}
 function nextRound(g){g.round++;g.ph='intro';g.f=INTRO1-INTRO;g.time=ROUND;g.hs=g.slow=g.sp=0;g.pj=[];g.cine=null;g.win=-1;
- for(const f of g.fs)Object.assign(f,{hp:HP,sub:4,gd:100,awake:0,used:0,combo:0,cd:0,jug:0,inv:0,bb:0,bt:0,en:min(100,max(30,f.en)),con:0,ad:0,ec:0,pw:0,rv:0,rg:0,qk:0,ch:0,ct:0});place(g)}
+ for(const f of g.fs)Object.assign(f,{hp:HP,sub:4,gd:100,awake:0,used:0,combo:0,cd:0,jug:0,inv:0,bb:0,bt:0,en:min(100,max(30,f.en)),con:0,ad:0,ec:0,pw:0,rv:0,rg:0,qk:0,ch:0,ct:0,kd:0,kt:0});place(g)}
 
 export const cfg=f=>CHARS[f.id];
 export const move=f=>f.st==='atk'?CHARS[f.id].moves[f.mv]:null;
@@ -28,12 +28,17 @@ function unwind(g,f,n){if(!f.rv)return;const a=revs(f);f.rv=max(0,f.rv-n);f.rg=m
 /* COIL's charges sit on the opponent but are kept here, on him: ch how many, ct ticks before one leaks away */
 function tag(g,f,at){if(f.id!=='coil')return;const up=f.ch<3;f.ct=420;if(up)f.ch++;emit(g,'tag',{i:f.i,v:1-f.i,n:f.ch,up,...at})}
 function leak(g,f){if(!f.ch)return;f.ch--;f.ct=f.ch?150:0;emit(g,'leak',{i:f.i,n:f.ch})}
+/* CHAIR's chair. kd: 0 in her hands, 1 in the air (projectile kp), 2 standing at kx,kz for kt ticks */
+const stool=(g,f,x,z)=>{const r=sqrt(x*x+z*z),k=r>ARENA-.6?(ARENA-.6)/r:1;f.kd=2;f.kt=0;f.kx=x*k;f.kz=z*k;emit(g,'chair',{i:f.i,x:f.kx,y:.1,z:f.kz})};
+function pick(g,f,far=0){f.kd=0;f.kt=0;emit(g,'pick',{i:f.i,far,x:f.x,y:1,z:f.z})}
+function chairs(g,f){if(!f.kd)return;if(f.kd===1){const p=g.pj.find(p=>p.id===f.kp);if(p){f.kx=p.x;f.kz=p.z}else stool(g,f,f.kx,f.kz);return}
+ f.kt++;const x=f.kx-f.x,z=f.kz-f.z;if(f.kt>12&&f.y<=0&&(f.st==='idle'||f.st==='dash'||f.st==='guard'||f.st==='charge')&&x*x+z*z<.64)pick(g,f);else if(f.kt>600)pick(g,f,1)}
 const FREE=new Set(['idle','guard','charge']);
 export const vulnerable=f=>!f.inv&&!['down','getup','vanish','awaken','ko','win','thrown','throwing','cine'].includes(f.st);
 const hurt=f=>f.st==='hit'||f.st==='launch';
 const dist=(a,b)=>{const x=b.x-a.x,z=b.z-a.z;return sqrt(x*x+z*z)};
 function face(f,o){const x=o.x-f.x,z=o.z-f.z,d=sqrt(x*x+z*z);if(d>.05){f.fx=x/d;f.fz=z/d}}
-function start(g,f,o,mv){const M=cfg(f).moves[mv];if(f.en<M.cost){emit(g,'noen',{i:f.i});return false}f.en-=M.cost;face(f,o);set(f,'atk',{mv});f.vx*=.3;f.vz*=.3;f.ar=M.armor?2:0;f.pw=0;if(M.spend){f.pw=f.ec;f.ec=0}
+function start(g,f,o,mv){const alt=f.kd&&cfg(f).bare;if(alt&&alt[mv])mv=alt[mv];const M=cfg(f).moves[mv];if(f.en<M.cost){emit(g,'noen',{i:f.i});return false}f.en-=M.cost;face(f,o);set(f,'atk',{mv});f.vx*=.3;f.vz*=.3;f.ar=M.armor?2:0;f.pw=0;if(M.spend){f.pw=f.ec;f.ec=0}
  if(M.lift)f.lifted=0;if(M.air&&f.y<=0){f.y=.01;f.vy=6}emit(g,'move',{i:f.i,mv,id:f.id});return true}
 
 export function step(g,in0,in1){
@@ -60,6 +65,7 @@ export function step(g,in0,in1){
  if(h0&&h1&&!move(a).grab&&!move(b).grab&&!move(a).ult&&!move(b).ult){a.hc=b.hc=1;const x=(a.x+b.x)/2,z=(a.z+b.z)/2;for(const[f,o]of[[a,b],[b,a]]){f.vx=-f.fx*9;f.vz=-f.fz*9;set(f,'bstun',{stun:16})}g.hs=9;emit(g,'clash',{x,y:1.4,z})}
  else{if(h0)land(g,a,b,move(a));if(h1&&b.st==='atk')land(g,b,a,move(b))}
  shots(g);
+ for(const f of g.fs)chairs(g,f);
  for(const f of g.fs){regen(f);if(f.ct>0&&--f.ct===0)leak(g,f)}
  if(g.ph==='fight'&&(a.hp<=0||b.hp<=0)&&!g.cine)finish(g,a.hp<=0&&b.hp<=0?-1:a.hp<=0?1:0,'ko');
  return g}
@@ -82,7 +88,7 @@ function act(g,f,o,inp){const b=btns(inp),[dx,dz]=DIRS[dirOf(inp)],has=dx||dz,c=
   face(f,o);if(g.ph!=='fight'){slide(.8);if(f.st!=='idle')set(f,'idle');return}
   if(f.bb&&command(g,f,o,dx,dz))return;
   if(b&BTN.G){if(f.st!=='guard'){set(f,'guard')}slide(.7);return}
-  if(b&BTN.C&&!has){if(f.st!=='charge')set(f,'charge');slide(.6);if(f.f>8&&f.en<100){f.en=min(100,f.en+.68)}
+  if(b&BTN.C&&!has){if(f.st!=='charge')set(f,'charge');slide(.6);if(f.f>8&&f.en<100){f.en=min(100,f.en+(f.id==='chair'&&!f.kd?.86:.68))}
    if(f.f>=34&&f.hp<=HP*.35&&!f.used){f.used=f.awake=1;set(f,'awaken');f.inv=50;emit(g,'awaken',{i:f.i,x:f.x,y:1,z:f.z});if(dist(f,o)<4.5&&vulnerable(o))knock(o,f.fx*13,6,f.fz*13)}return}
   if(f.st!=='idle')set(f,'idle');
   if(has){const d=dist(f,o),fw=dx*f.fx+dz*f.fz,run=d>4.6&&(fw>-.4||d>7),v=(run?c.run:c.walk*(fw<-.4?.85:1))*sp;f.vx+=(dx*v-f.vx)*.28;f.vz+=(dz*v-f.vz)*.28;f.mx=dx;f.mz=dz}else slide(.68);return}
@@ -119,6 +125,7 @@ function command(g,f,o,dx,dz){const k=take(f,BTN.U,BTN.T,BTN.S,BTN.H,BTN.L,BTN.J
  if(k===BTN.D){if(f.dk>0)return false;dash(g,f,o,0,dx,dz);return true}return false}
 function attack(g,f,o,M,dx,dz){const i=f.f,c=cfg(f),hot=i>=M.s&&i<M.s+M.a;
  if(i<=M.track)face(f,o);
+ if(M.fetch){const x=f.kx-f.x,z=f.kz-f.z,q=sqrt(x*x+z*z);if(!f.kd||f.kd===2&&q<.75){if(f.kd)pick(g,f);set(f,'idle');f.dk=4;return}if(f.kd===2){f.fx=x/q;f.fz=z/q;f.vx=f.fx*15;f.vz=f.fz*15}if(i>=M.inv[0]&&i<M.inv[1])f.inv=2;if(i>=M.s+M.a+M.r)set(f,'idle');return}
  let v=null;for(const[a,b,s]of M.adv||[])if(i>=a&&i<b)v=s;const d=dist(f,o),gap=c.r+cfg(o).r+.12;
  if(M.inv&&i>=M.inv[0]&&i<M.inv[1])f.inv=2;
  if(v!==null&&(v<0||!(d<gap+.1))){const q=v*(f.awake?1.1:1)*(1+HASTE[revs(f)]);f.vx=f.fx*q;f.vz=f.fz*q}else if(!M.leap||f.y<=0){const k=M.air?.95:.72;f.vx*=k;f.vz*=k}
@@ -129,8 +136,9 @@ function attack(g,f,o,M,dx,dz){const i=f.f,c=cfg(f),hot=i>=M.s&&i<M.s+M.a;
  if(M.sky){if(i===M.track){f.sx=o.x;f.sz=o.z;emit(g,'mark',{i:f.i,x:o.x,y:0,z:o.z})}if(i===M.s)emit(g,'bolt',{i:f.i,x:f.sx,y:0,z:f.sz,n:f.ch})}
  if(i===M.s){emit(g,'swing',{i:f.i,mv:f.mv,p:M.p,id:f.id});if(M.slam&&f.y<=0)emit(g,'slam',{i:f.i,r:M.slam,x:f.x+f.fx*(M.radial?0:1.5),z:f.z+f.fz*(M.radial?0:1.5)});
   if(M.plant){const q=min(M.reach||.2,d+.95);plant(g,f,f.x+f.fx*q,f.z+f.fz*q)}
+  if(M.drop){const q=d+2.1;stool(g,f,f.x+f.fx*q,f.z+f.fz*q)}
   if(M.recall){for(const n of f.nd)g.pj.push({id:n.id,i:f.i,k:'home',x:n.x,y:0,z:n.z,fx:0,fz:1,l:PROJ.home.life});emit(g,'recall',{i:f.i,x:f.x,y:1.2,z:f.z,n:f.nd.length});f.nd=[]}
-  if(M.proj){const P=PROJ[M.proj];g.pj.push({id:++g.pid,i:f.i,k:M.proj,x:f.x+f.fx*.9,y:f.y,z:f.z+f.fz*.9,fx:f.fx,fz:f.fz,l:P.life});emit(g,'shot',{i:f.i,kind:M.proj,x:f.x,y:f.y+1.1,z:f.z})}}
+  if(M.proj){const P=PROJ[M.proj];g.pj.push({id:++g.pid,i:f.i,k:M.proj,x:f.x+f.fx*.9,y:f.y,z:f.z+f.fz*.9,fx:f.fx,fz:f.fz,l:P.life});if(M.proj==='seat'){f.kd=1;f.kp=g.pid;f.kx=f.x;f.kz=f.z}emit(g,'shot',{i:f.i,kind:M.proj,x:f.x,y:f.y+1.1,z:f.z})}}
  // strings, launcher follow-up and cancels open once the move has touched something
  if(M.late&&i<M.late&&(f.bb===BTN.L||f.bb===BTN.H))f.bt=10; // remember the press until the follow-up may start
  const open=M.n&&i>M.s&&i>=(M.late||0)&&(f.con||i>=M.s+M.a+3);
@@ -146,6 +154,8 @@ function phys(g,f,o){f.x+=f.vx*dt;f.z+=f.vz*dt;const M=move(f);
    else if(f.st==='jump'||f.st==='dash'){set(f,'idle');f.dk=3;emit(g,'landed',{i:f.i,id:f.id,x:f.x,z:f.z})}else if(f.st==='vanish'||f.st==='idle'){}}}
  else if(f.st==='launch'&&f.f>1){set(f,'down')}
  if(f.st==='idle'&&f.y>0)set(f,'jump');
+ // knocked into the standing chair: it stops the flight, hurts, and bounces back to her hands
+ if(f.st==='launch'&&o.kd===2&&f.y<1.4&&f.vx*f.vx+f.vz*f.vz>30){const x=o.kx-f.x,z=o.kz-f.z,c=cfg(f).r+.35;if(x*x+z*z<c*c){f.hp=max(f.hp>0?1:0,f.hp-42);emit(g,'crash',{i:o.i,v:f.i,x:o.kx,y:.8,z:o.kz});f.vx*=-.18;f.vz*=-.18;f.vy=6;o.kd=0;o.kt=0;g.hs=max(g.hs,11)}}
  bound(g,f)}
 function bound(g,f){const r=sqrt(f.x*f.x+f.z*f.z);if(r<=ARENA)return;const nx=f.x/r,nz=f.z/r,out=f.vx*nx+f.vz*nz;f.x=nx*ARENA;f.z=nz*ARENA;
  if(f.st==='launch'&&out>6){let bi=-1,bd=5.2;for(let i=0;i<12;i++){const x=PILLARS[i][0]-f.x,z=PILLARS[i][1]-f.z,d=sqrt(x*x+z*z);if(d<bd){bd=d;bi=i}}
@@ -155,7 +165,7 @@ function push(a,b){if(a.st==='thrown'||b.st==='thrown'||a.st==='down'||b.st==='d
  let x=b.x-a.x,z=b.z-a.z,d=sqrt(x*x+z*z),m=cfg(a).r+cfg(b).r;if(d>=m)return;if(d<.001){x=a.fx;z=a.fz;d=1}const k=(m-d)/2/d;a.x-=x*k;a.z-=z*k;b.x+=x*k;b.z+=z*k;
  for(const f of[a,b]){const r=sqrt(f.x*f.x+f.z*f.z);if(r>ARENA){f.x*=ARENA/r;f.z*=ARENA/r}}}
 
-function test(f,o){const M=move(f);if(!M||f.hc||f.f<M.s||f.f>=M.s+M.a||M.proj||!vulnerable(o))return false;
+function test(f,o){const M=move(f);if(!M||f.hc||f.f<M.s||f.f>=M.s+M.a||M.proj||M.fetch||!vulnerable(o))return false;
  const x=o.x-f.x,z=o.z-f.z,R=cfg(o).r;if(o.y+cfg(o).h<f.y+M.y0||o.y>f.y+M.y1)return false;
  if(M.grab&&(o.st!=='idle'&&o.st!=='guard'&&o.st!=='charge'&&o.st!=='bstun'&&o.st!=='stagger'&&o.st!=='atk'&&o.st!=='dash'&&!(M.chain&&o.st==='hit')||o.y>.3))return false;
  if(M.sky){const a=o.x-f.sx,b=o.z-f.sz;return x*x+z*z<M.sky*M.sky&&a*a+b*b<(R+.75)*(R+.75)}
@@ -174,7 +184,7 @@ function land(g,f,o,M,pj){const hx=pj?pj.x:o.x-f.fx*cfg(o).r,hz=pj?pj.z:o.z-f.fz
   unwind(g,f,100);if(!pj){set(f,'stagger',{stun:30,vx:-dx*2,vz:-dz*2});start(g,o,f,'CR');return}
   if(M.home)return;const x=f.x-pj.x,z=f.z-pj.z,q=sqrt(x*x+z*z)||1;pj.i=o.i;pj.fx=x/q;pj.fz=z/q;pj.l=M.life;pj.x=o.x+pj.fx*.9;pj.z=o.z+pj.fz*.9;return true}
  if(blocking){if(o.st==='guard'&&o.f<=8&&!M.ult){o.en=min(100,o.en+14);g.hs=12;emit(g,'parry',{i:o.i,v:f.i,...at});if(!pj){unwind(g,f,100);f.vx=-dx*5;f.vz=-dz*5;set(f,'stagger',{stun:40})}o.f=0;return}
-  o.gd-=M.g*(f.awake?1.15:1);o.en=min(100,o.en+2);if(!pj){f.con=1;unwind(g,f,M.multi?8:22)}
+  o.gd-=M.g*(f.awake?1.15:1)*(o.id==='chair'&&!o.kd?.75:1);o.en=min(100,o.en+2);if(!pj){f.con=1;unwind(g,f,M.multi?8:22)}
   if(o.gd<=0){o.gd=60;set(o,'stagger',{stun:72,vx:dx*5,vz:dz*5});g.hs=14;emit(g,'break',{i:f.i,v:o.i,...at});return}
   set(o,'bstun',{stun:M.bs,vx:dx*(3+M.p),vz:dz*(3+M.p)});if(!pj&&!M.radial&&!M.sky){f.vx=-dx*2.5;f.vz=-dz*2.5}g.hs=M.p+2;emit(g,'block',{i:f.i,v:o.i,p:M.p,...at});return}
  const OM=move(o);
@@ -197,7 +207,7 @@ function shots(g){const keep=[];for(const p of g.pj){const P=PROJ[p.k],o=g.fs[1-
   if(!dead&&!p.x0)keep.push(p);else if(P.stick&&!p.x0&&f.id==='spindle')plant(g,f,p.x+p.fx*.6,p.z+p.fz*.6),emit(g,'shotend',{id:p.id});else emit(g,'shotend',{id:p.id})}g.pj=keep.filter(p=>!p.x0)}
 
 /* finishers: the sim owns timing and damage, the renderer owns the choreography */
-function beginCine(g,f,o){let x=(f.x+o.x)/2,z=(f.z+o.z)/2;const r=sqrt(x*x+z*z);if(r>6){x*=6/r;z*=6/r}g.cine={i:f.i,k:f.id,vk:o.id,f:0,x,z,ax:f.fx,az:f.fz};g.pj=[];set(f,'cine');set(o,'cine');for(const q of[f,o])q.vx=q.vy=q.vz=q.y=0;emit(g,'ult',{i:f.i,id:f.id,name:CINE[f.id].name})}
+function beginCine(g,f,o){let x=(f.x+o.x)/2,z=(f.z+o.z)/2;const r=sqrt(x*x+z*z);if(r>6){x*=6/r;z*=6/r}g.cine={i:f.i,k:f.id,vk:o.id,f:0,x,z,ax:f.fx,az:f.fz};g.pj=[];set(f,'cine');set(o,'cine');for(const q of[f,o])if(q.kd)q.kd=q.kt=0;for(const q of[f,o])q.vx=q.vy=q.vz=q.y=0;emit(g,'ult',{i:f.i,id:f.id,name:CINE[f.id].name})}
 function cine(g){const c=g.cine,D=CINE[c.k],f=g.fs[c.i],o=g.fs[1-c.i];c.f++;f.f++;o.f++;
  D.hits.forEach(([t,d,p],n)=>{if(t===c.f){const q=Math.round(d*(f.awake?1.15:1));o.hp=max(0,o.hp-q);o.combo=n+1;o.cd=6;o.tot=(n?o.tot:0)+q;emit(g,'chit',{i:f.i,v:o.i,n,p,dmg:q,kind:c.k,last:n===D.hits.length-1})}});
  if(c.f<D.len)return;

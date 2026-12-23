@@ -42,4 +42,4 @@ npm run build    # ไฟล์พร้อมขึ้นโฮสต์อย�
 
 ## เพิ่มฮีโร่
 
-กติกาอยู่ใน `moves.js` (`CHARS`, `COMBOS`, `PROJ`, `CINE`) โมเดลอยู่ไฟล์ละตัว (`coil.js`, `top.js` เป็นตัวอย่าง) แล้วเติมตารางท่าใน `anim.js`, มุมกล้องใน `camera.js`, `cast`/`GLOW`/`faces` ใน `view.js`, ค่าใน `ui.js` กับ `style.css`, คำแปลใน `en.js` และชื่อฮีโร่ใน `database.rules.json` (ต้อง deploy กฎก่อนขึ้นเว็บ)
+กติกาอยู่ใน `moves.js` (`CHARS`, `COMBOS`, `PROJ`, `CINE`) โมเดลอยู่ไฟล์ละตัว (`chair.js`, `coil.js` เป็นตัวอย่าง) แล้วเติมตารางท่าใน `anim.js`, มุมกล้องใน `camera.js`, `cast`/`GLOW`/`faces` ใน `view.js`, ค่าใน `ui.js` กับ `style.css`, คำแปลใน `en.js` และชื่อฮีโร่ใน `database.rules.json` (ต้อง deploy กฎก่อนขึ้นเว็บ)
