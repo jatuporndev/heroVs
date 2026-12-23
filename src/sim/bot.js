@@ -46,6 +46,9 @@ export function makeBot(i,level='normal',seed=7){
   if(me.nd.length&&me.st==='idle'){let q=0;for(const n of me.nd){const ax=me.x-n.x,az=me.z-n.z,L2=ax*ax+az*az||1,t=((op.x-n.x)*ax+(op.z-n.z)*az)/L2,ex=n.x+ax*t-op.x,ez=n.z+az*t-op.z;if(t>.05&&t<1&&ex*ex+ez*ez<.6)q++}if(q&&rnd()<L.agg*.05*q*(o.st==='idle'?1:1.6))return tap(BTN.H)}
   if(me.id==='spindle'){if(plan==='blink'&&gap>2.2)plan='shot';if(plan==='shot'&&me.nd.length>2)plan='strafe';if(gap<1&&me.en>=18&&rnd()<L.agg*.03)return tap(BTN.S,bk)}
   if(me.id==='gong'&&me.ec>1&&gap<1.6&&me.st==='idle'&&rnd()<L.agg*.05*me.ec)return tap(BTN.H);
+  // a wound-up top does not stop to think
+  if(me.rg>0&&me.st==='idle'&&(plan==='strafe'||plan==='charge')&&rnd()<L.agg*.12)plan=gap<J?'jab':'rush';
+  if(me.id==='top'&&plan==='shot'&&gap<2.4&&me.en>=24)plan='blink';
   const once=(b,dir)=>{plan='strafe';return tap(b,dir)};
   switch(plan){
    case'shot':return me.en>=22?once(BTN.S,0):once(BTN.D,fw);

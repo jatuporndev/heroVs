@@ -2,6 +2,7 @@
 // s/a/r startup, active, recovery · dmg · g guard damage · hs/bs hit/block stun · kb knockback · ku launch speed (0 = stays grounded)
 // reach/w/y0/y1 hit volume · adv [[from,to,speed]] · st hitstop · n follow-ups by button · armor [from,to] · p visual weight 1..3
 // counter [from,to] frames in which a strike is swallowed and answered with CR, a projectile thrown back · store banks a beat on a clean hit (three at most) · spend cashes them in
+// spin (hero): clean hits wind up the rv meter, see game.js
 // hit follow-up only on a clean hit · late first frame a follow-up may start · crumple folds the victim · chain a grab that catches a reeling victim · spike slams it into the floor
 const D={g:8,bs:12,hs:18,kb:3,ku:0,w:.55,y0:.2,y1:1.9,st:5,p:1,en:4,track:6,cost:0};
 const m=o=>({...D,...o});
@@ -76,22 +77,43 @@ export const CHARS={
   T:m({s:8,a:3,r:22,dmg:116,reach:1.4,y1:1.7,adv:[[1,9,5.5]],grab:1,p:3,st:4,kb:9,ku:6}),
   S:m({s:18,a:1,r:15,dmg:50,reach:0,cost:12,proj:'tone',track:17,counter:[1,17]}),
   B:m({s:16,a:5,r:20,dmg:78,reach:1.6,w:.8,adv:[[5,16,17]],cost:26,kb:11,ku:5,g:26,p:3,st:11,track:14,armor:[3,16]}),
+  U:m({s:17,a:22,r:32,dmg:0,reach:1.6,w:.8,cost:100,ult:1,g:55,bs:26,adv:[[17,39,22]],track:39,p:3})}},
+ // One long spin. Every clean hit winds it up: moves come out sooner and land harder. A guard, a hit taken or a pause lets it run down.
+ top:{name:'Top',r:.42,h:1.72,walk:4.15,run:9.4,jump:9.8,dash:20.5,back:13,spin:1,frail:1.06,moves:{
+  L1:m({s:7,a:3,r:12,dmg:23,reach:1.35,w:.6,adv:[[1,8,4.8]],n:{L:'L2',H:'SW'}}),
+  L2:m({s:7,a:3,r:13,dmg:25,reach:1.35,w:.6,adv:[[1,8,5]],hs:19,n:{L:'L3',H:'WH'}}),
+  L3:m({s:8,a:3,r:13,dmg:32,reach:1.5,w:.7,adv:[[1,9,5.2]],hs:22,p:2,st:6,n:{L:'L4',H:'WH'}}),
+  L4:m({s:11,a:4,r:20,dmg:52,reach:1.7,w:.85,y1:2.3,adv:[[2,11,6]],kb:12,ku:5,g:18,p:3,st:11}),
+  SW:m({s:9,a:4,r:15,dmg:32,reach:1.6,w:.8,y0:-.2,y1:1,adv:[[1,9,4.8]],hs:28,kb:.8,g:10,p:2,st:7,n:{L:'L3',H:'WH'}}),
+  // the whirl walks its victim along, then the screw kick comes out of it
+  WH:m({s:8,a:25,r:14,dmg:11,reach:1.35,w:.8,adv:[[1,33,4.6]],hs:20,kb:4.2,multi:6,g:5,en:2,st:2,p:2,track:30,late:24,n:{L:'L4',H:'DR'}}),
+  DR:m({s:10,a:8,r:21,dmg:62,reach:1.65,w:.7,adv:[[3,18,11]],kb:17,ku:5.5,g:22,p:3,st:12}),
+  H1:m({s:16,a:5,r:20,dmg:70,reach:1.75,w:1.2,adv:[[5,16,7]],kb:12,ku:4.8,g:30,p:3,st:10,bs:18,track:12}),
+  A1:m({air:1,s:6,a:4,r:11,dmg:26,reach:1.5,w:.75,y0:-1,y1:2.2,kb:2,ku:4.6}),
+  A3:m({air:1,s:11,a:7,r:15,dmg:64,reach:1.6,y0:-1.6,y1:2.1,kb:4.5,ku:-17,g:20,p:3,st:11}),
+  DA:m({s:6,a:8,r:17,dmg:50,reach:1.5,w:.75,adv:[[0,13,15]],kb:10,ku:4.6,g:15,p:2,st:8}),
+  T:m({s:8,a:3,r:22,dmg:110,reach:1.35,y1:1.7,adv:[[1,9,6]],grab:1,p:3,st:4,kb:12,ku:6}),
+  S:m({s:14,a:1,r:17,dmg:48,reach:0,cost:15,proj:'toy',track:14}),
+  B:m({s:12,a:24,r:18,dmg:15,reach:1.4,w:.8,adv:[[8,36,13]],hs:22,kb:12,multi:6,cost:24,g:7,en:0,st:3,p:2,track:20,armor:[4,24],n:{L:'L4',H:'DR'},late:28}),
   U:m({s:17,a:22,r:32,dmg:0,reach:1.6,w:.8,cost:100,ult:1,g:55,bs:26,adv:[[17,39,22]],track:39,p:3})}}};
 // What the menus teach. test/sim.test.js plays every one of these, so the list cannot drift from the frame data.
 export const COMBOS={
  kite:{style:'สายลอย เร็วและต่อยาว',list:[['JJJJJ','รัวแล้วเตะปลิว'],['JKJJJK','เตะลอย ต่อกลางอากาศ'],['JJKJJ','วาร์ปไขว้หลัง รัวต่อ'],['JJKKJJJK','วาร์ปแล้วเตะลอย']]},
  anvil:{style:'สายจับ ทุบและกระแทก',list:[['JJJ','ต่อยแล้วทุบพื้น'],['JKKK','ชกพับ จับฟาด หวดปลิว'],['JJKK','ดันยาว หวดใส่เสา'],['JJKJ','ดันยาว ทุบพื้น']]},
  spindle:{style:'สายคุมระยะ ปักเข็มแล้วเรียกกลับ',list:[['JJJ','แทงไกล แล้วปักเข็ม'],['JKJ','เกี่ยวเข้ามา ฟันสวน'],['JJKK','เย็บติดพื้น เรียกเข็มแทงหลัง'],['K','มีเข็มปักอยู่: เรียกกลับ']]},
- gong:{style:'สายสวนกลับ รับด้วยฆ้องแล้วคืน',list:[['JJJ','ศอก เข่า ก้านคอ เก็บจังหวะ'],['JKJ','เตะขา เข่าลอย เก็บจังหวะ'],['JJKK','ตีเข่ารัว แล้วฟาดฆ้อง'],['L','ยกฆ้องรับหมัด สวนทันที'],['K','ปล่อยจังหวะที่เก็บไว้']]}};
+ gong:{style:'สายสวนกลับ รับด้วยฆ้องแล้วคืน',list:[['JJJ','ศอก เข่า ก้านคอ เก็บจังหวะ'],['JKJ','เตะขา เข่าลอย เก็บจังหวะ'],['JJKK','ตีเข่ารัว แล้วฟาดฆ้อง'],['L','ยกฆ้องรับหมัด สวนทันที'],['K','ปล่อยจังหวะที่เก็บไว้']]},
+ top:{style:'สายบุก ยิ่งตียิ่งหมุนเร็ว',list:[['JJJJ','หมุนตีรัว แล้วเตะปลิว'],['JKJJ','กวาดขา แล้วหมุนเตะปลิว'],['JJKK','หมุนเป็นพายุ แล้วถีบสว่าน'],['L','ปล่อยลูกข่างวิ่งใส่']]}};
 export const PROJ={
  crescent:{spd:19,life:75,r:.7,y0:.2,y1:1.8,dmg:52,g:12,hs:22,bs:14,kb:6,ku:0,st:6,p:2},
  wave:{spd:12.5,life:75,r:.85,y0:-.2,y1:.8,dmg:66,g:22,hs:20,bs:18,kb:4,ku:8,st:7,p:3,hop:1},
  pin:{spd:25,life:34,r:.4,y0:.5,y1:1.9,dmg:50,g:10,hs:22,bs:14,kb:4,ku:0,st:6,p:2,stick:1},
  tone:{spd:15,life:44,r:.75,y0:0,y1:2,dmg:50,g:14,hs:22,bs:15,kb:7,ku:0,st:6,p:2},
+ toy:{spd:11.5,life:72,r:.55,y0:-.3,y1:1,dmg:48,g:12,hs:25,bs:14,kb:4,ku:0,st:6,p:2},
  home:{spd:27,life:90,r:.5,y0:.2,y1:2,dmg:50,g:12,hs:24,bs:14,kb:3,ku:5.6,st:6,p:2,home:1}};
 // Cinematic finishers: length in frames, [frame, damage, weight] hits
 export const CINE={
  kite:{name:'Cyclone Blitz',end:-2.2,len:250,hits:[[62,18,2],[92,26,2],[108,26,2],[124,26,2],[140,26,2],[156,30,2],[196,148,3]]},
  anvil:{name:'Forgefall',end:-.2,len:250,hits:[[14,20,2],[58,70,3],[88,70,3],[186,160,3]]},
  spindle:{name:'Final Stitch',end:-2.4,len:250,hits:[[14,20,2],[52,24,2],[76,24,2],[100,24,2],[124,28,2],[190,176,3]]},
- gong:{name:'Final Bell',end:-2.1,len:250,hits:[[16,22,2],[54,26,2],[74,26,2],[94,28,2],[114,30,2],[188,168,3]]}};
+ gong:{name:'Final Bell',end:-2.1,len:250,hits:[[16,22,2],[54,26,2],[74,26,2],[94,28,2],[114,30,2],[188,168,3]]},
+ top:{name:'Heaven Drill',end:-2.2,len:250,hits:[[14,20,2],[74,24,2],[92,24,2],[110,24,2],[128,28,2],[146,28,2],[190,164,3]]}};

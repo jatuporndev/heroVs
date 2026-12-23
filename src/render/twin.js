@@ -6,14 +6,15 @@ import {scene} from './gfx.js';
 import {kite,anvil,_one,scarf} from './bodies.js';
 import * as Sp from './spindle.js';
 import * as Go from './gong.js';
+import {top} from './top.js';
 import {mkTrail,mkArc,mkGhosts} from './fx.js';
 export class Twin{
- constructor(id){const src=this.src={kite,anvil,spindle:Sp.spindle,gong:Go.gong}[id];this.id=id;this.out=newOut();this.rage={value:0};this.kglow={value:1};this.mats=new Map();this.map=new Map();this.pairs=[];this.loose=[];this.on=true;
+ constructor(id){const src=this.src={kite,anvil,spindle:Sp.spindle,gong:Go.gong,top}[id];this.id=id;this.out=newOut();this.rage={value:0};this.kglow={value:1};this.mats=new Map();this.map=new Map();this.pairs=[];this.loose=[];this.on=true;
   this.bones=BN.map(n=>{const b=new THREE.Bone();b.name=n;b.matrixAutoUpdate=false;scene.add(b);return b});this.skel=new THREE.Skeleton(this.bones,src.skel.boneInverses.map(m=>m.clone()));
   src.bones.forEach((b,i)=>{for(const c of b.children)this.bones[i].add(this.tree(c))});
   this.skins=src.skins.map(s=>{const m=new THREE.SkinnedMesh(s.geometry,this.mat(s.material));m.frustumCulled=false;m.castShadow=s.castShadow;m.receiveShadow=s.receiveShadow;m.bind(this.skel,new THREE.Matrix4());scene.add(m);return[s,m]});
   if(id==='kite'){this.trail=mkTrail(this.mat(scarf.material));this.ghosts=mkGhosts();this.loose.push([scarf,this.trail.scarf])}
-  if(id!=='spindle')this.arc=mkArc(id==='gong'?2:undefined);
+  if(id!=='spindle')this.arc=mkArc({gong:2,top:3}[id]);
   if(id==='gong'){const s=this.tree(Go.shield,true);scene.add(s);this.loose.push([Go.shield,s]);this.pose=Go.mkPose({apply:o=>this.apply(o),shield:s})}
   if(id==='spindle'){const n=this.tree(Sp.needle,true);scene.add(n);this.loose.push([Sp.needle,n]);const th=Sp.threads.map(t=>{const m=Sp.mkThread();this.loose.push([t,m]);return m}),s=this.tree(Sp.small);scene.add(s);this.loose.push([Sp.small,s]);
    this.pose=Sp.mkPose({apply:o=>this.apply(o),needle:n,eye:this.map.get(Sp.eyeP),threads:th});this.sweep=Sp.mkSweep(this.map.get(Sp.tip),n)}}

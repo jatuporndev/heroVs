@@ -11,16 +11,20 @@ const dt=1/60,sqrt=Math.sqrt,min=Math.min,max=Math.max,cl=(x,a,b)=>x<a?a:x>b?b:x
 export const PILLARS=Array.from({length:12},(_,i)=>{const a=(i*30-15)*Math.PI/180;return[Math.round(150000*Math.cos(a))/10000,Math.round(150000*Math.sin(a))/10000]});
 
 const fighter=(id,i)=>({id,i,x:0,y:0,z:0,vx:0,vy:0,vz:0,fx:1,fz:0,hp:HP,en:i>=0?30:0,sub:4,gd:100,st:'idle',f:0,mv:'',sn:0,con:0,hc:0,ar:0,
- stun:0,combo:0,cd:0,jug:0,awake:0,used:0,inv:0,pb:0,bb:0,bt:0,dk:0,dx:0,dz:0,th:'',ad:0,bn:0,tot:0,hv:0,hm:0,side:0,wins:0,mx:0,mz:0,nd:[],ec:0,pw:0});
+ stun:0,combo:0,cd:0,jug:0,awake:0,used:0,inv:0,pb:0,bb:0,bt:0,dk:0,dx:0,dz:0,th:'',ad:0,bn:0,tot:0,hv:0,hm:0,side:0,wins:0,mx:0,mz:0,nd:[],ec:0,pw:0,rv:0,rg:0,qk:0});
 export function newGame(a='kite',b='anvil'){const g={t:0,wf:0,ph:'intro',f:0,round:1,time:ROUND,hs:0,slow:0,sp:0,pl:Array(12).fill(1),fs:[fighter(a,0),fighter(b,1)],pj:[],pid:0,cine:null,win:-1,ev:[]};place(g);return g}
 function place(g){const[a,b]=g.fs;for(const f of g.fs){const s=f.i?1:-1;Object.assign(f,{x:s*3.4,y:0,z:0,vx:0,vy:0,vz:0,fx:-s,fz:0,mx:0,mz:0,nd:[]});set(f,'idle')}}
 function nextRound(g){g.round++;g.ph='intro';g.f=INTRO1-INTRO;g.time=ROUND;g.hs=g.slow=g.sp=0;g.pj=[];g.cine=null;g.win=-1;
- for(const f of g.fs)Object.assign(f,{hp:HP,sub:4,gd:100,awake:0,used:0,combo:0,cd:0,jug:0,inv:0,bb:0,bt:0,en:min(100,max(30,f.en)),con:0,ad:0,ec:0,pw:0});place(g)}
+ for(const f of g.fs)Object.assign(f,{hp:HP,sub:4,gd:100,awake:0,used:0,combo:0,cd:0,jug:0,inv:0,bb:0,bt:0,en:min(100,max(30,f.en)),con:0,ad:0,ec:0,pw:0,rv:0,rg:0,qk:0});place(g)}
 
 export const cfg=f=>CHARS[f.id];
 export const move=f=>f.st==='atk'?CHARS[f.id].moves[f.mv]:null;
 const set=(f,st,o)=>{f.st=st;f.f=0;f.sn++;f.con=0;f.hc=0;f.mv='';if(o)Object.assign(f,o)};
 const emit=(g,k,o)=>g.ev.push({k,...o});
+/* TOP's spin, 0-100. revs: the step it has reached, HASTE: extra frames of a move per tick at that step */
+export const revs=f=>f.rv>=90?3:f.rv>=60?2:f.rv>=30?1:0;const HASTE=[0,.1,.18,.28];
+function wind(g,f,n){if(!cfg(f).spin)return;const a=revs(f);f.rv=min(100,f.rv+n);f.rg=90;if(revs(f)>a)emit(g,'rev',{i:f.i,n:revs(f)})}
+function unwind(g,f,n){if(!f.rv)return;const a=revs(f);f.rv=max(0,f.rv-n);f.rg=min(f.rg,30);if(revs(f)<a)emit(g,'stall',{i:f.i,n:revs(f)})}
 const FREE=new Set(['idle','guard','charge']);
 export const vulnerable=f=>!f.inv&&!['down','getup','vanish','awaken','ko','win','thrown','throwing','cine'].includes(f.st);
 const hurt=f=>f.st==='hit'||f.st==='launch';
@@ -63,7 +67,7 @@ function finish(g,w,why){g.ph='ko';g.f=0;g.win=w;g.pj=[];if(w>=0)g.fs[w].wins++;
 
 // planted needles are replaced, never edited, so snapshots can share them
 const plant=(g,f,x,z)=>{const r=sqrt(x*x+z*z),k=r>ARENA?ARENA/r:1;f.nd=[...f.nd,{id:++g.pid,x:x*k,z:z*k}].slice(-3);emit(g,'plant',{i:f.i,x:x*k,y:.1,z:z*k})};
-function regen(f){if(f.inv>0)f.inv--;if(f.dk>0)f.dk--;f.sub=min(4,f.sub+1/420);if(f.st!=='guard'&&f.st!=='bstun')f.gd=min(100,f.gd+.28);
+function regen(f){if(f.rg>0)f.rg--;else if(f.rv>0)f.rv=max(0,f.rv-.3);if(f.inv>0)f.inv--;if(f.dk>0)f.dk--;f.sub=min(4,f.sub+1/420);if(f.st!=='guard'&&f.st!=='bstun')f.gd=min(100,f.gd+.28);
  if(f.awake)f.en=min(100,f.en+.1);else f.en=min(100,f.en+.018);
  if(!hurt(f)&&f.st!=='down'&&f.st!=='thrown'){if(f.cd>0&&--f.cd===0)f.combo=0}else f.cd=6}
 
@@ -87,7 +91,7 @@ function act(g,f,o,inp){const b=btns(inp),[dx,dz]=DIRS[dirOf(inp)],has=dx||dz,c=
    if(k){if(f.y>.4)start(g,f,o,k===BTN.L?'A1':'A3');else if(k===BTN.J)jump(g,f,f.fx,f.fz);else{const mv=k===BTN.L?'DA':k===BTN.H?'H1':k===BTN.T?'T':k===BTN.S?'B':'U';if(!start(g,f,o,mv))return}return}
    if(d<cfg(o).r+c.r+.55||f.f>26){slide(.3);set(f,f.y>0?'jump':'idle')}}
   else{face(f,o);const v=c.back*sp*(1-f.f/22);f.vx=f.dx*v;f.vz=f.dz*v;if(f.f>=15){set(f,'idle');f.dk=6}else if(f.f>6){const k=take(f,BTN.L,BTN.H,BTN.S);if(k)start(g,f,o,k===BTN.L?'L1':k===BTN.H?'H1':'S')}}return}
- case'atk':attack(g,f,o,M,dx,dz);return;
+ case'atk':{const sn=f.sn;attack(g,f,o,M,dx,dz);if(f.rv&&!M.ult&&f.sn===sn&&(f.qk+=HASTE[revs(f)])>=1){f.qk-=1;f.f++;attack(g,f,o,M,dx,dz)}return}
  case'bstun':slide(.86);if(f.f>=f.stun)set(f,b&BTN.G?'guard':'idle',b&BTN.G?{f:20}:null);return;
  case'hit':slide(.88);if(escape(g,f,o))return;if(f.f>=f.stun)set(f,'idle');return;
  case'stagger':slide(.85);if(f.f>=f.stun)set(f,'idle');return;
@@ -114,7 +118,7 @@ function attack(g,f,o,M,dx,dz){const i=f.f,c=cfg(f),hot=i>=M.s&&i<M.s+M.a;
  if(i<=M.track)face(f,o);
  let v=null;for(const[a,b,s]of M.adv||[])if(i>=a&&i<b)v=s;const d=dist(f,o),gap=c.r+cfg(o).r+.12;
  if(M.inv&&i>=M.inv[0]&&i<M.inv[1])f.inv=2;
- if(v!==null&&(v<0||!(d<gap+.1))){const q=v*(f.awake?1.1:1);f.vx=f.fx*q;f.vz=f.fz*q}else if(!M.leap||f.y<=0){const k=M.air?.95:.72;f.vx*=k;f.vz*=k}
+ if(v!==null&&(v<0||!(d<gap+.1))){const q=v*(f.awake?1.1:1)*(1+HASTE[revs(f)]);f.vx=f.fx*q;f.vz=f.fz*q}else if(!M.leap||f.y<=0){const k=M.air?.95:.72;f.vx*=k;f.vz*=k}
  if(M.leap){const[a,b]=M.leap,n=(b-a)*dt;if(i===a){const q=min(max(0,d-.9),8.5);f.vy=GRAV*n/2;f.y=.01;f.vx=f.fx*q/n;f.vz=f.fz*q/n;emit(g,'jump',{i:f.i,id:f.id,x:f.x,y:0,z:f.z})}if(i>=b){f.y=0;f.vy=0;f.vx*=.5;f.vz*=.5}}
  if(M.blink){if(i===5){f.inv=M.blink+2;emit(g,'vanish',{i:f.i,x:f.x,y:.9,z:f.z})}if(i===M.blink&&vulnerable(o)){const q=c.r+cfg(o).r+.55;f.x=o.x-o.fx*q;f.z=o.z-o.fz*q;f.y=o.y>.8?o.y:0;f.vy=o.y>.8?4:0;bound(g,f);face(f,o);emit(g,'appear',{i:f.i,x:f.x,y:.9+f.y,z:f.z})}}
  if(M.air&&hurt(o)&&i<M.s){f.vx+=(o.x-f.fx*gap*1.1-f.x)*2.2;f.vz+=(o.z-f.fz*gap*1.1-f.z)*2.2;f.vx*=.8;f.vz*=.8;f.vy=max(f.vy,cl((o.y-f.y)*12,-3,15))}
@@ -153,7 +157,7 @@ function test(f,o){const M=move(f);if(!M||f.hc||f.f<M.s||f.f>=M.s+M.a||M.proj||!
  if(M.radial)return x*x+z*z<(M.radial+R)*(M.radial+R);
  const u=x*f.fx+z*f.fz,w=x*f.fz-z*f.fx;return u>-.35&&u<M.reach+R&&(w<0?-w:w)<M.w+R*.8}
 const facing=(o,f)=>o.fx*(f.x-o.x)+o.fz*(f.z-o.z)>-.2;
-function damage(g,f,o,d){const s=o.combo<3?1:max(.35,1-.09*(o.combo-2));const n=Math.round(d*s*(cfg(o).frail||1));o.hp=max(0,o.hp-n);o.combo++;o.cd=6;o.tot=(o.combo===1?0:o.tot||0)+n;f.en=min(100,f.en+d*.07);o.en=min(100,o.en+d*.05);return n}
+function damage(g,f,o,d){const s=o.combo<3?1:max(.35,1-.09*(o.combo-2));const n=Math.round(d*s*(cfg(o).frail||1));o.hp=max(0,o.hp-n);o.combo++;o.cd=6;o.tot=(o.combo===1?0:o.tot||0)+n;unwind(g,o,30);f.en=min(100,f.en+d*.07);o.en=min(100,o.en+d*.05);return n}
 function knock(o,vx,vy,vz){set(o,'launch',{vx,vy,vz,stun:60,bn:0});if(o.y<=0)o.y=.01}
 /* one contact: f's move (or projectile) M against o */
 function land(g,f,o,M,pj){const hx=pj?pj.x:o.x-f.fx*cfg(o).r,hz=pj?pj.z:o.z-f.fz*cfg(o).r,hy=pj?1.1+o.y*.6:o.y+(M.p>1?1.25:1.35)*(cfg(o).h/1.9),at={x:hx,y:hy,z:hz};if(!pj)f.hc=1;
@@ -162,16 +166,16 @@ function land(g,f,o,M,pj){const hx=pj?pj.x:o.x-f.fx*cfg(o).r,hz=pj?pj.z:o.z-f.fz
  if(M.grab){const th=f.mv;set(f,'throwing',{th});set(o,'thrown',{th});face(f,o);face(o,f);const q=cfg(f).r+cfg(o).r+.1;o.x=f.x+f.fx*q;o.z=f.z+f.fz*q;bound(g,o);emit(g,'grab',{i:f.i,v:o.i,...at});return}
  const CM=move(o);
  if(CM&&CM.counter&&!M.ult&&o.f>=CM.counter[0]&&o.f<=CM.counter[1]&&facing(o,pj?{x:pj.x-dx*2,z:pj.z-dz*2}:f)){o.ec=min(3,o.ec+1);g.hs=pj?7:12;emit(g,'counter',{i:o.i,v:f.i,...at});
-  if(!pj){set(f,'stagger',{stun:30,vx:-dx*2,vz:-dz*2});start(g,o,f,'CR');return}
+  unwind(g,f,100);if(!pj){set(f,'stagger',{stun:30,vx:-dx*2,vz:-dz*2});start(g,o,f,'CR');return}
   if(M.home)return;const x=f.x-pj.x,z=f.z-pj.z,q=sqrt(x*x+z*z)||1;pj.i=o.i;pj.fx=x/q;pj.fz=z/q;pj.l=M.life;pj.x=o.x+pj.fx*.9;pj.z=o.z+pj.fz*.9;return true}
- if(blocking){if(o.st==='guard'&&o.f<=8&&!M.ult){o.en=min(100,o.en+14);g.hs=12;emit(g,'parry',{i:o.i,v:f.i,...at});if(!pj){f.vx=-dx*5;f.vz=-dz*5;set(f,'stagger',{stun:40})}o.f=0;return}
-  o.gd-=M.g*(f.awake?1.15:1);o.en=min(100,o.en+2);if(!pj)f.con=1;
+ if(blocking){if(o.st==='guard'&&o.f<=8&&!M.ult){o.en=min(100,o.en+14);g.hs=12;emit(g,'parry',{i:o.i,v:f.i,...at});if(!pj){unwind(g,f,100);f.vx=-dx*5;f.vz=-dz*5;set(f,'stagger',{stun:40})}o.f=0;return}
+  o.gd-=M.g*(f.awake?1.15:1);o.en=min(100,o.en+2);if(!pj){f.con=1;unwind(g,f,M.multi?8:22)}
   if(o.gd<=0){o.gd=60;set(o,'stagger',{stun:72,vx:dx*5,vz:dz*5});g.hs=14;emit(g,'break',{i:f.i,v:o.i,...at});return}
   set(o,'bstun',{stun:M.bs,vx:dx*(3+M.p),vz:dz*(3+M.p)});if(!pj&&!M.radial){f.vx=-dx*2.5;f.vz=-dz*2.5}g.hs=M.p+2;emit(g,'block',{i:f.i,v:o.i,p:M.p,...at});return}
  const OM=move(o);
  if(OM&&OM.armor&&o.ar>0&&o.f>=OM.armor[0]&&o.f<OM.armor[1]&&!M.ult){o.ar--;const n=damage(g,f,o,M.dmg*.6);o.combo=0;if(!pj)f.con=1;g.hs=M.st;emit(g,'armor',{i:f.i,v:o.i,p:M.p,dmg:n,...at});return}
  if(M.ult){beginCine(g,f,o);return}
- const pw=!pj&&M.spend?f.pw:0,n=damage(g,f,o,M.dmg*(f.awake?1.18:1)*(1+.34*pw));if(!pj){f.con=2;if(M.store&&f.ec<3){f.ec++;emit(g,'beat',{i:f.i,n:f.ec})}}
+ const pw=!pj&&M.spend?f.pw:0,n=damage(g,f,o,M.dmg*(f.awake?1.18:1)*(1+.34*pw)*(1+.06*revs(f)));wind(g,f,pj?8:M.multi?6:8+4*M.p);if(!pj){f.con=2;if(M.store&&f.ec<3){f.ec++;emit(g,'beat',{i:f.i,n:f.ec})}}
  if(pw)emit(g,'toll',{i:f.i,v:o.i,n:pw,...at});const airborne=o.y>.05||o.st==='launch',dead=o.hp<=0;
  g.hs=M.st+pw*2+(dead?10:0);const c=o.combo;
  if(dead)knock(o,dx*max(9,M.kb),max(7,M.ku),dz*max(9,M.kb));

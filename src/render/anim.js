@@ -8,8 +8,9 @@ import {SEG} from '../sim/game.js';
 import {kite,anvil} from './bodies.js';
 import {spindle,STAND} from './spindle.js';
 import {gong,STAND as GSTAND} from './gong.js';
+import {top,STAND as TSTAND} from './top.js';
 const TAU=2*PI;
-export const H={kite:.96,anvil:1.23,spindle:1.2,gong:1.02},THICK={kite:.15,anvil:.42,spindle:.14,gong:.15};
+export const H={kite:.96,anvil:1.23,spindle:1.2,gong:1.02,top:.93},THICK={kite:.15,anvil:.42,spindle:.14,gong:.15,top:.16};
 
 /* ── strike poses: [wind-up, contact, recovery?, options] ── options.rot(f,move) adds to the root, options.hand/foot marks the limb */
 const KA=X(KG,{hy:.9,fL:[.1,.32,.2],fR:[.12,.25,-.3],lp:.6,rp:1}); // KITE airborne base
@@ -91,6 +92,26 @@ const G_={
  S:[X(MS,{hy:.84,hp:.06,cp:.18,cy:.25,ny:-.1,aL:[-.2,.1,.72],aR:[.5,.1,.1],fL:[.16,0,.35],fR:[.2,0,-.35]}),X(MS,{hy:.86,hp:.12,cp:.1,cy:.75,ny:-.4,aL:[-.12,.08,.8],aR:[-.38,.1,.74],fL:[.16,0,.42],fR:[.2,0,-.4],rp:.5}),X(MS,{cy:.1,aL:[0,.06,.85],aR:[.5,.1,.2]}),{aim:[FR,FR,FR]}],
  B:[X(MS,{hy:.7,hp:.4,cy:-.7,aR:[.5,-.1,-.2],aL:[-.1,.05,.7]}),X(ELB,{hy:.8,hp:.32,cy:1.15,fL:[.13,0,.62],fR:[.18,0,-.7],rp:1}),0,{aim:[FR,[.85,0,.4],SH]}],
  U:[X(MS,{hy:.7,hp:.4,aL:[-.1,.1,.7]}),X(DASH,{aL:[0,.05,.7]}),MS,{aim:[FR,FR,FR]}]};
+/* TOP: everything turns the same way round. tw spins the body about its own axis, under whatever lean the root has; wh [from,to] closes the whirl round it */
+const TG=TSTAND.hero,TC=TSTAND.civ,tw=(a,b,turns,x)=>f=>({tw:TAU*turns*E.s(inv(a,b,f)),...(x&&x(f))});
+const PROP=X(TG,{hy:.84,hp:0,hw:0,cp:.05,cy:0,np:-.05,ny:0,aL:[.92,.02,.2],aR:[.92,.02,.2],fL:[.1,0,.12],fR:[.12,0,-.12],lp:.5,rp:.5}),PEG=P({hy:1,hp:0,cp:.04,np:.02,aL:[-.12,-.2,.42],aR:[-.12,-.14,.42],fL:[.035,.0,.02],fR:[.05,.06,-.05],lp:1.2,rp:1.3});
+const lean=(p,r=0)=>()=>({pitch:p,roll:r});
+const T_={
+ L1:[X(TG,{cy:.65,aR:[.2,-.1,.4],aL:[.4,-.2,-.2]}),X(TG,{hy:.84,hp:.12,hw:0,cp:.06,cy:.55,np:-.05,ny:-.4,aR:[-.12,.04,1],aL:[.75,.05,-.6],fL:[.14,0,.42],fR:[.18,0,-.46],rp:.8}),0,{hand:1,rot:tw(0,8,1)}],
+ L2:[X(TG,{cy:-.5,aL:[.2,-.1,.4],aR:[.4,-.2,-.2]}),X(TG,{hy:.82,hp:.14,hw:0,cp:.08,cy:-.55,np:-.05,ny:.4,aL:[-.12,.06,1],aR:[.75,.05,-.6],fR:[.14,0,.42],fL:[.18,0,-.46],lp:.8}),0,{hand:0,rot:tw(0,8,1)}],
+ L3:[X(PROP,{hy:.8,hp:.15,fR:[.12,.15,-.2]}),X(ST.kR,{hy:.94,hp:-.42,hw:.8,fR:[-.05,.8,1.02],aL:[.8,.05,.1],aR:[.75,0,-.4]}),0,{foot:1,rot:tw(0,9,1)}],
+ L4:[X(PEG,{hy:.8,hp:.1}),X(ST.kF,{hy:1,hp:-.55,aL:[.85,.1,-.2],aR:[.85,.1,-.2]}),X(LAND,{hy:.64}),{foot:1,rot:tw(0,12,2,f=>({dy:.42*Math.sin(PI*inv(2,20,f))})),wh:[1,10]}],
+ SW:[X(TG,{hy:.52,hp:.4,cp:.2,aR:[.3,-.5,.2],fR:[.3,.03,-.1]}),X(TG,{hy:.4,hp:-.1,hw:.5,cp:.35,np:0,aL:[.6,.1,.3],aR:[.55,-.75,-.35],fL:[.1,0,.02],fR:[-.08,.06,1.12],lp:.7,rp:-.3}),X(TG,{hy:.55,hp:.2}),{foot:1,rot:tw(0,10,1)}],
+ WH:[PROP,PROP,0,{fn:()=>PROP,rot:tw(0,40,5,lean(.16,-.06)),wh:[4,36]}],
+ DR:[X(PEG,{hy:.9}),X(PEG,{hy:1,aL:[-.1,-.1,.4],aR:[-.1,-.05,.4]}),X(LAND,{hy:.62}),{rot:f=>({tw:TAU*4*E.s(inv(1,24,f)),pitch:-1.42*sm(inv(2,9,f))*(1-sm(inv(20,29,f))),dy:.28*sm(inv(2,8,f))*(1-sm(inv(18,28,f)))}),wh:[4,21]}],
+ H1:[X(PROP,{hy:.7,hp:.2}),X(ST.kR,{hy:.94,hp:-.5,hw:.9,fR:[-.05,.92,1.05],aL:[.9,.1,.2],aR:[.85,0,-.4]}),0,{foot:1,rot:tw(1,17,3),wh:[4,15]}],
+ A1:[X(PROP,{hy:.96,fL:[.1,.3,.15],fR:[.12,.25,-.15]}),X(PROP,{hy:.96,hp:.25,cy:.4,aR:[.0,-.1,1],aL:[.8,.1,-.5],fL:[.1,.35,.2],fR:[.12,.2,-.4]}),X(TG,{hy:.96,fL:[.12,.25,.15],fR:[.14,.12,-.25]}),{hand:1,rot:tw(0,8,1)}],
+ A3:[X(TUCK,{hy:.95}),PEG,X(LAND,{hy:.7}),{rot:tw(1,24,4),wh:[4,24]}],
+ DA:[X(DASH,{aL:[.7,-.2,-.5],aR:[.7,-.2,-.5]}),X(PROP,{hp:.3,cy:.5,aR:[-.05,.05,1],aL:[.8,.1,-.5],fL:[.12,0,.55],fR:[.16,.02,-.6],rp:1}),0,{hand:1,rot:tw(0,14,2),wh:[2,12]}],
+ T:[X(TG,{hp:.3,aL:[.25,-.1,.5],aR:[.25,-.1,.5]}),X(TG,{hy:.8,hp:.4,cp:.2,np:-.4,cy:0,ny:0,aL:[-.05,.1,.95],aR:[-.05,.1,.95],fL:[.14,0,.5],fR:[.16,0,-.5],rp:.6}),0,{}],
+ S:[X(TG,{hy:.82,cy:-1.0,cp:.1,aR:[.5,.25,-.55],aL:[.0,-.1,.7]}),X(TG,{hy:.7,hp:.45,cp:.25,cy:.7,np:-.3,ny:-.3,aR:[-.05,-.5,.82],aL:[.6,0,-.5],fL:[.14,0,.55],fR:[.2,0,-.5],rp:.9}),0,{}],
+ B:[PROP,PROP,0,{fn:()=>PROP,rot:tw(1,46,7,f=>({pitch:.34*sm(inv(5,14,f))*(1-sm(inv(36,46,f)))})),wh:[4,42]}],
+ U:[X(PROP,{hy:.7}),X(DASH,{}),TG,{}]};
 const build=(id,T,idle)=>Object.fromEntries(Object.entries(T).map(([k,[w,h,rec,o]])=>{const m=CHARS[id].moves[k],e=m.s+m.a+m.r;let keys;
  if(o.fn){const e0=m.s+m.a;return[k,{pose:f=>mix(o.fn(Math.min(f,e0)),idle,sm(inv(e0,e0+Math.min(12,m.r),f))),o,m}]}
  if(o.air){const[a,b]=o.leap;keys=[[0,w],[a-1,w],[a+5,o.air,'o'],[b-5,o.air],[b,h,'i'],[b+10,h],[e,idle]]}
@@ -99,7 +120,7 @@ const build=(id,T,idle)=>Object.fromEntries(Object.entries(T).map(([k,[w,h,rec,o
  return[k,{pose:track(keys),o,m}]}));
 /* needle direction during a move, same beats as the pose */
 const aimAt=(q,f,G=GUARD)=>{const a=q.o.aim,m=q.m,s=m.s,e=s+m.a,L=(x,y,u)=>x.map((v,i)=>lerp(v,y[i],u));return f<s*.6?a[0]:f<s?L(a[0],a[1],E.i(inv(s*.6,s,f))):f<e+4?L(a[1],a[2],E.o(inv(s,e+4,f))):L(a[2],G,sm(inv(e+4,e+m.r*.8,f)))};
-const MOVES={kite:build('kite',K,KG),anvil:build('anvil',A,AG),spindle:build('spindle',N,SG),gong:build('gong',G_,MS)};
+const MOVES={kite:build('kite',K,KG),anvil:build('anvil',A,AG),spindle:build('spindle',N,SG),gong:build('gong',G_,MS),top:build('top',T_,TG)};
 
 const kHit=[X(KG,{hy:.9,hp:-.15,cp:-.5,cy:.5,np:-.55,aL:[.6,-.2,.3],aR:[.65,-.4,.1]}),X(KG,{hy:.78,hz:-.15,hp:.3,cp:.65,cy:-.3,np:.35,aL:[.35,-.5,.5],aR:[.35,-.5,.5]})];
 const aHit=[X(AG,{hy:.8,hp:-.25,cp:-.45,cy:.35,np:-.6,nr:.3,aL:[.8,.1,.3],aR:[.8,.1,.3]}),X(AG,{hy:.76,hp:.1,cp:.45,cy:-.35,np:.3,aL:[.5,-.4,.4],aR:[.55,-.5,.3]})];
@@ -114,26 +135,32 @@ SET.spindle={hit:[X(SG,{hy:.92,hp:-.15,cp:-.5,cy:.4,np:-.5,aL:[.65,-.1,.3],aR:[.
 SET.gong={hit:[X(MS,{hy:.9,hp:-.15,cp:-.45,cy:.4,np:-.5,aL:[.4,-.1,.4],aR:[.6,-.3,.1]}),X(MS,{hy:.8,hz:-.14,hp:.3,cp:.6,cy:-.3,np:.35,aL:[.2,-.45,.5],aR:[.3,-.5,.45]})],fold:X(KNEE,{hy:.75,hz:-.2,hp:.6,cp:.8,np:.45,aL:[-.1,-.35,.4],aR:[-.2,-.4,.4],fL:[.16,0,.2],fR:[.18,0,-.1]}),
  guard:X(MS,{hy:.85,hp:.08,cp:.26,cy:.15,np:.08,ny:-.1,aL:[-.24,.1,.6],aR:[-.3,.14,.42]}),daze:X(KNEE,{hy:.68,cp:.5}),charge:X(MS,{hy:.84,hp:.04,cp:.05,cy:0,hw:0,ny:0,np:-.1,aL:[-.2,.02,.52],aR:[-.3,.05,.42],fL:[.24,0,.08],fR:[.24,0,-.08]}),
  win:X(MC,{hy:.985,cp:-.1,np:-.14,ny:.25,aL:[-.05,-.3,.5],aR:[.12,.95,.02]}),jump:X(TUCK,{aL:[-.05,-.1,.6],aR:[-.1,-.05,.5]}),up:X(MS,{hy:1,fL:[.1,.02,.05],fR:[.1,.25,-.15],lp:1,rp:1})};
-const GP={kite:KG,anvil:AG,spindle:SG,gong:MS};
+SET.top={hit:[X(TG,{hy:.86,hp:-.15,cp:-.45,cy:.4,np:-.5,aL:[.6,-.1,.3],aR:[.7,-.2,.1]}),X(TG,{hy:.76,hz:-.14,hp:.3,cp:.6,cy:-.3,np:.35,aL:[.35,-.45,.5],aR:[.4,-.5,.4]})],fold:X(KNEE,{hy:.74,hz:-.2,hp:.6,cp:.8,np:.45,aL:[-.1,-.35,.4],aR:[-.2,-.4,.4],fL:[.16,0,.2],fR:[.18,0,-.1]}),
+ guard:X(TG,{hy:.76,hp:.1,cp:.34,cy:0,np:.22,ny:0,aL:[-.3,.1,.46],aR:[-.3,.16,.5]}),daze:X(KNEE,{hy:.66,cp:.5}),charge:X(PROP,{hy:.74,hp:.04,cp:-.04,np:-.1,aL:[.6,-.45,.2],aR:[.6,-.45,.2],fL:[.24,0,.06],fR:[.24,0,-.06],lp:0,rp:0}),
+ win:X(TC,{hy:.98,cp:-.06,cy:.3,np:-.04,ny:-.1,aR:[.3,.86,.14],aL:[.42,-.55,-.05],fL:[.16,0,.14],fR:[.18,0,-.14]}),jump:X(TUCK,{aL:[.75,.0,.2],aR:[.75,.0,.2]}),up:X(TG,{hy:1,aL:[.6,.35,.1],aR:[.6,.35,.1],fL:[.08,.02,.05],fR:[.08,.2,-.12],lp:1.1,rp:1.1})};
+const tRise=track([[0,TC],[.35,X(TC,{cp:.12,np:.14,ny:-.12,aR:[-.05,-.12,.62]})],[.75,X(TC,{cp:.08,np:.1,ny:-.12,aR:[-.05,-.02,.64]})],[.98,X(TC,{hy:.9,hp:.1,cp:.3,np:.2,aL:[-.15,-.2,.42],aR:[-.15,-.14,.42],fL:[.1,0,.06],fR:[.1,0,-.06]}),'i'],[1.35,X(PEG,{hy:.99})],[1.7,X(PROP,{hy:.97})],[2.0,PROP],[2.2,X(LAND,{hy:.56,aL:[.7,.1,-.3]}),'i'],[2.6,TG]]);
+const GP={kite:KG,anvil:AG,spindle:SG,gong:MS,top:TG};
 const WAI={hy:.99,cp:.12,np:.22,cy:0,ny:0,aL:[-.3,-.02,.44],aR:[-.3,-.02,.44]};
 const gRise=track([[0,MC],[.3,MC],[.62,X(MC,WAI)],[.92,X(MC,WAI)],[1.08,X(MC,{hy:.99,cp:-.25,np:-.3,aL:[.75,-.2,.2],aR:[.75,-.1,.2]}),'o'],[1.45,X(MC,{hy:.99,cp:-.25,np:-.3,aL:[.78,-.15,.2],aR:[.78,-.05,.2]})],[1.75,X(MS,{hy:.88,cy:.3,ny:-.1,aL:[-.18,.1,.74],aR:[.7,.2,.05]})],[1.95,X(MS,{hy:.86,cy:.75,ny:-.4,aL:[-.12,.08,.8],aR:[-.38,.1,.74]}),'i'],[2.15,X(MS,{hy:.88,cy:.7,aL:[-.1,.08,.8],aR:[-.2,.1,.8]})],[2.6,MS]]);
 const sRise=track([[0,SC],[.35,X(SC,{cp:.2,np:.15,aR:[-.2,.02,.5]})],[.75,X(SC,{cp:.1,np:.05,aR:[-.12,.15,.5]})],[1.0,X(KS,{hy:.99,cp:-.2,np:-.3,aR:[.12,.92,.15],aL:[.5,-.6,0]}),'o'],[1.3,RISE],[2.0,RISE],[2.25,X(LAND,{hy:.6,aR:[.5,.1,.2]}),'i'],[2.6,SG]]);
 const kRise=track([[4.0,X(CS,{aR:[-.2,-.25,.5],np:.3})],[4.6,X(CS,{hy:.97,cp:.05,aR:[-.22,-.08,.55],np:.22})],[4.95,X(CS,{hy:.98,cp:-.25,np:-.3,aR:[.1,.9,.2],aL:[.4,-.7,-.1]}),'o'],[5.25,RISE],[6.2,RISE],[6.45,X(KC,{hy:.6}),'i'],[6.75,KC],[7.1,KG]]);
 const aRise=track([[-1.6,AS],[-1.1,X(AG,{hy:.93,hp:0,cp:.06,np:.04,aL:[-.3,-.12,.86],aR:[.34,-.8,.1]})],[-.28,X(AG,{hy:.93,hp:0,cp:.08,np:.06,aL:[-.3,-.12,.86],aR:[.34,-.8,.1]})],[0,X(AG,{hy:.92,hp:-.1,cp:-.3,np:-.35,aL:[.72,.12,.3],aR:[.82,-.15,.05]}),'o'],[.85,X(AG,{hy:.94,hp:-.1,cp:-.34,np:-.4,aL:[.76,.16,.25],aR:[.86,-.05,.05]})],[1.12,X(AG,both([.6,-.02,.55],{cp:-.15,np:-.1}))],[1.35,X(AG,both([-.34,-.1,.74],{hp:.1,cp:.2,np:-.15})),'i'],[1.8,X(AG,both([-.34,-.12,.74],{hp:.1,cp:.2,np:-.2}))],[2.3,AG]]);
 /* who the intro shows first (0) and second (1): the heavier one leads, Kite always follows */
-export const slot=(id,foe)=>id==='anvil'?0:id==='kite'?1:id==='spindle'?(foe==='anvil'?1:0):foe==='kite'||foe==='gong'?0:1;
+export const slot=(id,foe)=>id==='anvil'?0:id==='kite'?1:id==='spindle'?(foe==='anvil'?1:0):id==='gong'?(foe==='kite'||foe==='gong'||foe==='top'?0:1):foe==='kite'||foe==='top'?0:1;
 /* The opening, seconds within a hero's own segment: walk in, look at the ring, change, hold a pose. The change itself keeps the clock it was drawn to (tS, tA, tK). In a mirror match both go through it together, twice, so whoever is on show is always the one doing it. */
 export const WALK=1.35,POSE=3.85;
 const clock=ks=>s=>{let i=0;while(i<ks.length-2&&ks[i+1][0]<=s)i++;const[a,x]=ks[i],[b,y]=ks[i+1];return s>=ks.at(-1)[0]?ks.at(-1)[1]+s-ks.at(-1)[0]:lerp(x,y,inv(a,b,s))};
 const cG=clock([[WALK,.3],[1.62,.62],[2.05,.92],[2.3,1.05],[3.4,1.95],[3.75,2.25],[4.2,2.6]]),cS=clock([[WALK,0],[2.3,.95],[3.4,1.95],[3.75,2.25],[4.2,2.6]]),cA=clock([[WALK,-1.05],[2,-.35],[3.5,1.12],[3.8,1.4],[4.83,1.8]]),cK=clock([[WALK,4.1],[1.95,4.6],[3.5,6.2],[3.8,6.7],[4.2,7.1]]);
 export const formTimes=(f,id,foe)=>{if(f>=2*SEG)return{s:99,tS:99,tA:99,tK:99};const s=(id===foe?f%SEG:Math.max(0,f-slot(id,foe)*SEG))/60;return{s,tS:(id==='gong'?cG:cS)(s),tA:cA(s),tK:cK(s)}};
 /* everyday walks. from: metres back from the mark, A: half a stride */
-const GAIT={kite:{b:CS,from:2.7,A:.37,sw:.3},anvil:{b:AS,from:2.2,A:.42,sw:.2},spindle:{b:SC,from:2.3,A:.4,sw:.05},gong:{b:MC,from:2.4,A:.35,sw:.2}};
-const HOLD={kite:X(KG,{hy:.84,hp:.08,cp:.05,cy:.55,ny:-.45,aR:[.02,.1,.96],aL:[-.02,-.3,.3],fL:[.14,0,.36],fR:[.2,0,-.4]}),spindle:X(SG,{hy:.93,hw:-.1,cp:-.12,cy:-.1,ny:.1,aR:[.3,.72,.3],aL:[.55,-.45,-.1]}),gong:X(MS,{hy:.88,cy:.1,ny:0,aL:[.3,-.5,.55],aR:[-.12,.12,.5],fL:[.14,0,.42],fR:[.2,0,-.42]})};
+const GAIT={kite:{b:CS,from:2.7,A:.37,sw:.3},anvil:{b:AS,from:2.2,A:.42,sw:.2},spindle:{b:SC,from:2.3,A:.4,sw:.05},gong:{b:MC,from:2.4,A:.35,sw:.2},top:{b:TC,from:2.4,A:.36,sw:.26}};
+const HOLD={kite:X(KG,{hy:.84,hp:.08,cp:.05,cy:.55,ny:-.45,aR:[.02,.1,.96],aL:[-.02,-.3,.3],fL:[.14,0,.36],fR:[.2,0,-.4]}),spindle:X(SG,{hy:.93,hw:-.1,cp:-.12,cy:-.1,ny:.1,aR:[.3,.72,.3],aL:[.55,-.45,-.1]}),gong:X(MS,{hy:.88,cy:.1,ny:0,aL:[.3,-.5,.55],aR:[-.12,.12,.5],fL:[.14,0,.42],fR:[.2,0,-.42]}),top:X(PEG,{hy:.99,hp:-.06,cp:-.02,cy:.12,np:0,ny:.1,aL:[.9,.22,.1],aR:[.88,.3,.2],fL:[.02,0,.02],fR:[-.06,.42,.12],lp:.5,rp:1.1})};
 function stroll(id,s){const{b,from,A,sw}=GAIT[id],u=clamp(s/WALK),q=b.src,W_=u<.75?u*8/7:1-(1-u)**2*16/7,k=u<.75?1:(1-u)*4,back=from*(1-W_),ph=-back*PI/(2*A),l=gaitFoot(ph,A,.13),r=gaitFoot(ph+PI,A,.13),c=Math.cos(ph)*k,n=Math.sin(ph)*k,x=id==='spindle'?.45:.8,av=id==='anvil';
  const o={hy:q.hy-.015+.018*Math.cos(2*ph)*k,hr:(av?.06:.035)*n,cr:(av?-.09:-.03)*n,hw:-.12*c,cy:(q.cy||0)+.18*c,fL:[lerp(q.fL[0],q.fL[0]*x,k),l[0]*k,lerp(q.fL[2],l[1],k)],fR:[lerp(q.fR[0],q.fR[0]*x,k),r[0]*k,lerp(q.fR[2],r[1],k)],lp:l[2]*.6*k,rp:r[2]*.6*k,aL:[q.aL[0],q.aL[1],q.aL[2]-sw*c],aR:[q.aR[0],q.aR[1],q.aR[2]+sw*c]};
  // Kite straightens his tie on the way
  if(id==='kite'){const w=sm(inv(.3,.65,s)),h=[-.2,-.02+.03*Math.sin(s*16),.46];o.aR=o.aR.map((v,i)=>lerp(v,h[i],w));o.np=.18*w}
+ // TOP has the toy going in one palm, and eyes only for it
+ if(id==='top'){o.aR=[.02,-.2+.02*Math.sin(s*11),.6];o.np=.16;o.ny=-.12}
  return{pose:X(b,o),back,ph}}
 
 /* ── finishers, in local axes: l along attacker→victim, y up, s sideways ── */
@@ -180,27 +207,39 @@ function cineGong(f,vk='kite'){const h=H[vk],vl=vk==='anvil'?1.92:2.12,near=vk==
  const at=vl-near,ks=track1([[0,-1.2,0],[10,-.9,0],[16,.2,0,'i'],[24,.2,0],[31,-1.3,0],[46,-1.3,0],[54,at,0,'i'],[62,at-.1,0],[67,at-.5,0],[74,at,.05,'i'],[80,at,.05],[87,at-.45,0],[94,at-.3,0,'i'],[107,at-.45,0],[114,at,0,'i'],[122,at,0],[142,-3.3,0,'l'],[164,-3.3,0],[178,-.6,.35,'i'],[188,at,.62,'l'],[196,at,.62],[204,at-.15,0,'i'],[212,at-.15,0],[234,-2.1,0,'l'],[250,-2.1,0]])(f),arc=(p,q,k)=>k*4*inv(p,q,f)*(1-inv(p,q,f));
  a={l:ks[0],y:ks[1]+arc(122,142,1.5)+arc(212,234,1.3),s:0,yaw:f>104&&f<116?-TAU*E.i(inv(104,114,f)):0,pitch:f>122&&f<142?-TAU*inv(122,142,f):f>212&&f<234?-TAU*inv(212,234,f):0,pose:gB(f)};
  return{a,v,aim:f<26?SH:f<46?[.9,.2,.4]:f<140?SH:f<170?FR:SH}}
+/* TOP: becomes the storm, winds the victim up into it, then comes down through them on one point */
+const tTurn=f=>{const k=.14;return TAU*(f<20?0:f<50?k*(f-20)**2/60:f<206?k*(f-35):k*171+k*(Math.min(f-206,29.43)-Math.min(f-206,29.43)**2/58.86))};
+const tK=track([[0,X(TG,{hy:.8,hp:.2})],[8,X(TG,{hy:.8,hp:.2})],[14,X(ST.kR,{hy:.94,hp:-.5,hw:.8,fR:[-.05,.95,1.0]}),'i'],[20,X(ST.kR,{hy:.94,hp:-.5,hw:.8,fR:[-.05,.95,1.0]})],[30,X(PEG,{hy:.8})],[48,PROP],[150,X(PROP,{hy:.96,aL:[.92,.14,.1],aR:[.92,.14,.1]})],[164,X(TUCK,{hy:.95})],[174,X(PEG,{aL:[-.05,.9,.05],aR:[-.05,.92,.05]})],[206,X(PEG,{aL:[-.05,.9,.05],aR:[-.05,.92,.05]})],[214,TUCK],[226,TUCK],[234,X(LAND,{hy:.6,aL:[.7,.1,-.3]})],[248,TG]]);
+const OR=TAU*3;
+function cineTop(f,vk='kite'){const h=H[vk],c=.4,up=4.4*sm(inv(56,150,f)),big=vk==='anvil'?.35:0;let v,a;
+ const an=OR*(1-(1-inv(30,152,f))**1.25*1),r=f<56?lerp(.95-(-.35),1.75+big,sm(inv(14,44,f))):lerp(1.75+big,1.35+big,inv(56,120,f))*(1-sm(inv(142,164,f))),cl=lerp(-.35,c,sm(inv(14,40,f)));
+ if(f<14)v={l:.95,y:0,s:0,yaw:PI,pose:SET[vk].hit[1]};
+ else if(f<178)v={l:cl+Math.cos(an)*r,s:Math.sin(an)*r,y:h+.25*sm(inv(14,40,f))+up*(1+.12*Math.sin(f*.13)*(f<140?1:0)),yaw:PI-an,pitch:-.5-.8*sm(inv(30,80,f)),roll:.4*Math.sin(f*.11),abs:1,mid:1,pose:vk==='anvil'?float(f/60):flail(f/60)};
+ else v={l:c,s:0,y:f<190?lerp(h+4.4,THICK[vk]+.02,inv(178,190,f)):0,yaw:PI,pitch:-R,pose:lying(vk),abs:f<190?1:0,mid:f<190?1:0};
+ const onto=THICK[vk]*2,yy=f<56?0:f<150?up*.92:f<168?lerp(4.05,8.2,E.o(inv(150,168,f))):f<178?lerp(8.2,h+4.4+onto*.5,E.i(inv(168,178,f))):f<190?lerp(h+4.4+onto*.5,onto,inv(178,190,f)):f<206?onto+.03*Math.sin(f*2.2):0,u=inv(206,234,f);
+ a={l:f<14?lerp(-1.25,-.35,E.i(inv(0,14,f))):f<206?cl:lerp(c,-2.2,u),s:0,y:f<206?yy:onto*(1-u)+4*1.7*u*(1-u),yaw:0,tw:tTurn(f),pitch:f>206&&f<234?-TAU*sm(u):f>24&&f<150?.1:0,roll:f>24&&f<150?.08*Math.sin(f*.2):0,pose:tK(f),wh:sm(inv(24,54,f))*(1-sm(inv(206,214,f)))};
+ return{a,v}}
 function track1(ks){return f=>{let i=0;while(i<ks.length-2&&ks[i+1][0]<=f)i++;const a=ks[i],b=ks[i+1],u=E[b[3]||'s'](inv(a[0],b[0],f));return[lerp(a[1],b[1],u),lerp(a[2],b[2],u)]}}
-export const cinePlay=c=>c.k==='gong'?cineGong(c.F,c.vk):c.k==='kite'?cineKite(c.F,c.vk):c.k==='anvil'?cineAnvil(c.F,c.vk):cineSpindle(c.F);
+export const cinePlay=c=>c.k==='top'?cineTop(c.F,c.vk):c.k==='gong'?cineGong(c.F,c.vk):c.k==='kite'?cineKite(c.F,c.vk):c.k==='anvil'?cineAnvil(c.F,c.vk):cineSpindle(c.F);
 
-const _ai=V(),_eu=new THREE.Euler();
+const _tq=new THREE.Quaternion(),_up=V(0,1,0),_ai=V(),_eu=new THREE.Euler();
 /* ── one fighter on screen ── */
-export class Actor{constructor(id,body){this.id=id;this.body=body||{kite,anvil,spindle,gong}[id];this.aim=V(0,0,1);this.d=DIM[id];this.H=H[id];this.out=this.body.out;this.pose=GP[id];this.root={x:0,y:0,z:0,yaw:0,pitch:0,roll:0};
+export class Actor{constructor(id,body){this.id=id;this.body=body||{kite,anvil,spindle,gong,top}[id];this.wh=0;this.ang=0;this.aim=V(0,0,1);this.d=DIM[id];this.H=H[id];this.out=this.body.out;this.pose=GP[id];this.root={x:0,y:0,z:0,yaw:0,pitch:0,roll:0};
   this.sn=-1;this.ph=0;this.bl=1;this.bd=1;this.from=null;this.hist=[];this.steps=0;this.vis=true;this.run=0;this.lx=null}
  /* s: interpolated sim state, g: {intro,cine,ph,other} */
- update(s,g,w,dt){let pose,ex={yaw:0,pitch:0,roll:0,dy:0},reach=null,abs=null,D=6;const id=this.id,S=SET[id],kit=id!=='anvil',spi=id==='spindle',gng=id==='gong',G=GP[id],f=s.F,t=w;let aim=GUARD;this.vis=true;this.form='hero';this.wire=0;
+ update(s,g,w,dt){let pose,ex={yaw:0,pitch:0,roll:0,dy:0,tw:0},wh=0,reach=null,abs=null,D=6;const id=this.id,S=SET[id],kit=id!=='anvil',spi=id==='spindle',gng=id==='gong',tp=id==='top',G=GP[id],f=s.F,t=w;let aim=GUARD;this.vis=true;this.form='hero';this.wire=0;
   const base=Math.atan2(s.fx,s.fz),vx=s.vx,vz=s.vz,sp=Math.hypot(vx,vz),fw=(vx*s.fx+vz*s.fz)/(sp||1),sd=(vx*s.fz-vz*s.fx)/(sp||1);
-  const run_=o=>spi?p=>X(kRun(1/TAU,{lean:.36,...o})(p),{aR:[.22,-.3,.25],cy:-.2}):gng?p=>X(kRun(1/TAU,{lean:.3,...o})(p),{aL:[-.05,-.12,.6]}):kRun(1/TAU,o);
-  const idle=()=>spi?X(SG,{hy:.935+.012*Math.sin(t*2.2),cp:.06+.02*Math.sin(t*2.2),aL:[.02+.03*Math.sin(t*1.3),-.02+.04*Math.sin(t*1.7),.76]}):gng?(b=>X(MS,{hy:.925+.022*Math.abs(Math.sin(t*4.4)),fL:[.13,.05*b,.22],lp:.35*b,aL:[-.08,.02*Math.sin(t*4.4),.64],aR:[-.24,.1+.02*Math.cos(t*4.4),.36]}))(Math.max(0,Math.sin(t*4.4))):kit?kBounce(t*.8):X(AG,{hy:.85+.012*Math.sin(t*2.6),cp:.18+.025*Math.sin(t*2.6),aL:[.2,-.3+.02*Math.sin(t*2.6),.55]});
+  const run_=o=>spi?p=>X(kRun(1/TAU,{lean:.36,...o})(p),{aR:[.22,-.3,.25],cy:-.2}):gng?p=>X(kRun(1/TAU,{lean:.3,...o})(p),{aL:[-.05,-.12,.6]}):tp?p=>X(kRun(1/TAU,{lean:.34,...o})(p),{aL:[.72,-.22,-.42],aR:[.72,-.22,-.42],cy:.12*Math.sin(p)}):kRun(1/TAU,o);
+  const idle=()=>spi?X(SG,{hy:.935+.012*Math.sin(t*2.2),cp:.06+.02*Math.sin(t*2.2),aL:[.02+.03*Math.sin(t*1.3),-.02+.04*Math.sin(t*1.7),.76]}):gng?(b=>X(MS,{hy:.925+.022*Math.abs(Math.sin(t*4.4)),fL:[.13,.05*b,.22],lp:.35*b,aL:[-.08,.02*Math.sin(t*4.4),.64],aR:[-.24,.1+.02*Math.cos(t*4.4),.36]}))(Math.max(0,Math.sin(t*4.4))):tp?(ex.pitch+=.045*Math.sin(t*3.1),ex.roll+=.045*Math.cos(t*3.1),X(TG,{hy:.875+.014*Math.sin(t*6.2),aL:[.12+.05*Math.sin(t*3.1),-.2,.62],aR:[.42,-.26+.04*Math.cos(t*3.1),-.02]})):kit?kBounce(t*.8):X(AG,{hy:.85+.012*Math.sin(t*2.6),cp:.18+.025*Math.sin(t*2.6),aL:[.2,-.3+.02*Math.sin(t*2.6),.55]});
   const key=g.cine?'cine':g.intro!=null?'intro':s.sn;
   let runK=0,walk=false;
   if(g.cine){const q=cinePlay(g.cine),r=s.i===g.cine.i?q.a:q.v,c=g.cine;D=5;const Y0=Math.atan2(c.ax,c.az);pose=r.run!=null?kRun(1/TAU)(r.run*.42):r.pose;if(spi)aim=s.i===c.i?q.aim:[.6,-.6,.3];if(gng)aim=s.i===c.i?q.aim:[.9,-.2,.3];
-   abs={x:c.x+c.ax*r.l+c.az*r.s,z:c.z+c.az*r.l-c.ax*r.s,y:r.y,yaw:Y0+r.yaw,pitch:r.pitch||0,roll:r.roll||0};
+   abs={x:c.x+c.ax*r.l+c.az*r.s,z:c.z+c.az*r.l-c.ax*r.s,y:r.y,yaw:Y0+r.yaw,pitch:r.pitch||0,roll:r.roll||0,tw:r.tw||0};wh=r.wh||0;
    if(r.abs)abs.y=Math.max(r.y,s.i===c.i?0:THICK[id])-this.H;else abs.y+=(THICK[id]-this.H)*(r.mid?0:Math.abs(Math.sin(abs.pitch)));if(r.lie&&r.mid)abs.y=Math.max(abs.y,THICK[id]-this.H);
    if(q.hold&&s.i===c.i&&g.other)reach=[{s:1,w:1,p:g.other.grip}];this.cineCut=true}
-  else if(g.intro!=null){const{s:sec,tA,tK,tS}=formTimes(g.intro,id,g.foe);D=10;if(gng||spi){this.line=lerp(-.05,1.95,inv(1,1.9,tS));this.form=tS<=1?'civ':tS<1.9?'mix':'hero'}if(gng)pose=tS>2.6?idle():gRise(tS);else if(spi){pose=tS>2.6?idle():sRise(tS);if(tS>1.1&&tS<2.25)ex.dy=.45*sm(inv(1.1,1.5,tS))*(1-sm(inv(2.05,2.25,tS)));aim=tS<2?[Math.sin(tS*16),.25,Math.cos(tS*16)]:GUARD}else pose=kit?(tK>7.1?idle():kRise(tK)):(tA>2.3?idle():aRise(tA));if(id==='kite'&&tK>5&&tK<6.45)ex.dy=.55*sm(inv(5,5.5,tK))*(1-sm(inv(6.2,6.45,tK)));
+  else if(g.intro!=null){const{s:sec,tA,tK,tS}=formTimes(g.intro,id,g.foe);D=10;if(gng||spi||tp){this.line=lerp(-.05,1.95,inv(1,1.9,tS));this.form=tS<=1?'civ':tS<1.9?'mix':'hero'}if(gng)pose=tS>2.6?idle():gRise(tS);else if(tp){pose=tS>2.6?idle():tRise(tS);ex.tw=TAU*9*E.s(inv(.95,2.2,tS));wh=sm(inv(1.02,1.3,tS))*(1-sm(inv(1.95,2.15,tS)));ex.dy=.16*sm(inv(1.1,1.4,tS))*(1-sm(inv(2,2.2,tS)))}else if(spi){pose=tS>2.6?idle():sRise(tS);if(tS>1.1&&tS<2.25)ex.dy=.45*sm(inv(1.1,1.5,tS))*(1-sm(inv(2.05,2.25,tS)));aim=tS<2?[Math.sin(tS*16),.25,Math.cos(tS*16)]:GUARD}else pose=kit?(tK>7.1?idle():kRise(tK)):(tA>2.3?idle():aRise(tA));if(id==='kite'&&tK>5&&tK<6.45)ex.dy=.55*sm(inv(5,5.5,tK))*(1-sm(inv(6.2,6.45,tK)));
    if(sec<WALK){const q=stroll(id,sec);pose=mix(q.pose,pose,sm(inv(.82,1,sec/WALK)));this.ph=q.ph;walk=true;abs={x:s.x-s.fx*q.back,y:0,z:s.z-s.fz*q.back,yaw:base,pitch:0,roll:0}}
-   else if(HOLD[id]&&sec<90&&sec>POSE-.1){pose=mix(pose,X(HOLD[id],{hy:HOLD[id].src.hy+.006*Math.sin(t*5)}),sm(inv(POSE-.1,POSE+.12,sec)));if(spi)aim=[-.35,.9,.3]}}
+   else if(HOLD[id]&&sec<90&&sec>POSE-.1){pose=mix(pose,X(HOLD[id],{hy:HOLD[id].src.hy+.006*Math.sin(t*5)}),sm(inv(POSE-.1,POSE+.12,sec)));if(spi)aim=[-.35,.9,.3];if(tp){const k=1-inv(POSE,POSE+.9,sec);ex.tw=TAU*2*(1-E.o(inv(POSE-.1,POSE+.65,sec)));wh=.8*k*k;ex.roll=.05*Math.sin(t*5)}}}
   else switch(s.st){
    case'idle':{const c=CHARS[id],mv=inv(.5,2.2,sp);pose=idle();if(mv>0){runK=inv(c.walk*1.25,c.run*.8,sp)*(fw>-.35?1:0);this.ph+=sp*dt*PI/(kit?lerp(.8,1.75,runK):lerp(1.0,1.6,runK));
      const A_=kit?.34:.36,l=gaitFoot(this.ph,A_,kit?.12:.1),r=gaitFoot(this.ph+PI,A_,kit?.12:.1),b=G.src,sg=Math.abs(fw)>Math.abs(sd)?1:.75;
@@ -215,6 +254,7 @@ export class Actor{constructor(id,body){this.id=id;this.body=body||{kite,anvil,s
      else{D=3;const u=inv(0,15,f),k=Math.sin(PI*u);pose=X(G,{hy:(kit?.88:.85)-.16*k,fL:[.2+.16*k,.1*k,s.side===2?.4*k:.1],fR:[.22+.16*k,.05*k,-.25-.2*k]});ex.roll=s.side===2?0:-s.side*.38*k;ex.pitch=s.side===2?-.22*k:0;ex.dy=.14*k}break;
    case'atk':{const M=MOVES[id][s.mv],m=CHARS[id].moves[s.mv];pose=M.pose(f);D=3;if(gng)aim=aimAt(M,f,SH);if(spi){aim=aimAt(M,f);if(m.thread&&f>=m.s-2&&f<m.s+m.a+9)this.wire=1}if(s.mv==='U'&&f>=m.s&&f<m.s+m.a){this.ph+=sp*dt*PI/1.6;const r=kit?run_({lean:.8})(this.ph):aWalk(()=>this.ph,{A:.8,lift:.3,lean:.45,hy:.82})(0);pose=kit?r:mix(r,X(AG,both([.75,-.05,.55],{hy:.82,hp:.4})),.55)}
      if(M.o.rot){const r=M.o.rot(f);for(const k in r)ex[k]+=r[k]}
+     if(M.o.wh)wh=sm(inv(M.o.wh[0]-3,M.o.wh[0]+2,f))*(1-sm(inv(M.o.wh[1]-3,M.o.wh[1]+3,f)));if(tp&&s.mv==='U'&&f>=m.s-6&&f<m.s+m.a){wh=1;ex.tw=f*.8}
      if(m.blink&&f>=5&&f<m.blink)this.vis=false;
      if(s.con&&M.o.hand!=null&&g.other&&f>=m.s-.5&&f<m.s+m.a+3){const h=M.o.hand,q=g.other.chest.clone();q.x-=s.fx*g.other.r*.75;q.z-=s.fz*g.other.r*.75;reach=[{s:h,w:.85*(1-inv(m.s+m.a,m.s+m.a+3,f)),p:q}]}break}
    case'hit':{aim=[-.5,-.3,.7];const p=s.hm===2?S.fold:S.hit[s.hm||0],k=E.o(inv(0,3,f))*(1-sm(inv(s.stun*.45,s.stun,f)));pose=mix(idle(),p,(s.hm===2?1:s.hv>1?1.15:.9)*k);D=2;ex.pitch=-(s.hv>1?.16:.07)*k*(s.hm?-1:1);if(s.hm===2)ex.dy=.1*Math.sin(PI*inv(0,9,f));break}
@@ -223,19 +263,20 @@ export class Actor{constructor(id,body){this.id=id;this.body=body||{kite,anvil,s
    case'down':case'ko':aim=[-1,.25,-.02];pose=kit?X(PRONE,{ny:.5}):X(AS,{hy:1,cp:-.08,np:-.1,aL:[.9,-.25,-.08],aR:[.85,-.3,-.08],fL:[.33,0,0],fR:[.27,0,0]});ex.pitch=-R;D=4;break;
    case'getup':{const u=inv(2,20,f);ex.pitch=-R*(1-sm(clamp(u*1.5)));aim=[-.6,.5,.6];pose=mix(kit?KNEE:X(AG,{hy:.55,hp:.5,cp:.6,np:.3,aL:[.2,-.8,.4],aR:[.2,-.8,.4]}),G,sm(inv(.45,1,u)));break}
    case'vanish':this.vis=f>2;pose=spi?X(KC,{aR:[.2,-.4,.4]}):kit?KC:X(AG,{hy:.6,hp:.4});D=1;break;
-   case'throwing':if(kit){ex.yaw=f<21?TAU*sm(inv(3,20,f)):0;pose=f<21?K.T[1]:X(KG,{hp:.35,cp:.3,aL:[.1,0,.9],aR:[.1,0,.9]})}else if(s.th==='CS')pose=f<14?mix(X(AG,both([0,0,.95],{hp:.2,cp:.2})),X(AG,both([-.02,.38,.88],{hy:1,cp:-.35,np:-.4})),sm(inv(1,11,f))):mix(X(AG,both([-.02,.38,.88],{hy:1,cp:-.35,np:-.4})),smash,E.i(inv(14,20,f)));
+   case'throwing':if(kit){ex.yaw=f<21?TAU*sm(inv(3,20,f)):0;if(tp&&f<21)wh=.7*Math.sin(PI*inv(0,21,f));pose=f<21?K.T[1]:X(KG,{hp:.35,cp:.3,aL:[.1,0,.9],aR:[.1,0,.9]})}else if(s.th==='CS')pose=f<14?mix(X(AG,both([0,0,.95],{hp:.2,cp:.2})),X(AG,both([-.02,.38,.88],{hy:1,cp:-.35,np:-.4})),sm(inv(1,11,f))):mix(X(AG,both([-.02,.38,.88],{hy:1,cp:-.35,np:-.4})),smash,E.i(inv(14,20,f)));
     else{const u=sm(inv(2,20,f));pose=mix(X(AG,both([0,0,.95],{hp:.2,cp:.2})),X(AG,both([.05,.8,-.4],{hy:.98,cp:-.6,hp:-.2,np:-.3})),u)}if(f<21&&g.other)reach=[0,1].map(h=>({s:h,w:.9,p:g.other.grip}));break;
    case'thrown':{const o=g.other,u=inv(2,20,f);D=3;if(o){const oy=Math.atan2(o.fx,o.fz);if(o.id!=='anvil'){const a=oy+TAU*sm(inv(3,20,f)),r=1.35;abs={x:o.x+Math.sin(a)*r,z:o.z+Math.cos(a)*r,y:.75*Math.sin(PI*Math.min(1,u*.8)),yaw:a+PI,pitch:-1.2*sm(inv(0,.4,u)),roll:0}}else if(s.th==='CS')abs={x:o.x+o.fx*1.5,z:o.z+o.fz*1.5,y:f<14?1.0*sm(inv(1,11,f)):lerp(1.0,.5,E.i(inv(14,20,f))),yaw:oy+PI,pitch:-.25-1.15*sm(inv(8,19,f)),roll:0};else{const a=sm(u)*2.75,r=1.75;abs={x:o.x+o.fx*Math.cos(a)*r,z:o.z+o.fz*Math.cos(a)*r,y:.35+Math.sin(a)*2.1,yaw:oy+PI,pitch:-.4-a*.8,roll:0}}}pose=kit?flail(t):float(t);break}
-   case'win':aim=[0,1,.02];pose=mix(idle(),X(S.win,{cr:.015*Math.sin(t*2)}),sm(inv(6,34,f)));D=12;break;
+   case'win':aim=[0,1,.02];pose=mix(idle(),X(S.win,{cr:.015*Math.sin(t*2)}),sm(inv(6,34,f)));D=12;if(tp){ex.tw=TAU*4*(1-E.o(inv(0,70,f)));wh=.9*(1-sm(inv(20,55,f)))}break;
    default:pose=idle()}
   if(gng&&!g.cine&&s.st!=='atk')aim=g.intro!=null?FR:{guard:FR,bstun:FR,charge:[0,.5,.85],awaken:[.4,.6,.7],dash:[.5,0,.85],hit:[.9,-.2,.3],launch:[.9,.2,.2],stagger:[.8,-.5,.3],thrown:[.9,.2,.2],throwing:[.95,.1,.2],win:[.3,.1,.95]}[s.st]||SH;
   // where the root wants to be
   this.run=lerp(this.run,runK,1-Math.exp(-14*dt));let yaw=base+ex.yaw;if(this.run>.01&&sp>.5)yaw+=wrap(Math.atan2(vx,vz)-base)*this.run;
-  const tgt=abs||{x:s.x,y:s.y+ex.dy+(THICK[id]-this.H)*Math.abs(Math.sin(ex.pitch))*(s.st==='down'||s.st==='launch'||s.st==='getup'?1:0),z:s.z,yaw,pitch:ex.pitch,roll:ex.roll};
-  if(key!==this.key){this.from={p:this.pose,yaw:wrap(this.root.yaw-tgt.yaw),pitch:wrap(this.root.pitch-tgt.pitch),roll:wrap(this.root.roll-tgt.roll),y:this.root.y-tgt.y,x:this.root.x-tgt.x,z:this.root.z-tgt.z};const jump_=Math.hypot(this.from.x,this.from.z)>2.2;if(jump_||s.st==='vanish'||!this.key){this.from.x=this.from.z=0;this.from.y=0}
+  const tgt=abs||{x:s.x,y:s.y+ex.dy+(THICK[id]-this.H)*Math.abs(Math.sin(ex.pitch))*(s.st==='down'||s.st==='launch'||s.st==='getup'?1:0),z:s.z,yaw,pitch:ex.pitch,roll:ex.roll,tw:ex.tw};
+  if(key!==this.key){this.from={p:this.pose,yaw:wrap(this.root.yaw-tgt.yaw),pitch:wrap(this.root.pitch-tgt.pitch),roll:wrap(this.root.roll-tgt.roll),tw:wrap((this.root.tw||0)-(tgt.tw||0)),y:this.root.y-tgt.y,x:this.root.x-tgt.x,z:this.root.z-tgt.z};const jump_=Math.hypot(this.from.x,this.from.z)>2.2;if(jump_||s.st==='vanish'||!this.key){this.from.x=this.from.z=0;this.from.y=0}
    this.bl=0;this.bd=D/60;this.key=key}
   this.bl+=dt;const u=sm(clamp(this.bl/this.bd)),F=this.from;const r=this.root;
-  if(u<1&&F){pose=mix(F.p,pose,u);const q=1-u;r.x=tgt.x+F.x*q;r.y=tgt.y+F.y*q;r.z=tgt.z+F.z*q;r.yaw=tgt.yaw+F.yaw*q;r.pitch=tgt.pitch+F.pitch*q;r.roll=tgt.roll+F.roll*q}else Object.assign(r,{x:tgt.x,y:tgt.y,z:tgt.z,yaw:tgt.yaw,pitch:tgt.pitch,roll:tgt.roll});
+  if(u<1&&F){pose=mix(F.p,pose,u);const q=1-u;r.x=tgt.x+F.x*q;r.y=tgt.y+F.y*q;r.z=tgt.z+F.z*q;r.yaw=tgt.yaw+F.yaw*q;r.pitch=tgt.pitch+F.pitch*q;r.roll=tgt.roll+F.roll*q;r.tw=(tgt.tw||0)+F.tw*q}else Object.assign(r,{x:tgt.x,y:tgt.y,z:tgt.z,yaw:tgt.yaw,pitch:tgt.pitch,roll:tgt.roll,tw:tgt.tw||0});
+  if(tp){r.q=(this.rq??=new THREE.Quaternion()).setFromEuler(_eu.set(r.pitch,r.yaw,r.roll,'YXZ')).multiply(_tq.setFromAxisAngle(_up,r.tw));this.wh=lerp(wh,this.wh,Math.exp(-22*dt));this.ang=(this.ang+dt*(1.5+(s.rv||0)*.22+this.wh*26))%TAU}
   this.pose=pose;solveRig(this.d,r,pose,reach,this.out);
   if(spi||gng){_ai.set(aim[0],aim[1],aim[2]).normalize().applyEuler(_eu.set(r.pitch,r.yaw,r.roll,'YXZ'));if(s.st==='down'||s.st==='ko')gng?_ai.set(.1,1,.1):_ai.set(Math.sin(r.yaw+1.4),.02,Math.cos(r.yaw+1.4));this.aim.lerp(_ai,s.st==='atk'?1-Math.exp(-55*Math.max(dt,.001)):1-Math.exp(-14*Math.max(dt,.001)));if(this.aim.lengthSq()<.05)this.aim.copy(_ai);this.body.pose(this.out,this.aim.clone(),t)}else this.body.apply(this.out);
   const n=Math.floor(this.ph/PI);this.stepped=n!==this.steps&&(walk||s.st==='idle'&&sp>.8);this.steps=n;

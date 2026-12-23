@@ -8,7 +8,8 @@ const DIM={
  kite:{leg:.44,shin:.44,ank:.08,hw:.085,sp:.12,ch:.18,shY:.215,sw:.165,ua:.27,fa:.25,nk:.30,nz:.012},
  anvil:{leg:.56,shin:.54,ank:.13,hw:.19,sp:.2,ch:.30,shY:.34,sw:.50,ua:.52,fa:.50,nk:.50,nz:.13},
  spindle:{leg:.56,shin:.56,ank:.08,hw:.09,sp:.14,ch:.2,shY:.23,sw:.175,ua:.34,fa:.33,nk:.31,nz:.02},
- gong:{leg:.47,shin:.47,ank:.08,hw:.09,sp:.125,ch:.185,shY:.215,sw:.17,ua:.28,fa:.265,nk:.3,nz:.015}};
+ gong:{leg:.47,shin:.47,ank:.08,hw:.09,sp:.125,ch:.185,shY:.215,sw:.17,ua:.28,fa:.265,nk:.3,nz:.015},
+ top:{leg:.43,shin:.42,ank:.08,hw:.088,sp:.12,ch:.18,shY:.21,sw:.165,ua:.265,fa:.25,nk:.3,nz:.012}};
 /* pose vector layout */
 const IX={hx:0,hy:1,hz:2,hp:3,hw:4,hr:5,cp:6,cy:7,cr:8,np:9,ny:10,nr:11,aL:12,aR:15,fL:18,fR:21,lp:24,rp:25};
 const BASE={hx:0,hy:.97,hz:0,hp:0,hw:0,hr:0,cp:0,cy:0,cr:0,np:0,ny:0,nr:0,aL:[.12,-.9,.1],aR:[.12,-.9,.1],fL:[.13,0,.04],fR:[.13,0,-.04],lp:0,rp:0};

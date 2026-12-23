@@ -1,5 +1,5 @@
 // HUD and menus. Menus take mouse, keyboard, touch, or a pad (which arrives as arrow keys).
-import {HP,WINS} from '../sim/game.js';
+import {HP,WINS,revs} from '../sim/game.js';
 import {CHARS,COMBOS} from '../sim/moves.js';
 import {LEVELS} from '../sim/bot.js';
 import {t as tr,translate,setLang} from '../i18n.js';
@@ -11,9 +11,9 @@ const tag=n=>{const e=document.createElement('em');e.className='tag';e.textConte
 const name=(id,c='')=>`<span class="${id} ${c}">${CHARS[id].name}</span>`;
 export const load=el(`<div id="load"><svg viewBox="0 0 32 32"><circle cx="16" cy="18" r="10" fill="none" stroke="#f4ead0" stroke-width="3.5"/><path d="M16 1l6 6-6 6-6-6z" fill="#ff3d8b"/></svg><div>กำลังปลุกพลังในแหวน…</div></div>`);root.append(load);
 export const loadErr=m=>{load.innerHTML=`<div>${m}</div>`};
-const side=n=>`<div class="side p${n}"><svg class="ring" viewBox="0 0 78 86"><circle class="bed" cx="39" cy="47" r="30"/><circle class="band" cx="39" cy="47" r="30"/><circle class="fill" cx="39" cy="47" r="30"/><path class="gem" d="M39 3l11 12-11 12-11-12z"/><text x="39" y="57">0</text></svg><div class="hp"><i class="lag"></i><i class="now"></i></div><div class="meta"><span class="nm"></span><span class="wins">${'<b></b>'.repeat(WINS)}</span><span class="pips">${'<b></b>'.repeat(4)}</span><span class="beats"><b></b><b></b><b></b></span><span class="gd"><i></i></span></div></div>`;
+const side=n=>`<div class="side p${n}"><svg class="ring" viewBox="0 0 78 86"><circle class="bed" cx="39" cy="47" r="30"/><circle class="band" cx="39" cy="47" r="30"/><circle class="fill" cx="39" cy="47" r="30"/><path class="gem" d="M39 3l11 12-11 12-11-12z"/><text x="39" y="57">0</text></svg><div class="hp"><i class="lag"></i><i class="now"></i></div><div class="meta"><span class="nm"></span><span class="wins">${'<b></b>'.repeat(WINS)}</span><span class="pips">${'<b></b>'.repeat(4)}</span><span class="beats"><b></b><b></b><b></b></span><span class="rev"><i></i></span><span class="gd"><i></i></span></div></div>`;
 const hud=el(`<div id="hud" class="bars off">${side(1)}${side(2)}<div id="time">80</div><div class="combo p1"><b></b><span></span></div><div class="combo p2"><b></b><span></span></div><div id="shout"><div></div></div><div id="note"></div><div id="lesson" hidden></div></div>`);root.prepend(hud);
-const S=[...hud.querySelectorAll('.side')].map(e=>({e,ring:$('.ring',e),fill:$('.fill',e),en:$('text',e),now:$('.now',e),lag:$('.lag',e),nm:$('.nm',e),wins:[...$('.wins',e).children],pips:[...$('.pips',e).children],gd:$('.gd',e),bt:[...$('.beats',e).children],l:1,c:{}}));
+const S=[...hud.querySelectorAll('.side')].map(e=>({e,ring:$('.ring',e),fill:$('.fill',e),en:$('text',e),now:$('.now',e),lag:$('.lag',e),nm:$('.nm',e),wins:[...$('.wins',e).children],pips:[...$('.pips',e).children],gd:$('.gd',e),bt:[...$('.beats',e).children],rv:$('.rev',e),l:1,c:{}}));
 const C=[...hud.querySelectorAll('.combo')].map(e=>({e,b:$('b',e),s:$('span',e),n:0,t:0}));const time=$('#time'),shoutE=$('#shout div'),note=$('#note');
 const put=(o,k,v,f)=>{if(o[k]!==v){o[k]=v;f(v)}}; // touch the DOM only when something changed
 /* introHud: words only, no bars yet */
@@ -25,7 +25,7 @@ const tc={};
 export function updHud(g,dt){put(tc,'t',g.ph==='intro'?80:Math.max(0,Math.ceil(g.time/60)),v=>time.textContent=v);
  [g.fs[mine],g.fs[1-mine]].forEach((f,i)=>{const s=S[i],c=s.c,h=f.hp/HP;put(c,'h',h,v=>s.now.style.transform=`scaleX(${v})`);if(f.combo===0||h>s.l)s.l=h>s.l?h:Math.max(h,s.l-dt*.7);put(c,'l',Math.round(s.l*500),v=>s.lag.style.transform=`scaleX(${v/500})`);put(c,'low',h<=.35&&h>0,v=>s.e.classList.toggle('low',v));
   put(c,'e',Math.floor(f.en),v=>{s.fill.style.strokeDasharray=`${v*1.885} 200`;s.en.textContent=v>=100?'I':v;s.ring.classList.toggle('full',v>=100)});f.wins!==c.w&&(c.w=f.wins,s.wins.forEach((b,k)=>b.classList.toggle('on',k<f.wins)));
-  s.pips.forEach((b,k)=>put(c,'p'+k,Math.round(Math.max(0,Math.min(1,f.sub-k))*20)/20,v=>b.style.setProperty('--v',v>=1?1:v*.6)));put(c,'ec',f.ec,v=>s.bt.forEach((b,k)=>b.classList.toggle('on',k<v)));put(c,'g',Math.round(f.gd),v=>{s.gd.classList.toggle('on',v<100);s.gd.firstChild.style.transform=`scaleX(${v/100})`});
+  s.pips.forEach((b,k)=>put(c,'p'+k,Math.round(Math.max(0,Math.min(1,f.sub-k))*20)/20,v=>b.style.setProperty('--v',v>=1?1:v*.6)));put(c,'ec',f.ec,v=>s.bt.forEach((b,k)=>b.classList.toggle('on',k<v)));put(c,'rv',Math.round(f.rv),v=>{s.rv.firstChild.style.transform=`scaleX(${v/100})`;s.rv.firstChild.dataset.n=revs(f)});put(c,'g',Math.round(f.gd),v=>{s.gd.classList.toggle('on',v<100);s.gd.firstChild.style.transform=`scaleX(${v/100})`});
   const o=C[1-i];if(f.combo>=2&&f.combo!==o.n){o.b.textContent=f.combo;o.s.textContent=`${tr('ฮิต')}  ${f.tot} ${tr('ดาเมจ')}`;o.e.classList.remove('pop');void o.e.offsetWidth;o.e.classList.add('pop');o.e.style.opacity=1;o.t=1.1}if(f.combo===0||f.combo<o.n)o.n=0;o.n=f.combo;if(o.t>0&&(o.t-=dt)<=0)o.e.style.opacity=0});
  if(noteT&&performance.now()>noteT){note.classList.remove('on');noteT=0}}
 export function shout(html,cls='',ms=1000){shoutE.className=cls+' big';shoutE.innerHTML=html;shoutE.getAnimations().forEach(a=>a.cancel());shoutE.animate([{opacity:0,transform:'scale(1.5)'},{opacity:1,transform:'scale(1)',offset:.12,easing:'linear'},{opacity:1,transform:'scale(.97)',offset:.8},{opacity:0,transform:'scale(.95)'}],{duration:ms,easing:'cubic-bezier(.1,.8,.3,1)'})}
@@ -44,7 +44,7 @@ export function versus(a,b,names){for(const[q,id,n]of[['a',a,names?.[0]],['b',b,
 const IDS=Object.keys(CHARS);export const foeOf=(id,want)=>want&&CHARS[want]?want:IDS.find(k=>k!==id);
 
 /* ── menus ── */
-const STAT={kite:['ความเร็ว',5,'พลังโจมตี',2,'ความอึด',2],anvil:['ความเร็ว',2,'พลังโจมตี',5,'ความอึด',4],spindle:['ความเร็ว',3,'พลังโจมตี',3,'ความอึด',2],gong:['ความเร็ว',3,'พลังโจมตี',3,'ความอึด',3]};
+const STAT={kite:['ความเร็ว',5,'พลังโจมตี',2,'ความอึด',2],anvil:['ความเร็ว',2,'พลังโจมตี',5,'ความอึด',4],spindle:['ความเร็ว',3,'พลังโจมตี',3,'ความอึด',2],gong:['ความเร็ว',3,'พลังโจมตี',3,'ความอึด',3],top:['ความเร็ว',4,'พลังโจมตี',3,'ความอึด',2]};
 const combos=id=>`<p>${tr(COMBOS[id].style)}</p><ul class="combos">${COMBOS[id].list.map(([k,t])=>`<li><span class="nt">${[...k].map(x=>`<kbd class="${x}">${x}</kbd>`).join('')}</span><span class="ot">${runs(k)}</span><small>${tr(t)}</small></li>`).join('')}</ul>`;
 /* on a phone the hero screens show only the style line; the list is one tap away */
 const brief=id=>combos(id)+`<button class="moves" data-act="moves" data-of="${id}">${tr('ดูคอมโบ')}</button>`;
