@@ -4,7 +4,7 @@ const post=(name,l,r)=>postMessage({name,l,r},r?[l.buffer,r.buffer]:[l.buffer]);
 const one=(name,a)=>post(name,a.slice());
 for(let i=0;i<3;i++){one('hit'+i,S.hit(i));one('tap'+i,S.tap(i))}
 one('zip',S.whoosh(.32,1));one('whoosh',S.whoosh(.4,0));one('heavy',S.whoosh(.6,0));for(let i=0;i<2;i++){one('boom'+i,S.boom(i));one('step'+i,S.step(i))}
-one('clang',S.clang());one('zap',S.zap(.45));for(const v of[0,1,2])one('clack'+v,S.clack(v));one('thunder',S.zap(1.1));one('skid',S.skid(.4));one('roar',S.roar(1.1));one('drop',S.drop(1.6));one('swell',I.swell(1.2));one('stick',I.stick(0));one('taiko',I.taiko(0));one('pluck',I.pluck(74,1));one('pluck2',I.pluck(81,1));
+one('clang',S.clang());one('zap',S.zap(.45));for(const v of[0,1,2])one('clack'+v,S.clack(v));for(const v of[0,1,2,3])one('gtr'+v,S.gtr(v));one('thunder',S.zap(1.1));one('skid',S.skid(.4));one('roar',S.roar(1.1));one('drop',S.drop(1.6));one('swell',I.swell(1.2));one('stick',I.stick(0));one('taiko',I.taiko(0));one('pluck',I.pluck(74,1));one('pluck2',I.pluck(81,1));
 {const n=.9*SR|0,o=new Float32Array(n);for(let i=0;i<26;i++){const g=S.grain(i),p=(ur(0,.65)*SR)|0;for(let k=0;k<g.length&&p+k<n;k++)o[p+k]+=g[k]*ur(.4,.8)}one('crumble',o)}
 /* D phrygian, 138 bpm, seamless: tails wrap round to the start */
 const OST=[0,0,12,0,7,0,12,3,0,0,12,0,8,7,3,1],LO=[1,0,0,.6,0,0,.85,0,.4,0,.7,0,0,.75,0,.3],HI=[0,0,.4,0,.8,0,0,.35,0,.4,0,0,.85,0,.45,.6];

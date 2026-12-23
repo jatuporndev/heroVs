@@ -4,6 +4,7 @@
 // counter [from,to] frames in which a strike is swallowed and answered with CR, a projectile thrown back · store banks a beat on a clean hit (three at most) · spend cashes them in
 // spin (hero): clean hits wind up the rv meter, see game.js
 // tag leaves a charge on whoever it hits (three at most) · zap sets them all off · sky falls where the victim stood a moment earlier, from any distance
+// turn (projectile): with this many ticks left it comes back the way it went, and may hit again
 // drop leaves the chair standing behind the victim · fetch runs to it · bare what a button means while the chair is out of her hands
 // hit follow-up only on a clean hit · late first frame a follow-up may start · crumple folds the victim · chain a grab that catches a reeling victim · spike slams it into the floor
 const D={g:8,bs:12,hs:18,kb:3,ku:0,w:.55,y0:.2,y1:1.9,st:5,p:1,en:4,track:6,cost:0};
@@ -135,6 +136,23 @@ export const CHARS={
   S:m({s:15,a:1,r:16,dmg:56,reach:0,cost:14,proj:'seat',track:15}),
   B:m({s:14,a:14,r:19,dmg:78,reach:1.45,w:.75,adv:[[5,28,14]],cost:25,kb:12,ku:5,g:26,p:3,st:11,track:14,armor:[4,26]}),
   GT:m({s:4,a:1,r:32,dmg:0,reach:0,fetch:1,inv:[2,12],track:0}),
+  U:m({s:17,a:22,r:32,dmg:0,reach:1.6,w:.8,cost:100,ult:1,g:55,bs:26,adv:[[17,39,22]],track:39,p:3})}},
+ // Plays while fighting. The strings flash a moment after every clean hit: carry on right then and the next one rings twice, louder each time in a row (see BEAT in game.js).
+ guitar:{name:'Guitar',r:.42,h:1.82,walk:4,run:9,jump:9.7,dash:19.5,back:13.5,frail:.98,groove:1,moves:{
+  L1:m({s:7,a:3,r:14,dmg:27,reach:1.7,w:.5,adv:[[1,8,4.5]],hs:22,n:{L:'L2',H:'KK'}}),
+  L2:m({s:7,a:3,r:15,dmg:30,reach:1.65,w:.9,adv:[[1,8,5]],hs:27,p:2,n:{L:'L3',H:'RF'}}),
+  L3:m({s:10,a:4,r:20,dmg:56,reach:1.75,w:.85,y1:2.5,adv:[[2,11,6]],kb:13,ku:5,g:20,p:3,st:11}),
+  KK:m({s:9,a:3,r:16,dmg:36,reach:1.55,y1:1.2,adv:[[1,9,4.8]],hs:32,kb:.8,g:12,p:2,st:7,n:{L:'RF',H:'SM'}}),
+  // the riff walks its victim backwards, six quick notes, then somebody has to end the song
+  RF:m({s:8,a:26,r:17,dmg:11,reach:1.7,w:.75,adv:[[1,34,3.6]],hs:35,kb:3.2,multi:6,g:5,en:2,st:2,p:2,track:30,late:28,n:{L:'L3',H:'SM'}}),
+  SM:m({s:13,a:4,r:22,dmg:68,reach:1.7,w:.85,y1:2.7,adv:[[2,13,6]],kb:10,ku:6,g:26,p:3,st:13,slam:1.4}),
+  H1:m({s:17,a:4,r:20,dmg:74,reach:2.15,w:1.25,y1:2.4,adv:[[6,17,5]],kb:14,ku:5,g:32,p:3,st:11,bs:19,track:13}),
+  A1:m({air:1,s:6,a:3,r:11,dmg:26,reach:1.6,y0:-1,y1:2.2,kb:2,ku:4.6}),
+  A3:m({air:1,s:11,a:6,r:15,dmg:66,reach:1.65,w:.7,y0:-1.6,y1:2.2,kb:4.5,ku:-17,g:21,p:3,st:11}),
+  DA:m({s:7,a:7,r:17,dmg:52,reach:1.7,adv:[[0,13,14]],kb:10,ku:4.6,g:15,p:2,st:8}),
+  T:m({s:8,a:3,r:22,dmg:114,reach:1.4,y1:1.7,adv:[[1,9,5.5]],grab:1,p:3,st:4,kb:8,ku:6}),
+  S:m({s:14,a:1,r:17,dmg:36,reach:0,cost:14,proj:'chord',track:14}),
+  B:m({s:12,a:16,r:19,dmg:74,reach:1.45,w:.75,y1:1.5,adv:[[4,28,15]],cost:25,kb:9,ku:6.5,g:24,p:3,st:11,track:12}),
   U:m({s:17,a:22,r:32,dmg:0,reach:1.6,w:.8,cost:100,ult:1,g:55,bs:26,adv:[[17,39,22]],track:39,p:3})}}};
 // What the menus teach. test/sim.test.js plays every one of these, so the list cannot drift from the frame data.
 export const COMBOS={
@@ -144,7 +162,8 @@ export const COMBOS={
  gong:{style:'สายสวนกลับ รับด้วยฆ้องแล้วคืน',list:[['JJJ','ศอก เข่า ก้านคอ เก็บจังหวะ'],['JKJ','เตะขา เข่าลอย เก็บจังหวะ'],['JJKK','ตีเข่ารัว แล้วฟาดฆ้อง'],['L','ยกฆ้องรับหมัด สวนทันที'],['K','ปล่อยจังหวะที่เก็บไว้']]},
  top:{style:'สายบุก ยิ่งตียิ่งหมุนเร็ว',list:[['JJJJ','หมุนตีรัว แล้วเตะปลิว'],['JKJJ','กวาดขา แล้วหมุนเตะปลิว'],['JJKK','หมุนเป็นพายุ แล้วถีบสว่าน'],['L','ปล่อยลูกข่างวิ่งใส่']]},
  coil:{style:'สายฝากประจุ แล้วสั่งฟ้าผ่า',list:[['JJJ','แตะสามที ฝากประจุครบ'],['JJK','ฝากประจุ แล้วสั่งฟ้าผ่า'],['JKJ','ช็อตให้ชา แล้วซัดฝ่ามือ'],['K','มีประจุฝากไว้: ฟ้าผ่าได้จากไกล'],['L','ลูกไฟฟ้าลอยช้า โดนแล้วฝากประจุ']]},
- chair:{style:'สายเก้าอี้ ขว้างทิ้งแล้วเตะรัว',list:[['JJJ','ฟาดสองที แล้วทุ่มลงหัว'],['JKK','เกี่ยวขาให้ล้ม แล้วนั่งทับ'],['JJKJJ','ถีบเก้าอี้ไปตั้งข้างหลัง เตะอัดใส่'],['L','ขว้างเก้าอี้ กดซ้ำเพื่อพุ่งไปเก็บ'],['K','มือเปล่า: เตะปลิวใส่เก้าอี้ที่ตั้งอยู่']]}};
+ chair:{style:'สายเก้าอี้ ขว้างทิ้งแล้วเตะรัว',list:[['JJJ','ฟาดสองที แล้วทุ่มลงหัว'],['JKK','เกี่ยวขาให้ล้ม แล้วนั่งทับ'],['JJKJJ','ถีบเก้าอี้ไปตั้งข้างหลัง เตะอัดใส่'],['L','ขว้างเก้าอี้ กดซ้ำเพื่อพุ่งไปเก็บ'],['K','มือเปล่า: เตะปลิวใส่เก้าอี้ที่ตั้งอยู่']]},
+ guitar:{style:'สายจังหวะ กดตอนสายวาบ ตีซ้ำฟรี',list:[['JJJ','จิ้ม ดีด แล้วหวดทั้งตัวกีตาร์'],['JKJJ','เตะขา รัวริฟฟ์ แล้วหวดปลิว'],['JJKK','รัวริฟฟ์ แล้วทุบลงหัว'],['J','โดนแล้วกดต่อตอนสายวาบ: ตีซ้ำฟรี'],['L','คอร์ดพุ่งไป แล้วสะท้อนกลับมาตีหลัง']]}};
 export const PROJ={
  crescent:{spd:19,life:75,r:.7,y0:.2,y1:1.8,dmg:52,g:12,hs:22,bs:14,kb:6,ku:0,st:6,p:2},
  wave:{spd:12.5,life:75,r:.85,y0:-.2,y1:.8,dmg:66,g:22,hs:20,bs:18,kb:4,ku:8,st:7,p:3,hop:1},
@@ -153,6 +172,7 @@ export const PROJ={
  toy:{spd:11.5,life:72,r:.55,y0:-.3,y1:1,dmg:48,g:12,hs:25,bs:14,kb:4,ku:0,st:6,p:2},
  orb:{spd:7.4,life:110,r:.65,y0:-.1,y1:1.9,dmg:52,g:12,hs:26,bs:15,kb:3,ku:0,st:6,p:2,tag:1},
  seat:{spd:15,life:36,r:.6,y0:-.1,y1:1.8,dmg:56,g:16,hs:26,bs:16,kb:6,ku:0,st:8,p:2},
+ chord:{spd:14,life:74,r:.7,y0:-.1,y1:1.9,dmg:36,g:9,hs:23,bs:14,kb:3,ku:0,st:5,p:2,turn:37},
  home:{spd:27,life:90,r:.5,y0:.2,y1:2,dmg:50,g:12,hs:24,bs:14,kb:3,ku:5.6,st:6,p:2,home:1}};
 // Cinematic finishers: length in frames, [frame, damage, weight] hits
 export const CINE={
@@ -162,4 +182,5 @@ export const CINE={
  gong:{name:'Final Bell',end:-2.1,len:250,hits:[[16,22,2],[54,26,2],[74,26,2],[94,28,2],[114,30,2],[188,168,3]]},
  top:{name:'Heaven Drill',end:-2.2,len:250,hits:[[14,20,2],[74,24,2],[92,24,2],[110,24,2],[128,28,2],[146,28,2],[190,164,3]]},
  coil:{name:'Blackout',end:-2.6,len:250,hits:[[16,22,2],[72,26,2],[96,26,2],[116,28,2],[132,28,2],[186,168,3]]},
- chair:{name:'Full House',end:-2.4,len:250,hits:[[14,20,2],[66,24,2],[84,24,2],[102,26,2],[120,28,2],[138,28,2],[188,166,3]]}};
+ chair:{name:'Full House',end:-2.4,len:250,hits:[[14,20,2],[66,24,2],[84,24,2],[102,26,2],[120,28,2],[138,28,2],[188,166,3]]},
+ guitar:{name:'Last Encore',end:-2.2,len:250,hits:[[14,20,2],[70,24,2],[88,24,2],[106,26,2],[124,28,2],[142,28,2],[190,166,3]]}};

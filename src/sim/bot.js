@@ -1,12 +1,12 @@
 // The bot is just another input source: it looks at the match (a few frames late, like a person) and returns an input integer.
 import {BTN,pack,vecToDir} from './input.js';
-import {move,cfg,HP} from './game.js';
+import {move,cfg,HP,onbeat} from './game.js';
 export const LEVELS={
- easy:{name:'ฝึกหัด',lag:22,block:.22,agg:.35,combo:.35,sub:.08,ult:.3,parry:0,think:26},
- normal:{name:'ฮีโร่',lag:15,block:.5,agg:.6,combo:.7,sub:.3,ult:.7,parry:.05,think:16},
- hard:{name:'ตำนาน',lag:9,block:.76,agg:.8,combo:.94,sub:.55,ult:1,parry:.16,think:9}};
+ easy:{name:'ฝึกหัด',lag:22,block:.22,agg:.35,combo:.35,sub:.08,ult:.3,parry:0,beat:.1,think:26},
+ normal:{name:'ฮีโร่',lag:15,block:.5,agg:.6,combo:.7,sub:.3,ult:.7,parry:.05,beat:.6,think:16},
+ hard:{name:'ตำนาน',lag:9,block:.76,agg:.8,combo:.94,sub:.55,ult:1,parry:.16,beat:.7,think:9}};
 export function makeBot(i,level='normal',seed=7){
- const L=LEVELS[level],past=[];let s=seed|0||1,plan='wait',pt=0,strafe=1,hold=0,held=0,guard=0,seen=-1,resp=0,subSn=-1,subGo=0,comboGo=1,last=0,comboSn=-1;
+ const L=LEVELS[level],past=[];let s=seed|0||1,plan='wait',pt=0,strafe=1,hold=0,held=0,guard=0,seen=-1,resp=0,subSn=-1,subGo=0,comboGo=1,last=0,comboSn=-1,beatGo=0;
  const rnd=()=>{s=(s*1664525+1013904223)|0;return(s>>>0)/4294967296};
  return g=>{
   const me=g.fs[i],op=g.fs[1-i];past.push({st:op.st,mv:op.mv,f:op.f,sn:op.sn,y:op.y,pj:g.pj.some(p=>p.i!==i)});if(past.length>L.lag)past.shift();
@@ -18,7 +18,9 @@ export function makeBot(i,level='normal',seed=7){
   if(me.st==='down')return me.f>20?pack(BTN.G,0):0;
   // keep strings going while they connect
   const M=move(me);
-  if(M){if(comboSn!==me.sn){comboSn=me.sn;comboGo=rnd()<L.combo}
+  if(M){if(comboSn!==me.sn){comboSn=me.sn;comboGo=rnd()<L.combo;if(me.id==='guitar')beatGo=rnd()<L.beat}
+   // on the beat: wait for the strings to flash
+   if(beatGo&&me.id==='guitar'&&me.con===2&&M.n&&comboGo&&!onbeat(me)&&me.f<Math.max(M.s+M.a,M.late||0)+4){last=0;return 0}
    if(me.con&&comboGo){if(me.con===2&&me.en>=100&&rnd()<L.ult*.3)return tap(BTN.U);
     if(me.con===2&&!M.n&&!M.cost&&me.en>=45&&op.hp<500&&rnd()<.1)return tap(BTN.S,fw);
     if(M.n){const{L:l,H:h}=M.n;return tap(!l||h&&me.con===2&&!M.air&&!M.lift&&rnd()<.3?BTN.H:BTN.L)}}last=0;return 0}

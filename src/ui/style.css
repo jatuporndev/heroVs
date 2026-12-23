@@ -1,4 +1,4 @@
-:root{--bone:#f4ead0;--ink:#0b1c20;--deep:#060f11;--kite:#ff3d8b;--mint:#8fe6c4;--anvil:#ff8a2a;--iron:#5b6470;--lime:#cdf03c;--gong:#38d0ff;--top:#ffb52e;--coil:#c06bff;--chair:#ff4b3a;--latin:"Barlow Condensed","Kanit",sans-serif;--thai:"Kanit","Barlow Condensed",sans-serif}
+:root{--bone:#f4ead0;--ink:#0b1c20;--deep:#060f11;--kite:#ff3d8b;--mint:#8fe6c4;--anvil:#ff8a2a;--iron:#5b6470;--lime:#cdf03c;--gong:#38d0ff;--top:#ffb52e;--coil:#c06bff;--chair:#ff4b3a;--guitar:#4be8b0;--latin:"Barlow Condensed","Kanit",sans-serif;--thai:"Kanit","Barlow Condensed",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);overflow:hidden;font-family:var(--thai);-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -220,6 +220,14 @@ footer button:focus,footer button:hover{outline:2px solid var(--kite);outline-of
 .meta .chair{font-size:28px;line-height:1.05}
 #shout .chair.big{font:800 clamp(64px,12vw,190px)/1 var(--latin);letter-spacing:.04em}#end h1.chair{font-size:clamp(60px,11vw,180px)}
 .pick .who>.chair{display:block;font-size:clamp(48px,6.6vw,114px);line-height:1}.screen .p1 .who>.chair{font-size:clamp(36px,4.8vw,84px)}.half .chair{font-size:clamp(60px,10vw,176px)}.help>.chair{font-size:55px;line-height:1.08}
+/* GUITAR: honey spruce, dark binding, six strings along the health bar */
+.guitar{font:800 1em var(--latin);letter-spacing:.03em;text-transform:uppercase;color:#ffe3b0;text-shadow:.045em .045em 0 #b86a28,.09em .09em 0 #3d1810,0 1px 8px #06161acc}
+.of-guitar{--c:var(--guitar)}.of-guitar .hp{clip-path:polygon(0 0,100% 0,calc(100% - 5px) 50%,100% 100%,0 100%)}
+.of-guitar .hp .now{background:repeating-linear-gradient(180deg,transparent 0 3px,#fff3d6b0 3px 4px),linear-gradient(90deg,#e79f47,#f6c777)}
+.of-guitar .pips b{border-radius:50%}.of-guitar .beats{display:flex}.of-guitar .beats b{border-radius:50% 50% 50% 0}
+.meta .guitar{font-size:28px;line-height:1.05}
+#shout .guitar.big{font:800 clamp(64px,12vw,190px)/1 var(--latin);letter-spacing:.03em}#end h1.guitar{font-size:clamp(60px,11vw,180px)}
+.pick .who>.guitar{display:block;font-size:clamp(46px,6.2vw,108px);line-height:1}.screen .p1 .who>.guitar{font-size:clamp(34px,4.5vw,80px)}.half .guitar{font-size:clamp(56px,9.4vw,166px)}.help>.guitar{font-size:53px;line-height:1.08}
 /* a hero's name as they walk in: low and to the side, clear of the face */
 #shout .enter{place-self:end start;margin:0 0 9vh 6vw;text-align:left}#shout .enter small:empty{display:none}
 #hud.intro .side,#hud.intro #time,#hud.intro .combo{opacity:0!important}#hud.intro #note{left:auto;right:4vw;bottom:6vh;transform:none;font-size:17px}
@@ -235,7 +243,7 @@ kbd.ic{display:inline-grid;place-items:center;vertical-align:-.3em;padding:.24em
 [data-in=touch] button kbd{display:none}.combos kbd.ic{padding:3px;min-width:0}
 /* ── on-screen controls: rings like the ones the heroes wear ── */
 #touch{position:fixed;inset:0;z-index:3;touch-action:none;--u:min(1vh,5.6px);--sr:max(env(safe-area-inset-right),6px);--sl:max(env(safe-area-inset-left),6px);--sb:env(safe-area-inset-bottom);--c:var(--kite)}
-#touch[data-mine=anvil],[data-in=touch][data-mine=anvil]{--c:var(--anvil)}#touch[data-mine=spindle],[data-in=touch][data-mine=spindle]{--c:var(--lime)}#touch[data-mine=gong],[data-in=touch][data-mine=gong]{--c:var(--gong)}#touch[data-mine=top],[data-in=touch][data-mine=top]{--c:var(--top)}#touch[data-mine=coil],[data-in=touch][data-mine=coil]{--c:var(--coil)}#touch[data-mine=chair],[data-in=touch][data-mine=chair]{--c:var(--chair)}
+#touch[data-mine=anvil],[data-in=touch][data-mine=anvil]{--c:var(--anvil)}#touch[data-mine=spindle],[data-in=touch][data-mine=spindle]{--c:var(--lime)}#touch[data-mine=gong],[data-in=touch][data-mine=gong]{--c:var(--gong)}#touch[data-mine=top],[data-in=touch][data-mine=top]{--c:var(--top)}#touch[data-mine=coil],[data-in=touch][data-mine=coil]{--c:var(--coil)}#touch[data-mine=chair],[data-in=touch][data-mine=chair]{--c:var(--chair)}#touch[data-mine=guitar],[data-in=touch][data-mine=guitar]{--c:var(--guitar)}
 .tb{position:absolute;right:calc(var(--x)*var(--u) + var(--sr));bottom:calc(var(--y)*var(--u) + var(--sb));width:calc(var(--d)*var(--u));height:calc(var(--d)*var(--u));transform:translate(50%,50%);display:grid;place-items:center;border-radius:50%;background:#060f11a6;box-shadow:inset 0 0 0 calc(.7*var(--u)) #f4ead0a6,0 0 0 calc(.55*var(--u)) #060f1199;color:var(--bone);transition:opacity .2s}
 .tb::before{content:"";position:absolute;top:0;left:50%;width:calc(3.4*var(--u));height:calc(3.4*var(--u));transform:translate(-50%,-42%) rotate(45deg);background:var(--iron);box-shadow:0 0 0 calc(.5*var(--u)) #060f11}
 .tb>svg{width:50%;height:50%;fill:currentColor}
@@ -266,7 +274,7 @@ kbd.ic{display:inline-grid;place-items:center;vertical-align:-.3em;padding:.24em
 @media(max-height:520px){
 .screen{padding-left:max(5vw,env(safe-area-inset-left));padding-right:max(5vw,env(safe-area-inset-right))}
 .side{top:12px;grid-template-columns:54px minmax(0,1fr);column-gap:9px}.side.p2{grid-template-columns:minmax(0,1fr) 54px}.ring{width:54px;height:60px}.hp{height:17px}.of-anvil .hp{height:19px}.hp i{inset:2px}
-.meta{height:24px;margin-top:4px;gap:8px}.meta .kite{font-size:25px}.meta .anvil{font-size:17px}.meta .spindle,.meta .gong,.meta .top,.meta .coil,.meta .chair{font-size:21px}.rev{width:54px;height:8px}.meta .tag{font-size:15px}.pips b{width:11px;height:11px}.pips b::after{inset:2px}.wins b{width:10px;height:10px}.beats b{width:11px;height:11px}.gd{width:46px;height:4px}
+.meta{height:24px;margin-top:4px;gap:8px}.meta .kite{font-size:25px}.meta .anvil{font-size:17px}.meta .spindle,.meta .gong,.meta .top,.meta .coil,.meta .chair,.meta .guitar{font-size:21px}.rev{width:54px;height:8px}.meta .tag{font-size:15px}.pips b{width:11px;height:11px}.pips b::after{inset:2px}.wins b{width:10px;height:10px}.beats b{width:11px;height:11px}.gd{width:46px;height:4px}
 #time{top:10px;font-size:42px}.combo{top:25vh}.combo b,.combo.of-anvil b{font-size:46px}.combo.of-anvil b{font-size:36px}.combo span{font-size:14px}
 #note{font-size:15px;padding:5px 13px}#hud.intro #note{font-size:15px}
 #lesson{padding:7px 14px 8px;gap:7px 14px;min-width:0;width:max-content;max-width:min(62vw,560px)}#lesson kbd{font-size:18px}#lesson .say b{font-size:17px}#lesson .say span{font-size:13px;display:block;line-height:1.35}#lesson .say span kbd{font-size:12px}#lesson .n{font-size:22px}#lesson.ok .n::after{font-size:26px}#lesson em{font-size:13px}
@@ -274,9 +282,9 @@ kbd.ic{display:inline-grid;place-items:center;vertical-align:-.3em;padding:.24em
 #select,#room,#wait{padding-top:10px;padding-bottom:10px}#select h2,#room h2,#wait h2{font-size:21px}
 .pick,#wait .pick{bottom:66px}.pick>small,#room .pick>small,#wait .pick>small{font-size:16px}.pick dl{font-size:13px;gap:2px 8px;margin-top:6px}.pick dd i{width:15px;height:7px}
 .who p,.help p{font-size:13.5px;margin:2px 0 5px}.combos{gap:4px}.combos li{gap:8px}.combos span{min-width:0;gap:2px}.combos kbd{font-size:12px;min-width:16px;padding:1px 3px}.combos kbd.ic{padding:2px}.combos small{font-size:12px;line-height:1.2;white-space:normal}
-.screen .p1 .who>.kite,.screen .p1 .who>.spindle,.screen .p1 .who>.gong,.screen .p1 .who>.top,.screen .p1 .who>.coil,.screen .p1 .who>.chair{font-size:32px}.screen .p1 .who>.anvil,.screen .p2 .who>.anvil{font-size:25px}.screen .p2 .who>.kite,.screen .p2 .who>.spindle,.screen .p2 .who>.gong,.screen .p2 .who>.top,.screen .p2 .who>.coil,.screen .p2 .who>.chair{font-size:36px}
+.screen .p1 .who>.kite,.screen .p1 .who>.spindle,.screen .p1 .who>.gong,.screen .p1 .who>.top,.screen .p1 .who>.coil,.screen .p1 .who>.chair,.screen .p1 .who>.guitar{font-size:32px}.screen .p1 .who>.anvil,.screen .p2 .who>.anvil{font-size:25px}.screen .p2 .who>.kite,.screen .p2 .who>.spindle,.screen .p2 .who>.gong,.screen .p2 .who>.top,.screen .p2 .who>.coil,.screen .p2 .who>.chair,.screen .p2 .who>.guitar{font-size:36px}
 .pick .seg{margin-top:8px}.pick .seg button{padding:8px 13px;font-size:15px}
-.roster{bottom:66px;grid-template-columns:repeat(7,clamp(38px,5.5vw,60px));gap:6px}.face.none{display:none}
+.roster{bottom:66px;grid-template-columns:repeat(8,clamp(36px,4.9vw,54px));gap:5px}.face.none{display:none}
 footer{gap:12px;font-size:15px}footer .tip{font-size:15px}footer button{font-size:16px;padding:9px 14px}footer button.main{font-size:18px;padding:9px 20px}#select footer .main{margin-left:auto}
 .list button{padding-top:5px;padding-bottom:5px}.me{gap:10px;padding-right:22px}.me i{width:54px;height:48px}.me b{font-size:21px}.me small{font-size:12px}
 .screen.dim{padding-top:8px;padding-bottom:8px}h2{font-size:21px;margin-bottom:10px}.menu button{font-size:17px;padding:10px 16px}.menu button.main{font-size:19px}
@@ -284,11 +292,11 @@ footer{gap:12px;font-size:15px}footer .tip{font-size:15px}footer button{font-siz
 .how{grid-template-columns:repeat(3,1fr);gap:8px 3vw;font-size:14.5px;margin-bottom:10px;justify-content:stretch}.how div{gap:9px}.how div>span:first-child{min-width:0;gap:3px}.how small{font-size:11.5px;line-height:1.35}
 #join,#name{justify-content:flex-start;padding-top:12px}#join footer,#name footer{margin-top:12px}#name p{font-size:14px;margin:8px 0 0}#nick{font-size:36px}.slots b{width:52px;font-size:42px}#join .err{margin-top:8px;font-size:15px}
 #wait .code b{width:40px;font-size:34px}#wait .msg{font-size:15px;margin-top:5px}.seek{width:150px;top:50%}#offline p{font-size:16px;margin-bottom:14px}#lang .menu button{font-size:26px}
-.help{right:max(5vw,env(safe-area-inset-right));max-width:46vw}.help>.kite,.help>.spindle,.help>.gong,.help>.top,.help>.coil,.help>.chair{font-size:38px}.help>.anvil{font-size:28px}.help .combos{gap:7px}.help .combos kbd{font-size:15px;min-width:20px}.help .combos small{font-size:14px}
+.help{right:max(5vw,env(safe-area-inset-right));max-width:46vw}.help>.kite,.help>.spindle,.help>.gong,.help>.top,.help>.coil,.help>.chair,.help>.guitar{font-size:38px}.help>.anvil{font-size:28px}.help .combos{gap:7px}.help .combos kbd{font-size:15px;min-width:20px}.help .combos small{font-size:14px}
 #end p{font-size:16px;margin:8px 0 12px}#shout .enter{margin-bottom:7vh}}
 [data-in=touch] #hud.intro #note{top:auto}.seg button{white-space:nowrap}
 [data-in=touch] .combo.p2{right:calc(26*min(1vh,5.6px));top:19vh}
-@media(max-height:520px){#select .pick.p1,#room .pick.p1{width:33vw}.roster{left:55%;grid-template-columns:repeat(7,clamp(36px,5.2vw,56px))}}
+@media(max-height:520px){#select .pick.p1,#room .pick.p1{width:33vw}.roster{left:55%;grid-template-columns:repeat(8,clamp(32px,4.6vw,50px))}}
 #toast{opacity:0}#toast.on{opacity:1}
 html[data-in=pad] .combos kbd.K i,html[data-in=pad] .main kbd i{color:inherit}
 @media(max-height:520px){.pick dl{grid-template-columns:4.6em auto}.roster{left:53.5%}}
@@ -320,5 +328,5 @@ html:not([data-in=touch]) .ot{display:none!important}
 [data-in=touch] #select[data-step="1"] .roster{left:52%}[data-in=touch] #select[data-step="2"] .roster{left:38%}
 [data-in=touch] #select[data-step="1"] .p2,[data-in=touch] #select[data-step="2"] .p1{display:none}
 [data-in=touch] #select .who>span:first-child,[data-in=touch] #room .who>span:first-child{font-size:44px}[data-in=touch] #select .who>.anvil,[data-in=touch] #room .who>.anvil{font-size:32px}
-[data-in=touch] .who p{font-size:14px;max-width:24vw;line-height:1.35}[data-in=touch] .roster{left:50%;gap:6px;grid-template-columns:repeat(7,clamp(38px,5.8vw,60px))}[data-in=touch] #room .pick.p1{width:27vw}
+[data-in=touch] .who p{font-size:14px;max-width:24vw;line-height:1.35}[data-in=touch] .roster{left:50%;gap:5px;grid-template-columns:repeat(8,clamp(34px,5.1vw,54px))}[data-in=touch] #room .pick.p1{width:27vw}
 [data-in=touch] #moves .help .combos kbd{font-size:19px}[data-in=touch] #moves .help .combos small{font-size:16px}[data-in=touch] #moves .ot em{font-size:18px}}
