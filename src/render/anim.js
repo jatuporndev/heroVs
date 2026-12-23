@@ -199,7 +199,8 @@ const sRise=track([[0,SC],[.35,X(SC,{cp:.2,np:.15,aR:[-.2,.02,.5]})],[.75,X(SC,{
 const kRise=track([[4.0,X(CS,{aR:[-.2,-.25,.5],np:.3})],[4.6,X(CS,{hy:.97,cp:.05,aR:[-.22,-.08,.55],np:.22})],[4.95,X(CS,{hy:.98,cp:-.25,np:-.3,aR:[.1,.9,.2],aL:[.4,-.7,-.1]}),'o'],[5.25,RISE],[6.2,RISE],[6.45,X(KC,{hy:.6}),'i'],[6.75,KC],[7.1,KG]]);
 const aRise=track([[-1.6,AS],[-1.1,X(AG,{hy:.93,hp:0,cp:.06,np:.04,aL:[-.3,-.12,.86],aR:[.34,-.8,.1]})],[-.28,X(AG,{hy:.93,hp:0,cp:.08,np:.06,aL:[-.3,-.12,.86],aR:[.34,-.8,.1]})],[0,X(AG,{hy:.92,hp:-.1,cp:-.3,np:-.35,aL:[.72,.12,.3],aR:[.82,-.15,.05]}),'o'],[.85,X(AG,{hy:.94,hp:-.1,cp:-.34,np:-.4,aL:[.76,.16,.25],aR:[.86,-.05,.05]})],[1.12,X(AG,both([.6,-.02,.55],{cp:-.15,np:-.1}))],[1.35,X(AG,both([-.34,-.1,.74],{hp:.1,cp:.2,np:-.15})),'i'],[1.8,X(AG,both([-.34,-.12,.74],{hp:.1,cp:.2,np:-.2}))],[2.3,AG]]);
 /* who the intro shows first (0) and second (1): the heavier one leads, Kite always follows */
-export const slot=(id,foe)=>id==='anvil'?0:id==='kite'?1:id==='spindle'?(foe==='anvil'?1:0):id==='gong'?(foe==='kite'||foe==='gong'||foe==='top'?0:1):id==='chair'?(foe==='kite'||foe==='top'||foe==='chair'?0:1):id==='coil'?(foe==='anvil'||foe==='spindle'?1:0):foe==='kite'||foe==='top'?0:1;
+/* who is introduced first: one list, so two heroes can never both claim the same turn */
+export const slot=(id,foe)=>{const Q=['anvil','spindle','coil','gong','chair','top','kite'];return id===foe?+(id==='kite'):+(Q.indexOf(id)>Q.indexOf(foe))};
 /* The opening, seconds within a hero's own segment: walk in, look at the ring, change, hold a pose. The change itself keeps the clock it was drawn to (tS, tA, tK). In a mirror match both go through it together, twice, so whoever is on show is always the one doing it. */
 export const WALK=1.35,POSE=3.85;
 const clock=ks=>s=>{let i=0;while(i<ks.length-2&&ks[i+1][0]<=s)i++;const[a,x]=ks[i],[b,y]=ks[i+1];return s>=ks.at(-1)[0]?ks.at(-1)[1]+s-ks.at(-1)[0]:lerp(x,y,inv(a,b,s))};
@@ -365,8 +366,9 @@ export class Actor{constructor(id,body){this.id=id;this.body=body||{kite,anvil,s
  /* where CHAIR's chair is: in her hand, under her (ride 1), in front of her (2), in the air or on the floor */
  place(s,g,r,ride,base,t){const c=g.cine,S=Math.sin(base),C=Math.cos(base),at=(l,q,o={})=>({m:'at',x:s.x+S*l+C*q,y:0,z:s.z+C*l-S*q,yaw:base,...o});
   if(c){const p=(l,q,o={})=>({m:'at',x:c.x+c.ax*l+c.az*q,y:0,z:c.z+c.az*l-c.ax*q,yaw:Math.atan2(c.ax,c.az),...o});return s.i===c.i?c.F<26?{m:'grip',yaw:r.yaw}:p(-2.4,0):p(2.1,-1.5,{roll:PI/2,y:.21,yaw:.6})}
-  if(s.kd===1)return{m:'fly',x:s.kx,y:1.02,z:s.kz,yaw:t*21,pitch:.35};if(s.kd===2)return{m:'at',x:s.kx,y:0,z:s.kz,yaw:base+PI*.12,...(this.yk===undefined||this.kk!==s.kx?(this.kk=s.kx,this.yk=base+.5,{yaw:this.yk}):{yaw:this.yk})};
-  if(ride===1)return{m:'at',on:1,x:r.x,y:Math.max(0,this.out.p[0].y-.545),z:r.z,yaw:r.yaw,pitch:r.pitch};if(ride===2)return at(.52,.02,{yaw:base+PI});
+  // she won with it lying somewhere: it comes back to be sat on
+  if(s.kd&&s.st!=='win'){if(s.kd===1)return{m:'fly',x:s.kx,y:1.02,z:s.kz,yaw:t*21,pitch:.35};if(s.kd===2)return{m:'at',x:s.kx,y:0,z:s.kz,yaw:base+PI*.12,...(this.yk===undefined||this.kk!==s.kx?(this.kk=s.kx,this.yk=base+.5,{yaw:this.yk}):{yaw:this.yk})}}
+  if(ride===1)return{m:'at',on:!s.kd,x:r.x,y:Math.max(0,this.out.p[0].y-.545),z:r.z,yaw:r.yaw,pitch:r.pitch};if(ride===2)return at(.52,.02,{yaw:base+PI});
   if(s.st==='throwing'||s.st==='thrown')return at(-.3,-1.05);if(s.st==='down'||s.st==='ko'||s.st==='getup'&&s.F<12)return at(.2,-.85,{roll:PI/2,y:.21,yaw:base+.7});return{m:'grip',yaw:r.yaw}}
  find(w){const h=this.hist;let i=0;while(i<h.length-2&&h[i+1].w>w)i++;return i}
  sample(w,fn){const h=this.hist;if(h.length<2)return fn(h[0]||{o:this.out,yaw:this.root.yaw});const i=this.find(w),a=h[i],b=h[i+1],u=clamp((a.w-w)/(a.w-b.w||1));return fn(a).lerp(fn(b),u)}
