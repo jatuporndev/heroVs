@@ -11,6 +11,7 @@ import * as Co from './coil.js';
 import * as Ch from './chair.js';
 import * as Gt from './guitar.js';
 import * as Er from './tree.js';
+import * as Bu from './bulb.js';
 import {SEG} from '../sim/game.js';
 import {CHARS} from '../sim/moves.js';
 import {glowM} from './city.js';
@@ -21,7 +22,7 @@ import {Twin} from './twin.js';
 import {updCam,cutCam,camYaw,thumb} from './camera.js';
 export {camYaw,thumb};
 const {fx}=F,_v=V(),_c0=C('#fff');
-const cast=()=>({kite:new Actor('kite'),anvil:new Actor('anvil'),spindle:new Actor('spindle'),gong:new Actor('gong'),top:new Actor('top'),coil:new Actor('coil'),chair:new Actor('chair'),guitar:new Actor('guitar'),tree:new Actor('tree')});const arcGong=F.mkArc(2),arcTop=F.mkArc(3),arcCoil=F.mkArc(4),arcChair=F.mkArc(5),arcGtr=F.mkArc(6),arcTree=F.mkArc(7);
+const cast=()=>({kite:new Actor('kite'),anvil:new Actor('anvil'),spindle:new Actor('spindle'),gong:new Actor('gong'),top:new Actor('top'),coil:new Actor('coil'),chair:new Actor('chair'),guitar:new Actor('guitar'),tree:new Actor('tree'),bulb:new Actor('bulb')});const arcGong=F.mkArc(2),arcTop=F.mkArc(3),arcCoil=F.mkArc(4),arcChair=F.mkArc(5),arcGtr=F.mkArc(6),arcTree=F.mkArc(7),arcBulb=F.mkArc(8);
 const TW={};/* second bodies, by hero */let A2={};const second=id=>A2[id]??=new Actor(id,TW[id]??=new Twin(id));
 let A=cast(),dn=0,rage=0,cyA=0,last=null,by=[null,null];
 
@@ -48,14 +49,14 @@ export function render(v,dt,calm){if(!calm)adapt(dt);if(!v)v=last;if(!v)return;l
  let fs=v.fs;if(v.title){const q=v.title.view,port=q.startsWith('port:')?q.slice(5):null,{a='kite',b='anvil',lit=0}=v.title,sel=!port&&q!=='home'&&q!=='splash';
   fs=port?[stand(port,0,.3,0)]:sel?[a&&stand(a,-1.75,.75,lit!==1?1:0),b&&stand(b,1.75,-.75,lit===1?1:0)].filter(Boolean):[stand('kite',q==='home'?-.75:-1.05,.8,0),stand('anvil',q==='home'?1.05:1.35,-.8,0)];if(!port)fs.forEach((f,i)=>{f.i=i});if(sel)for(const f of fs)f.sn+=10*(1+f.id.length)+f.i*3}
  // two of the same hero: the one who is not the player gets the second body
- const me=v.me||0,ti=fs[1]&&fs[0].id===fs[1].id?1-me:-1,tw=ti<0?null:second(fs[ti].id),body=tw?.body,K=A.kite,N=A.anvil,Q=A.spindle,O=A.gong,J=A.top,Z=A.coil,W_=A.chair,Y_=A.guitar,X_=A.tree,ids=fs.map(f=>f.id);by=fs.map((f,i)=>i===ti?tw:A[f.id]);for(const k in A)if(!by.includes(A[k]))A[k].vis=false;for(const k in TW)if(TW[k]!==body)TW[k].hide();
+ const me=v.me||0,ti=fs[1]&&fs[0].id===fs[1].id?1-me:-1,tw=ti<0?null:second(fs[ti].id),body=tw?.body,K=A.kite,N=A.anvil,Q=A.spindle,O=A.gong,J=A.top,Z=A.coil,W_=A.chair,Y_=A.guitar,X_=A.tree,V_=A.bulb,ids=fs.map(f=>f.id);by=fs.map((f,i)=>i===ti?tw:A[f.id]);for(const k in A)if(!by.includes(A[k]))A[k].vis=false;for(const k in TW)if(TW[k]!==body)TW[k].hide();
  // whoever is being held is posed first, so the holder's hands can find them
  const hold=fs.find(f=>f.st==='throwing')||v.cine&&fs[v.cine.i]||fs[0],one=(s,o)=>by[s.i].update(s,{intro:v.intro,cine:v.cine,foe:o?.id,other:o&&by[o.i].out.c.lengthSq()?by[o.i].info(o):null},w,wd);Sp.startFrame();
  for(const s of fs)if(s!==hold)one(s,hold);one(hold,fs.find(f=>f!==hold));
  const T={tA:99,tK:99,tS:99};if(v.intro!=null)ids.forEach((id,i)=>{const q=formTimes(v.intro,id,ids[1-i]),k={kite:'tK',anvil:'tA',spindle:'tS'}[id];if(k)T[k]=q[k]});
- if(tw){kite.show=tw.id==='kite';anvil.show=tw.id==='anvil';Sp.dress(tw.form,tw.id==='spindle',tw.line);Go.dress(tw.form,tw.id==='gong',fs[ti].ec,tw.line);Tp.dress(tw.form,tw.id==='top',tw.ang,tw.line);Co.dress(tw.form,tw.id==='coil',tw.line);Ch.dress(tw.form,tw.id==='chair',tw.line);Gt.dress(tw.form,tw.id==='guitar',tw.line,tw.broke);Er.dress(tw.form,tw.id==='tree',tw.line,tw.drop);F.updForm(T.tA,T.tK,tw.out,tw.out,w);body.sync(tw.vis)}
- kite.show=K.vis;anvil.show=N.vis;Sp.dress(Q.form,Q.vis,Q.line);Go.dress(O.form,O.vis,fs[by.indexOf(O)]?.ec,O.line);Tp.dress(J.form,J.vis,J.ang,J.line);Co.dress(Z.form,Z.vis,Z.line);Ch.dress(W_.form,W_.vis,W_.line);Gt.dress(Y_.form,Y_.vis,Y_.line,Y_.broke);Er.dress(X_.form,X_.vis,X_.line,X_.drop);Er.lights[0].on=X_.vis&&X_.form==='hero';Er.lights[1].on=tw?.id==='tree'&&tw.vis&&tw.form==='hero';F.updForm(T.tA,T.tK,N.out,K.out,w);
- fs.forEach((f,i)=>{const o=by[i];o.striking=f.st==='atk'||!!v.cine;if(o.id==='kite'&&o.vis&&o.hist.length>2)F.smear(o.body,o.out.c,o.at(w-.012))});
+ if(tw){kite.show=tw.id==='kite';anvil.show=tw.id==='anvil';Sp.dress(tw.form,tw.id==='spindle',tw.line);Go.dress(tw.form,tw.id==='gong',fs[ti].ec,tw.line);Tp.dress(tw.form,tw.id==='top',tw.ang,tw.line);Co.dress(tw.form,tw.id==='coil',tw.line);Ch.dress(tw.form,tw.id==='chair',tw.line);Gt.dress(tw.form,tw.id==='guitar',tw.line,tw.broke);Er.dress(tw.form,tw.id==='tree',tw.line,tw.drop);Bu.dress(tw.form,tw.id==='bulb',tw.line);F.updForm(T.tA,T.tK,tw.out,tw.out,w);body.sync(tw.vis)}
+ kite.show=K.vis;anvil.show=N.vis;Sp.dress(Q.form,Q.vis,Q.line);Go.dress(O.form,O.vis,fs[by.indexOf(O)]?.ec,O.line);Tp.dress(J.form,J.vis,J.ang,J.line);Co.dress(Z.form,Z.vis,Z.line);Ch.dress(W_.form,W_.vis,W_.line);Gt.dress(Y_.form,Y_.vis,Y_.line,Y_.broke);Er.dress(X_.form,X_.vis,X_.line,X_.drop);Bu.dress(V_.form,V_.vis,V_.line);Er.lights[0].on=X_.vis&&X_.form==='hero';Er.lights[1].on=tw?.id==='tree'&&tw.vis&&tw.form==='hero';F.updForm(T.tA,T.tK,N.out,K.out,w);
+ fs.forEach((f,i)=>{const o=by[i];o.striking=f.st==='atk'||!!v.cine&&(v.cine.k!=='bulb'||v.cine.i===i&&[14,...Bu.BLOWS].some(t=>v.cine.F>=t-1&&v.cine.F<t+9));if(o.id==='kite'&&o.vis&&o.hist.length>2)F.smear(o.body,o.out.c,o.at(w-.012))});
  // events that belong to the drawn body rather than the simulation
  for(const o of by)if(o.id==='anvil'&&o.vis&&o.stepped&&wd){const p=o.out.p[o.steps%2?12:15];F.dust(V(p.x,.05,p.z),4,{s:2,size:.45,up:1});fx.shake=Math.max(fx.shake,v.intro!=null?.05:.018)}
  for(const s of fs){if(s.st==='charge'&&!v.title&&Math.random()<dt*46){const a=rnd(0,2*PI),r=rnd(.7,1.5);F.sparks(V(s.x+Math.cos(a)*r,rnd(.05,.4),s.z+Math.sin(a)*r),1,{s:.6,dir:V(-Math.cos(a)*2,5,-Math.sin(a)*2),g:-6,life:1.3,c:tint(s.id),size:.06})}
@@ -69,7 +70,7 @@ export function render(v,dt,calm){if(!calm)adapt(dt);if(!v)v=last;if(!v)return;l
  const pair=tw?(tw.id==='kite'?[tw,K]:[A[tw.id],tw]):by[1]&&slot(ids[0],ids[1])?[by[1],by[0]]:[by[0],by[1]||by[0]];
  if(v.intro!=null&&wd){const o=pair[v.intro<SEG?0:1];if(o.stepped)steps.push(o.id)}
  updCam({a:fs[me],b:fs[1-me],first:pair[0],second:pair[1],cine:v.cine,intro:v.intro,ko:v.ko,win:v.win,title:v.title},w,dt);
- F.updTrails(K);F.updGhosts(K);F.updArcs({k:K,a:N});if(tw?.id==='kite'){F.updTrails(tw,body.trail);F.updGhosts(tw,body.ghosts)}F.updArcs({k:O},arcGong);F.updArcs({k:J},arcTop);F.updArcs({k:Z},arcCoil);F.updArcs({k:W_},arcChair);F.updArcs({k:Y_},arcGtr);F.updArcs({k:X_},arcTree);if(body?.arc)F.updArcs({[tw.id==='anvil'?'a':'k']:tw},body.arc);tolls(v,fs,w);whirls(v,fs,w,wd);volts(v,fs,w,wd);seats(v,fs);gig(v,fs,w,wd);parcels(v,fs,w,wd);F.updShots(v.pj||[],wd);
+ F.updTrails(K);F.updGhosts(K);F.updArcs({k:K,a:N});if(tw?.id==='kite'){F.updTrails(tw,body.trail);F.updGhosts(tw,body.ghosts)}F.updArcs({k:O},arcGong);F.updArcs({k:J},arcTop);F.updArcs({k:Z},arcCoil);F.updArcs({k:W_},arcChair);F.updArcs({k:Y_},arcGtr);F.updArcs({k:X_},arcTree);F.updArcs({k:V_},arcBulb);if(body?.arc)F.updArcs({[tw.id==='anvil'?'a':'k']:tw},body.arc);tolls(v,fs,w);whirls(v,fs,w,wd);volts(v,fs,w,wd);seats(v,fs);gig(v,fs,w,wd);parcels(v,fs,w,wd);lamps(v,fs,w,wd);F.updShots(v.pj||[],wd);
  light(v,fs,ti,T,w,dt);F.updFx(wd);Sp.endFrame();post(v,w,dt);
  renderer.info.reset();comp.render();stat.t=renderer.info.render.triangles;stat.c=renderer.info.render.calls}
 
@@ -133,7 +134,17 @@ function parcels(v,fs,w,wd){Er.gifts.begin();const put=(k,x,y,z,s,rx=0,ry=0,rz=0
  const c=v.cine;if(c&&c.k==='tree'&&c.F<190){const o=by[1-c.i].out.c,h=c.vk==='anvil'?2.1:1.65;DROPS.forEach((t,i)=>{if(c.F<t-15)return;const u=inv(t-15,t,c.F),q=inv(t,t+15,c.F),a=.5+i*1.31,r=(c.vk==='anvil'?1.15:.92)*q,s=1.05-.12*(i%2);put(i%3,o.x+Math.cos(a)*r,u<1?lerp(8,h,u*u):lerp(h,.2*s,q)+4*.45*q*(1-q),o.z+Math.sin(a)*r,s,(1-u)*2+q*(1-q)*3,a+i,(q<1?q*6.283:0)*(i%2?1:-1))})}
  Er.gifts.end()}
 
-const GLOW={tree:'#ffd24a',guitar:'#ffd9a0',chair:'#ff4a2e',coil:'#b44dff',top:'#ffb52e',gong:'#38d0ff',kite:'#ff3d92',anvil:'#ff7a22',spindle:'#b9e23a'},GONE={st:'gone',awake:0};
+/* LIGHT BULB: the cord, the moment it comes on, the smoke when it is gone, and what is in the air */
+const lamped=[0,0];
+function lamps(v,fs,w,wd){for(let i=0;i<2;i++){const f=fs[i],o=by[i],on=f&&f.id==='bulb'&&o.vis;let c=null;if(on&&v.intro!=null){const t=formTimes(v.intro,'bulb',fs[1-i]?.id).tS,n=t<1?0:t<2.04?1:2,p=o.out.c;if(o.cord){c=o.cordAt??=V();if(t<1.1){const d=V(0,-1,0).applyQuaternion(o.out.q[9]);c.copy(o.out.p[9]).addScaledVector(d,.09)}c=V(c.x,c.y+(o.cord-1)**2*6,c.z)}
+   if(n>lamped[i]&&t<2.6){if(n===1)F.sparks(c||p,10,{s:3,c:9});else{const h=o.out.p[3];F.dome(V(h.x,h.y+.2,h.z),3.4,.6,9);F.star(V(h.x,h.y+.3,h.z),1.5,9);F.sparks(V(h.x,h.y+.2,h.z),44,{s:8,c:9,g:2});F.shock(V(p.x,.05,p.z),5,.6);fx.flash=Math.max(fx.flash,.3)}}lamped[i]=n}else lamped[i]=0;
+  if(on&&v.cine?.k==='bulb'&&v.cine.i===i&&v.cine.F>=36&&v.cine.F<62){const F_=v.cine.F;c=o.cordAt??=V();if(F_<50)c.copy(o.out.p[9]).addScaledVector(V(0,-1,0).applyQuaternion(o.out.q[9]),.09);c=V(c.x,c.y+(F_<43?((43-F_)/7)**2*2.5:F_>50?((F_-50)/12)**2*6:0),c.z)}
+  if(on&&wd&&v.cine?.k==='bulb'&&v.cine.i===i&&v.cine.F>148&&v.cine.F<184&&Math.random()<wd*60){const a=rnd(0,2*PI),q=o.out.p[2];F.sparks(V(q.x+Math.cos(a)*1.5,q.y+rnd(-.6,.9),q.z+Math.sin(a)*1.5),1,{s:.4,dir:V(-Math.cos(a)*4,0,-Math.sin(a)*4),g:0,life:.35,c:9,size:.05})}
+  if(on&&f.bo&&wd&&Math.random()<wd*4){const h=o.out.p[3];F.dust(V(h.x,h.y+.42,h.z),1,{s:.25,size:.1,up:1.5,r:.08,life:.7})}
+  Bu.cord(i,c)}
+ Bu.shots(v.pj||[],w)}
+
+const GLOW={bulb:'#ffe0a0',tree:'#ffd24a',guitar:'#ffd9a0',chair:'#ff4a2e',coil:'#b44dff',top:'#ffb52e',gong:'#38d0ff',kite:'#ff3d92',anvil:'#ff7a22',spindle:'#b9e23a'},GONE={st:'gone',awake:0};
 function light(v,fs,ti,T,w,dt){const ai=Math.max(0,fs.findIndex(f=>f.id==='anvil'))||(fs[0].id==='anvil'?0:fs.length-1),ki=1-ai,as=fs[ai],ks=fs[ki]||GONE,N=by[ai],K=by[ki]||N,awake=fs.some(f=>f.awake),tw=ti<0?null:by[ti].body;
  kLight.color.set(GLOW[K.id]);aLight.color.set(GLOW[N.id]);
  dn=damp(dn,v.cine?.85:awake?1:0,2.2,dt);const heat=(f,i)=>f.awake?1:v.cine?.k==='anvil'&&v.cine.i===i?.6:f.st==='charge'?.35:0,glow=f=>f.awake||v.cine?.k==='kite'?1.7:f.st==='charge'?1.5:.9;let hot=0,kg=.9;
@@ -142,14 +153,15 @@ function light(v,fs,ti,T,w,dt){const ai=Math.max(0,fs.findIndex(f=>f.id==='anvil
  const nr=Math.min(...by.map(o=>camera.position.distanceTo(o.out.c)));U.ow.value=clamp(nr*Math.tan(camera.fov*PI/360)*.0052,.003,.02);
  sky.position.copy(camera.position);skyU.uT.value=w;skyU.uStorm.value=.8*dn;skyU.uN.value=dn;
  const mid=_v.copy(by[0].out.c).lerp((by[1]||by[0]).out.c,.5);mid.y=0;const sz=13;sun.target.position.copy(mid);sun.position.copy(mid).addScaledVector(SUN,70);const sc=sun.shadow.camera;if(sc.right!==sz){sc.left=sc.bottom=-sz;sc.right=sc.top=sz;sc.near=1;sc.far=140;sc.updateProjectionMatrix()}
- scene.fog.color.copy(DAY.hz).lerp(DUSK.hz,dn);const bk=Co.dark(v.cine),day=1-.93*bk;skyU.uB.value=bk*.96;scene.fog.color.multiplyScalar(day);F.pU.uFogC.value.copy(scene.fog.color);F.pU.uTint.value.copy(DAY.tint).lerp(DUSK.tint,dn).multiplyScalar(1-.7*bk);sun.color.copy(DAY.sun).lerp(DUSK.sun,dn);sun.intensity=lerp(3.1,2,dn)*day;hemi.color.copy(DAY.sky).lerp(DUSK.sky,dn);hemi.groundColor.copy(DAY.gr).lerp(DUSK.gr,dn);hemi.intensity=lerp(1.36,1.2,dn)*(1-.88*bk);U.nt.value=dn*(1-bk);glowM.color.setScalar(lerp(.92,2.1,dn)*(1-.95*bk));U.gust.value=.12+.6*cyA+fx.gust;
+ scene.fog.color.copy(DAY.hz).lerp(DUSK.hz,dn);const bk=Math.max(Co.dark(v.cine),Bu.dark(v.cine)),day=1-.93*bk;skyU.uB.value=bk*.96;scene.fog.color.multiplyScalar(day);F.pU.uFogC.value.copy(scene.fog.color);F.pU.uTint.value.copy(DAY.tint).lerp(DUSK.tint,dn).multiplyScalar(1-.7*bk);sun.color.copy(DAY.sun).lerp(DUSK.sun,dn);sun.intensity=lerp(3.1,2,dn)*day;hemi.color.copy(DAY.sky).lerp(DUSK.sky,dn);hemi.groundColor.copy(DAY.gr).lerp(DUSK.gr,dn);hemi.intensity=lerp(1.36,1.2,dn)*(1-.88*bk);U.nt.value=dn*(1-bk);glowM.color.setScalar(lerp(.92,2.1,dn)*(1-.95*bk));U.gust.value=.12+.6*cyA+fx.gust;
  lit.c.uSh.value.setRGB(lerp(.36,.26,dn),lerp(.38,.26,dn),lerp(.48,.4,dn));lit.c.uK.value.setRGB(lerp(.4,.6,dn),lerp(.3,.24,dn),lerp(.14,.09,dn)).multiplyScalar(day);
- kLight.position.copy(K.out.c).add(_a.set(0,.1,.5));kLight.intensity=dn*.9+(ks.st==='charge'?.9:0)+1.8*step(4.6,4.9,T.tK)*(1-step(6,6.4,T.tK));aLight.position.copy(N.out.c).add(_a.set(0,.2,.9));aLight.intensity=dn*(.5+.8*rage)+(as.st==='charge'?2.5:0)+6*step(-.5,-.2,T.tA)*(1-step(1.1,1.5,T.tA));hitLight.intensity=fx.hit*(4+4*dn)*(REDUCED?.3:1)}
+ kLight.position.copy(K.out.c).add(_a.set(0,.1,.5));kLight.intensity=dn*.9+(ks.st==='charge'?.9:0)+1.8*step(4.6,4.9,T.tK)*(1-step(6,6.4,T.tK));aLight.position.copy(N.out.c).add(_a.set(0,.2,.9));aLight.intensity=dn*(.5+.8*rage)+(as.st==='charge'?2.5:0)+6*step(-.5,-.2,T.tA)*(1-step(1.1,1.5,T.tA));hitLight.intensity=fx.hit*(4+4*dn)*(REDUCED?.3:1);
+ if(K.id==='bulb'){kLight.position.copy(K.out.c).add(_a.set(0,-.45,1.1));kLight.intensity=K.vis&&K.form==='hero'?(.35+1.2*dn+2.2*bk)*Math.min(2.4,K.lamp||0):0}if(N.id==='bulb'&&N!==K){aLight.position.copy(N.out.c).add(_a.set(0,-.45,1.1));aLight.intensity=N.vis&&N.form==='hero'?(.35+1.2*dn+2.2*bk)*Math.min(2.4,N.lamp||0):0}}
 function post(v,w){const u=fin.uniforms;_v.copy(fx.bp).project(camera);u.uC.value.set(clamp(_v.x*.5+.5,.1,.9),clamp(_v.y*.5+.5,.1,.9));u.uAb.value=(level==='high'?.1:0)+(fx.ab>.01?fx.ab:0);u.uB.value=REDUCED||fx.blur<.01?0:Math.min(fx.blur,1.1);u.uT.value=w;u.uAs.value=camera.aspect;
  u.uL.value=Math.min(1,fx.lines)*(REDUCED?.3:1);u.uI.value=!REDUCED&&fx.poster>0?1:0;u.uV.value=fx.pal;u.uF.value=fx.flash*(REDUCED?.4:1)}
 
 /* ── simulation events → effects ── */
-const tint=id=>id==='kite'?1:id==='spindle'?2:id==='gong'?3:id==='top'?4:id==='coil'?5:id==='chair'?6:id==='guitar'?7:id==='tree'?8:0,alt=id=>id==='kite'?0:1,smoke=(p,n=14)=>{F.dust(p,n,{s:3.4,size:.6,up:2,r:.4,life:.8});F.sparks(p,10,{s:7,c:1})};
+const tint=id=>id==='kite'?1:id==='spindle'?2:id==='gong'?3:id==='top'?4:id==='coil'?5:id==='chair'?6:id==='guitar'?7:id==='tree'?8:id==='bulb'?9:0,alt=id=>id==='kite'?0:1,smoke=(p,n=14)=>{F.dust(p,n,{s:3.4,size:.6,up:2,r:.4,life:.8});F.sparks(p,10,{s:7,c:1})};
 export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.x,e.y??.1,e.z):null,f=e.i!=null?g.fs[e.i]:null,dir=f?V(f.fx,.25,f.fz).multiplyScalar(7):null;
  switch(e.k){
  case'hit':F.impact(p,[0,.62,1.0,1.7][e.p],{c:tint(id),dir});if(e.p>2){F.dome(p,2.2,.4,tint(id));fx.kick=1;fx.lines=.8}if(e.dmg>=90){fx.poster=.05;fx.pal=alt(id)}break;
@@ -166,6 +178,11 @@ export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.
  case'crash':F.impact(p,1.5,{c:6});F.dome(p,2.6,.45,6);F.dust(V(p.x,.05,p.z),12,{s:4,size:.6});F.shock(V(p.x,.05,p.z),4,.45);fx.lines=.9;fx.kick=1;fx.poster=.05;fx.pal=1;break;
  case'gift':F.dust(V(p.x,.05,p.z),5,{s:2,size:.4});F.sparks(p,6,{s:3,c:8});break;
  case'burst':F.impact(p,1.35,{c:8});F.dome(p,2.3,.4,8);F.star(p,1.2,8);F.sparks(p,46,{s:11,c:8,g:7,life:1.5,size:.06});F.dust(V(p.x,.05,p.z),7,{s:3.4,size:.5});F.shock(V(p.x,.05,p.z),3,.4);break;
+ case'lit':{const h=by[e.i].out.p[3];F.sparks(V(h.x,h.y+.2,h.z),8+8*e.n,{s:4+e.n,c:9,g:2});if(e.n>2){F.dome(V(h.x,h.y+.2,h.z),1.5,.4,9);F.shock(V(f.x,.05,f.z),3,.45)}break}
+ case'flash':{by[e.i].flare=.8+.9*e.n;const R_=e.big?2.2+.8*e.n:1.2+.5*e.n;F.dome(p,R_,.4,9);F.star(p,.8+.45*e.n,9);F.sparks(p,14+16*e.n,{s:8+3*e.n,c:9,g:2,dir:e.big?undefined:dir});if(e.big)F.shock(V(p.x,.05,p.z),R_*1.6,.5);fx.flash=Math.max(fx.flash,.08+.13*e.n);if(e.n>1)fx.lines=.8;break}
+ case'daze':{const h=by[e.v].out.p[3];for(let n=0;n<=e.n;n++)F.star(V(h.x+rnd(-.3,.3),h.y+rnd(.1,.4),h.z+rnd(-.3,.3)),.35,9);break}
+ case'blown':F.star(p,.9,9);F.sparks(p,30,{s:6,c:0,g:9});F.dust(V(p.x,p.y+.25,p.z),6,{s:.9,size:.2,up:1.5,r:.12,life:.7});break;
+ case'relit':{const h=by[e.i].out.p[3];F.star(V(h.x,h.y+.3,h.z),.7,9);break}
  case'treat':F.star(p,.7,8);F.sparks(p,24,{s:3.5,c:8,g:-4,life:1.6});break;
  case'poof':smoke(p,6);break;
  case'onbeat':{const o=by[e.i],q=hole(o);Gt.ring(q,V(f.fx*.6,0,f.fz*.6),.8+.3*e.n,fx.w,.35);Gt.note(q,1+e.n,fx.w,.8+.12*e.n);break}
@@ -190,13 +207,13 @@ export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.
  case'sub':case'vanish':smoke(p,18);break;case'appear':smoke(p,10);break;
  case'awaken':F.dome(p,7,.8,tint(id));F.shock(V(e.x,.05,e.z),11,.8);F.groundHit(e.x,e.z,2.2);fx.flash=.35;fx.lines=1.2;fx.gust=1.3;fx.kick=1;break;
  case'ult':fx.flash=.45;fx.lines=1.4;fx.kick=1;break;
- case'chit':{const o=by[e.v],q=o.out.c.clone();if(e.kind==='coil'&&e.n){Co.strike(q.x,e.last?.05:q.y,q.z,fx.w,e.last?.3:.12,e.last?7:3,e.last?.5:.24)}const ground=q.y<1.3&&(e.last||e.kind==='anvil'&&e.n>0);F.impact(q,e.last?2.4:e.p*.65,{c:tint(id)});F.dome(q,e.last?6:2.2,.5,tint(id));if(ground)F.groundHit(q.x,q.z,e.last?4:1.8);if(e.kind==='guitar'&&e.last){F.chunks(q,8,{s:5,up:6});F.dust(V(q.x,.05,q.z),14,{s:5,size:.7})}if(e.kind==='tree'){F.sparks(q,e.last?120:26,{s:e.last?15:8,c:8,g:7,life:1.7,size:.065});if(e.last)F.star(V(q.x,1.2,q.z),2.6,8)}if(e.last||e.p>2){fx.poster=.066;fx.pal=alt(id)}if(e.last){fx.flash=.5;fx.gust=1.3}fx.lines=.8;break}
+ case'chit':{const o=by[e.v],q=o.out.c.clone();if(e.kind==='coil'&&e.n){Co.strike(q.x,e.last?.05:q.y,q.z,fx.w,e.last?.3:.12,e.last?7:3,e.last?.5:.24)}const ground=q.y<1.3&&e.kind!=='bulb'&&(e.last||e.kind==='anvil'&&e.n>0);F.impact(q,e.last?2.4:e.p*.65,{c:tint(id)});F.dome(q,e.last?6:2.2,.5,tint(id));if(ground)F.groundHit(q.x,q.z,e.last?4:1.8);if(e.kind==='guitar'&&e.last){F.chunks(q,8,{s:5,up:6});F.dust(V(q.x,.05,q.z),14,{s:5,size:.7})}if(e.kind==='tree'){F.sparks(q,e.last?120:26,{s:e.last?15:8,c:8,g:7,life:1.7,size:.065});if(e.last)F.star(V(q.x,1.2,q.z),2.6,8)}if(e.kind==='bulb'){F.star(q,e.last?2.8:1.3,9);F.sparks(q,e.last?110:24,{s:e.last?16:9,c:9,g:3});if(e.last)F.dome(V(by[e.i].out.c.x,1.4,by[e.i].out.c.z),9,.7,9)}if(e.last||e.p>2){fx.poster=.066;fx.pal=alt(id)}if(e.last){fx.flash=e.kind==='bulb'?.95:.5;fx.gust=1.3}fx.lines=.8;break}
  case'ko':fx.lines=1.4;fx.kick=1.5;if(e.why==='ko'){fx.flash=.4;fx.poster=.08;fx.pal=1}break;
  case'reset':cutCam();F.clearFx();break}}
 /* roster portraits are photographed from the real models at start-up */
 const shot=document.createElement('canvas');shot.width=shot.height=640;
-function photo(id){const x=shot.getContext('2d'),e=renderer.domElement;for(let i=0;i<14;i++)render({title:{view:'port:'+id}},.03,true);const h=by[0].out.p[3],k={kite:1,anvil:1.75,spindle:1.3,gong:1.05,top:1.02,coil:1.22,chair:1.04,guitar:1.2,tree:1.5}[id];camera.position.set(h.x+.75*k,h.y+.06*k,h.z+1.55*k);camera.lookAt(h.x+.02,h.y-.03*k,h.z);camera.fov=30;camera.updateProjectionMatrix();camera.updateMatrixWorld();U.ow.value=.006*k;if(id==='gong')Go.shield.position.y-=.24;comp.render();const s=Math.min(e.width,e.height);x.drawImage(e,(e.width-s)/2,(e.height-s)/2,s,s,0,0,640,640);return shot.toDataURL('image/jpeg',.86)}
-export function faces(){const o={};for(const id of['kite','anvil','spindle','gong','top','coil','chair','guitar','tree'])o[id]=photo(id);A=cast();cutCam();return o}
+function photo(id){const x=shot.getContext('2d'),e=renderer.domElement;for(let i=0;i<14;i++)render({title:{view:'port:'+id}},.03,true);const h=by[0].out.p[3],k={kite:1,anvil:1.75,spindle:1.3,gong:1.05,top:1.02,coil:1.22,chair:1.04,guitar:1.2,tree:1.5,bulb:1.42}[id];camera.position.set(h.x+.75*k,h.y+.06*k,h.z+1.55*k);camera.lookAt(h.x+.02,h.y-.03*k,h.z);camera.fov=30;camera.updateProjectionMatrix();camera.updateMatrixWorld();U.ow.value=.006*k;if(id==='gong')Go.shield.position.y-=.24;comp.render();const s=Math.min(e.width,e.height);x.drawImage(e,(e.width-s)/2,(e.height-s)/2,s,s,0,0,640,640);return shot.toDataURL('image/jpeg',.86)}
+export function faces(){const o={};for(const id of['kite','anvil','spindle','gong','top','coil','chair','guitar','tree','bulb'])o[id]=photo(id);A=cast();cutCam();return o}
 /* compile every shader behind the loading screen, so the first hit does not stutter */
 export async function warm(){const v={title:{view:'home'}};fx.w=1;const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});/* for the target the game draws into: aimed at the canvas they come out in another colour space, and are all made again mid-match */renderer.setRenderTarget(comp.renderTarget1);try{const p=renderer.compileAsync(scene,camera);renderer.setRenderTarget(null);await p}catch{renderer.setRenderTarget(null)}
  // and drawn once, all of it: the graphics driver only finishes the job at the first draw

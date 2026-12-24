@@ -1,6 +1,6 @@
 // The bot is just another input source: it looks at the match (a few frames late, like a person) and returns an input integer.
 import {BTN,pack,vecToDir} from './input.js';
-import {move,cfg,HP,onbeat} from './game.js';
+import {move,cfg,HP,onbeat,lit} from './game.js';
 export const LEVELS={
  easy:{name:'ฝึกหัด',lag:22,block:.22,agg:.35,combo:.35,sub:.08,ult:.3,parry:0,beat:.1,think:26},
  normal:{name:'ฮีโร่',lag:15,block:.5,agg:.6,combo:.7,sub:.3,ult:.7,parry:.05,beat:.6,think:16},
@@ -23,7 +23,7 @@ export function makeBot(i,level='normal',seed=7){
    if(beatGo&&me.id==='guitar'&&me.con===2&&M.n&&comboGo&&!onbeat(me)&&me.f<Math.max(M.s+M.a,M.late||0)+4){last=0;return 0}
    if(me.con&&comboGo){if(me.con===2&&me.en>=100&&rnd()<L.ult*.3)return tap(BTN.U);
     if(me.con===2&&!M.n&&!M.cost&&me.en>=45&&op.hp<500&&rnd()<.1)return tap(BTN.S,fw);
-    if(M.n){const{L:l,H:h}=M.n;return tap(!l||h&&me.con===2&&!M.air&&!M.lift&&rnd()<.3?BTN.H:BTN.L)}}last=0;return 0}
+    if(M.n){const{L:l,H:h}=M.n;return tap(!l||h&&me.con===2&&!M.air&&!M.lift&&rnd()<(lit(me)>1?.65:.3)?BTN.H:BTN.L)}}last=0;return 0}
   if(me.st==='throwing')return cfg(me).moves[me.th].n&&comboGo&&me.f>20?tap(BTN.H):0;
   // reactions to what it saw a moment ago
   const om=o.st==='atk'?cfg(op).moves[o.mv]:null,threat=om&&(o.f<om.s+om.a)&&(gap<om.reach+1.6||om.ult&&gap<9||om.radial||om.blink)||o.pj&&gap>1||o.st==='dash'&&gap<4;
@@ -57,6 +57,8 @@ export function makeBot(i,level='normal',seed=7){
   // presents: set them off when somebody stands near one, fetch one when hurt, and walk round the other side's
   if(me.id==='tree'){if(me.st==='idle'&&me.gf.length){let q=9,e=null,ed=6;for(const b of me.gf){const x=op.x-b.x,z=op.z-b.z,u=b.x-me.x,w=b.z-me.z,l=Math.sqrt(u*u+w*w);q=Math.min(q,Math.sqrt(x*x+z*z));if(l<ed&&g.wf-b.b>20){ed=l;e=b}}if(q<1.7&&me.en>=24&&rnd()<L.agg*.07)return tap(BTN.S,fw);if(e&&me.hp<HP*.75&&gap>2.6&&ed<gap){last=0;return pack(0,vecToDir(e.x-me.x,e.z-me.z))}}
    if(plan==='blink'&&(gap>2||me.gf.length))plan='shot';if(plan==='shot'&&me.gf.length>2)plan='strafe'}
+  // a full lamp has to go somewhere before it snaps
+  if(me.id==='bulb'){const n=lit(me);if(n&&me.st==='idle'&&gap<1.6+.3*n&&me.en>=22&&rnd()<L.agg*(n>2?.16:.03*n))return tap(BTN.S,fw);if(n>2&&gap>2.5&&plan!=='rush'&&rnd()<L.agg*.1)plan='rush';if(plan==='blink'&&(!n||gap>2.4))plan='shot'}
   if(op.gf.length&&me.st==='idle')for(const b of op.gf){const x=b.x-me.x,z=b.z-me.z,l=Math.sqrt(x*x+z*z);if(l<1.75&&x*dx+z*dz>0){if(boxId!==b.id){boxId=b.id;boxGo=rnd()<L.block+.15}if(boxGo){last=0;return pack(0,vecToDir(-z*strafe-x*.4,x*strafe-z*.4))}break}}
   // a wound-up top does not stop to think
   if(me.rg>0&&me.st==='idle'&&(plan==='strafe'||plan==='charge')&&rnd()<L.agg*.12)plan=gap<J?'jab':'rush';
