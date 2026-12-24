@@ -10,17 +10,18 @@ import * as Tp from './top.js';
 import * as Co from './coil.js';
 import * as Ch from './chair.js';
 import * as Gt from './guitar.js';
+import * as Er from './tree.js';
 import {SEG} from '../sim/game.js';
 import {CHARS} from '../sim/moves.js';
 import {glowM} from './city.js';
 import {comp,msrt,lit,fin,bloom} from './post.js';
-import {Actor,formTimes,slot,cinePlay,SEAMS,SY} from './anim.js';
+import {Actor,formTimes,slot,cinePlay,SEAMS,SY,DROPS} from './anim.js';
 import * as F from './fx.js';
 import {Twin} from './twin.js';
 import {updCam,cutCam,camYaw,thumb} from './camera.js';
 export {camYaw,thumb};
 const {fx}=F,_v=V(),_c0=C('#fff');
-const cast=()=>({kite:new Actor('kite'),anvil:new Actor('anvil'),spindle:new Actor('spindle'),gong:new Actor('gong'),top:new Actor('top'),coil:new Actor('coil'),chair:new Actor('chair'),guitar:new Actor('guitar')});const arcGong=F.mkArc(2),arcTop=F.mkArc(3),arcCoil=F.mkArc(4),arcChair=F.mkArc(5),arcGtr=F.mkArc(6);
+const cast=()=>({kite:new Actor('kite'),anvil:new Actor('anvil'),spindle:new Actor('spindle'),gong:new Actor('gong'),top:new Actor('top'),coil:new Actor('coil'),chair:new Actor('chair'),guitar:new Actor('guitar'),tree:new Actor('tree')});const arcGong=F.mkArc(2),arcTop=F.mkArc(3),arcCoil=F.mkArc(4),arcChair=F.mkArc(5),arcGtr=F.mkArc(6),arcTree=F.mkArc(7);
 const TW={};/* second bodies, by hero */let A2={};const second=id=>A2[id]??=new Actor(id,TW[id]??=new Twin(id));
 let A=cast(),dn=0,rage=0,cyA=0,last=null,by=[null,null];
 
@@ -47,13 +48,13 @@ export function render(v,dt,calm){if(!calm)adapt(dt);if(!v)v=last;if(!v)return;l
  let fs=v.fs;if(v.title){const q=v.title.view,port=q.startsWith('port:')?q.slice(5):null,{a='kite',b='anvil',lit=0}=v.title,sel=!port&&q!=='home'&&q!=='splash';
   fs=port?[stand(port,0,.3,0)]:sel?[a&&stand(a,-1.75,.75,lit!==1?1:0),b&&stand(b,1.75,-.75,lit===1?1:0)].filter(Boolean):[stand('kite',q==='home'?-.75:-1.05,.8,0),stand('anvil',q==='home'?1.05:1.35,-.8,0)];if(!port)fs.forEach((f,i)=>{f.i=i});if(sel)for(const f of fs)f.sn+=10*(1+f.id.length)+f.i*3}
  // two of the same hero: the one who is not the player gets the second body
- const me=v.me||0,ti=fs[1]&&fs[0].id===fs[1].id?1-me:-1,tw=ti<0?null:second(fs[ti].id),body=tw?.body,K=A.kite,N=A.anvil,Q=A.spindle,O=A.gong,J=A.top,Z=A.coil,W_=A.chair,Y_=A.guitar,ids=fs.map(f=>f.id);by=fs.map((f,i)=>i===ti?tw:A[f.id]);for(const k in A)if(!by.includes(A[k]))A[k].vis=false;for(const k in TW)if(TW[k]!==body)TW[k].hide();
+ const me=v.me||0,ti=fs[1]&&fs[0].id===fs[1].id?1-me:-1,tw=ti<0?null:second(fs[ti].id),body=tw?.body,K=A.kite,N=A.anvil,Q=A.spindle,O=A.gong,J=A.top,Z=A.coil,W_=A.chair,Y_=A.guitar,X_=A.tree,ids=fs.map(f=>f.id);by=fs.map((f,i)=>i===ti?tw:A[f.id]);for(const k in A)if(!by.includes(A[k]))A[k].vis=false;for(const k in TW)if(TW[k]!==body)TW[k].hide();
  // whoever is being held is posed first, so the holder's hands can find them
  const hold=fs.find(f=>f.st==='throwing')||v.cine&&fs[v.cine.i]||fs[0],one=(s,o)=>by[s.i].update(s,{intro:v.intro,cine:v.cine,foe:o?.id,other:o&&by[o.i].out.c.lengthSq()?by[o.i].info(o):null},w,wd);Sp.startFrame();
  for(const s of fs)if(s!==hold)one(s,hold);one(hold,fs.find(f=>f!==hold));
  const T={tA:99,tK:99,tS:99};if(v.intro!=null)ids.forEach((id,i)=>{const q=formTimes(v.intro,id,ids[1-i]),k={kite:'tK',anvil:'tA',spindle:'tS'}[id];if(k)T[k]=q[k]});
- if(tw){kite.show=tw.id==='kite';anvil.show=tw.id==='anvil';Sp.dress(tw.form,tw.id==='spindle',tw.line);Go.dress(tw.form,tw.id==='gong',fs[ti].ec,tw.line);Tp.dress(tw.form,tw.id==='top',tw.ang,tw.line);Co.dress(tw.form,tw.id==='coil',tw.line);Ch.dress(tw.form,tw.id==='chair',tw.line);Gt.dress(tw.form,tw.id==='guitar',tw.line,tw.broke);F.updForm(T.tA,T.tK,tw.out,tw.out,w);body.sync(tw.vis)}
- kite.show=K.vis;anvil.show=N.vis;Sp.dress(Q.form,Q.vis,Q.line);Go.dress(O.form,O.vis,fs[by.indexOf(O)]?.ec,O.line);Tp.dress(J.form,J.vis,J.ang,J.line);Co.dress(Z.form,Z.vis,Z.line);Ch.dress(W_.form,W_.vis,W_.line);Gt.dress(Y_.form,Y_.vis,Y_.line,Y_.broke);F.updForm(T.tA,T.tK,N.out,K.out,w);
+ if(tw){kite.show=tw.id==='kite';anvil.show=tw.id==='anvil';Sp.dress(tw.form,tw.id==='spindle',tw.line);Go.dress(tw.form,tw.id==='gong',fs[ti].ec,tw.line);Tp.dress(tw.form,tw.id==='top',tw.ang,tw.line);Co.dress(tw.form,tw.id==='coil',tw.line);Ch.dress(tw.form,tw.id==='chair',tw.line);Gt.dress(tw.form,tw.id==='guitar',tw.line,tw.broke);Er.dress(tw.form,tw.id==='tree',tw.line,tw.drop);F.updForm(T.tA,T.tK,tw.out,tw.out,w);body.sync(tw.vis)}
+ kite.show=K.vis;anvil.show=N.vis;Sp.dress(Q.form,Q.vis,Q.line);Go.dress(O.form,O.vis,fs[by.indexOf(O)]?.ec,O.line);Tp.dress(J.form,J.vis,J.ang,J.line);Co.dress(Z.form,Z.vis,Z.line);Ch.dress(W_.form,W_.vis,W_.line);Gt.dress(Y_.form,Y_.vis,Y_.line,Y_.broke);Er.dress(X_.form,X_.vis,X_.line,X_.drop);Er.lights[0].on=X_.vis&&X_.form==='hero';Er.lights[1].on=tw?.id==='tree'&&tw.vis&&tw.form==='hero';F.updForm(T.tA,T.tK,N.out,K.out,w);
  fs.forEach((f,i)=>{const o=by[i];o.striking=f.st==='atk'||!!v.cine;if(o.id==='kite'&&o.vis&&o.hist.length>2)F.smear(o.body,o.out.c,o.at(w-.012))});
  // events that belong to the drawn body rather than the simulation
  for(const o of by)if(o.id==='anvil'&&o.vis&&o.stepped&&wd){const p=o.out.p[o.steps%2?12:15];F.dust(V(p.x,.05,p.z),4,{s:2,size:.45,up:1});fx.shake=Math.max(fx.shake,v.intro!=null?.05:.018)}
@@ -68,7 +69,7 @@ export function render(v,dt,calm){if(!calm)adapt(dt);if(!v)v=last;if(!v)return;l
  const pair=tw?(tw.id==='kite'?[tw,K]:[A[tw.id],tw]):by[1]&&slot(ids[0],ids[1])?[by[1],by[0]]:[by[0],by[1]||by[0]];
  if(v.intro!=null&&wd){const o=pair[v.intro<SEG?0:1];if(o.stepped)steps.push(o.id)}
  updCam({a:fs[me],b:fs[1-me],first:pair[0],second:pair[1],cine:v.cine,intro:v.intro,ko:v.ko,win:v.win,title:v.title},w,dt);
- F.updTrails(K);F.updGhosts(K);F.updArcs({k:K,a:N});if(tw?.id==='kite'){F.updTrails(tw,body.trail);F.updGhosts(tw,body.ghosts)}F.updArcs({k:O},arcGong);F.updArcs({k:J},arcTop);F.updArcs({k:Z},arcCoil);F.updArcs({k:W_},arcChair);F.updArcs({k:Y_},arcGtr);if(body?.arc)F.updArcs({[tw.id==='anvil'?'a':'k']:tw},body.arc);tolls(v,fs,w);whirls(v,fs,w,wd);volts(v,fs,w,wd);seats(v,fs);gig(v,fs,w,wd);F.updShots(v.pj||[],wd);
+ F.updTrails(K);F.updGhosts(K);F.updArcs({k:K,a:N});if(tw?.id==='kite'){F.updTrails(tw,body.trail);F.updGhosts(tw,body.ghosts)}F.updArcs({k:O},arcGong);F.updArcs({k:J},arcTop);F.updArcs({k:Z},arcCoil);F.updArcs({k:W_},arcChair);F.updArcs({k:Y_},arcGtr);F.updArcs({k:X_},arcTree);if(body?.arc)F.updArcs({[tw.id==='anvil'?'a':'k']:tw},body.arc);tolls(v,fs,w);whirls(v,fs,w,wd);volts(v,fs,w,wd);seats(v,fs);gig(v,fs,w,wd);parcels(v,fs,w,wd);F.updShots(v.pj||[],wd);
  light(v,fs,ti,T,w,dt);F.updFx(wd);Sp.endFrame();post(v,w,dt);
  renderer.info.reset();comp.render();stat.t=renderer.info.render.triangles;stat.c=renderer.info.render.calls}
 
@@ -121,7 +122,18 @@ function gig(v,fs,w,wd){fs.forEach((f,i)=>{if(f.id!=='guitar')return;const o=by[
  const c=v.cine;if(c&&c.k==='guitar'){for(const t of[70,88,106,124,142])if(gigF<t-6&&c.F>=t-6&&c.F<t){const o=by[c.i],p=hole(o),e=by[1-c.i].out.c.clone().sub(p);for(let k=0;k<2;k++)Gt.ring(p,e,1.1+k*.5,w,.16,k*.03);Gt.note(p,3,w)}gigF=c.F}else gigF=0;
  Gt.splinters(c);Gt.music(v.pj||[],w,camera)}
 
-const GLOW={guitar:'#ffd9a0',chair:'#ff4a2e',coil:'#b44dff',top:'#ffb52e',gong:'#38d0ff',kite:'#ff3d92',anvil:'#ff7a22',spindle:'#b9e23a'},GONE={st:'gone',awake:0};
+/* CHRISTMAS TREE: every present there is, held, thrown, waiting on the floor or falling out of the sky, and the star that arrives last */
+const seen=new Map(),starry=[0,0],_q1=new THREE.Quaternion(),_e1=new THREE.Euler();
+function parcels(v,fs,w,wd){Er.gifts.begin();const put=(k,x,y,z,s,rx=0,ry=0,rz=0)=>Er.gifts.add(k,_v.set(x,y,z),_q1.setFromEuler(_e1.set(rx,ry,rz)),s);
+ fs.forEach((f,i)=>{if(f.id!=='tree')return;const o=by[i];
+  if(o.vis&&o.box){const a=o.out.p[6],b=o.out.p[9],h=o.out;_a.copy(a).lerp(b,.5);const d=V(0,-1,0).applyQuaternion(h.q[6]).add(V(0,-1,0).applyQuaternion(h.q[9])).multiplyScalar(.09);_q1.setFromAxisAngle(d.clone().set(0,1,0),o.root.yaw);const civ=v.intro!=null;if(civ)_a.y-=.05;Er.gifts.add(civ?1:f.sn%3,_a.add(d),_q1,civ?.62:.72)}
+  for(const b of f.gf||[]){let t=seen.get(b.id);if(t===undefined||t>w){if(seen.size>60)seen.clear();seen.set(b.id,t=w)}const u=Math.min(1,(w-t)/.2),k=.8*(u<1?u*(1+.9*(1-u)*Math.sin(u*3.1)*1.6):1+.035*Math.sin(w*8+b.id));put(b.id%3,b.x,.2*k,b.z,k,0,b.id*1.7,.03*Math.sin(w*8+b.id))}
+  if(v.intro!=null){const t=formTimes(v.intro,'tree',fs[1-i]?.id).tS,n=t<.96?0:t<2.06?1:2;if(n>starry[i]&&t<2.5){const c=o.out.c;if(n===1){F.sparks(c.clone(),26,{s:7,c:8});F.dome(c.clone(),1.7,.4,8)}else{const h=o.out.p[3].clone();h.y+=.5;F.star(h,1.5,8);F.sparks(h,40,{s:8,c:8,g:5});F.shock(V(c.x,.05,c.z),4,.5);F.dome(c.clone(),2.8,.5,8)}}starry[i]=n;if(n===1&&t>1.6&&wd){const h=o.out.p[3];F.sparks(V(h.x,h.y+.5+o.drop,h.z),2,{s:2,c:8,g:2})}}else starry[i]=0});
+ for(const p of v.pj||[])if(p.k==='gift'){const q=1-Math.max(0,p.l)/28;put(p.id%3,p.x,Math.max(.2,1.25-1.0*q*q+.35*Math.sin(q*3.1))+(p.y||0),p.z,.8,q*7,Math.atan2(p.fx,p.fz),0)}
+ const c=v.cine;if(c&&c.k==='tree'&&c.F<190){const o=by[1-c.i].out.c,h=c.vk==='anvil'?2.1:1.65;DROPS.forEach((t,i)=>{if(c.F<t-15)return;const u=inv(t-15,t,c.F),q=inv(t,t+15,c.F),a=.5+i*1.31,r=(c.vk==='anvil'?1.15:.92)*q,s=1.05-.12*(i%2);put(i%3,o.x+Math.cos(a)*r,u<1?lerp(8,h,u*u):lerp(h,.2*s,q)+4*.45*q*(1-q),o.z+Math.sin(a)*r,s,(1-u)*2+q*(1-q)*3,a+i,(q<1?q*6.283:0)*(i%2?1:-1))})}
+ Er.gifts.end()}
+
+const GLOW={tree:'#ffd24a',guitar:'#ffd9a0',chair:'#ff4a2e',coil:'#b44dff',top:'#ffb52e',gong:'#38d0ff',kite:'#ff3d92',anvil:'#ff7a22',spindle:'#b9e23a'},GONE={st:'gone',awake:0};
 function light(v,fs,ti,T,w,dt){const ai=Math.max(0,fs.findIndex(f=>f.id==='anvil'))||(fs[0].id==='anvil'?0:fs.length-1),ki=1-ai,as=fs[ai],ks=fs[ki]||GONE,N=by[ai],K=by[ki]||N,awake=fs.some(f=>f.awake),tw=ti<0?null:by[ti].body;
  kLight.color.set(GLOW[K.id]);aLight.color.set(GLOW[N.id]);
  dn=damp(dn,v.cine?.85:awake?1:0,2.2,dt);const heat=(f,i)=>f.awake?1:v.cine?.k==='anvil'&&v.cine.i===i?.6:f.st==='charge'?.35:0,glow=f=>f.awake||v.cine?.k==='kite'?1.7:f.st==='charge'?1.5:.9;let hot=0,kg=.9;
@@ -137,7 +149,7 @@ function post(v,w){const u=fin.uniforms;_v.copy(fx.bp).project(camera);u.uC.valu
  u.uL.value=Math.min(1,fx.lines)*(REDUCED?.3:1);u.uI.value=!REDUCED&&fx.poster>0?1:0;u.uV.value=fx.pal;u.uF.value=fx.flash*(REDUCED?.4:1)}
 
 /* ── simulation events → effects ── */
-const tint=id=>id==='kite'?1:id==='spindle'?2:id==='gong'?3:id==='top'?4:id==='coil'?5:id==='chair'?6:id==='guitar'?7:0,alt=id=>id==='kite'?0:1,smoke=(p,n=14)=>{F.dust(p,n,{s:3.4,size:.6,up:2,r:.4,life:.8});F.sparks(p,10,{s:7,c:1})};
+const tint=id=>id==='kite'?1:id==='spindle'?2:id==='gong'?3:id==='top'?4:id==='coil'?5:id==='chair'?6:id==='guitar'?7:id==='tree'?8:0,alt=id=>id==='kite'?0:1,smoke=(p,n=14)=>{F.dust(p,n,{s:3.4,size:.6,up:2,r:.4,life:.8});F.sparks(p,10,{s:7,c:1})};
 export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.x,e.y??.1,e.z):null,f=e.i!=null?g.fs[e.i]:null,dir=f?V(f.fx,.25,f.fz).multiplyScalar(7):null;
  switch(e.k){
  case'hit':F.impact(p,[0,.62,1.0,1.7][e.p],{c:tint(id),dir});if(e.p>2){F.dome(p,2.2,.4,tint(id));fx.kick=1;fx.lines=.8}if(e.dmg>=90){fx.poster=.05;fx.pal=alt(id)}break;
@@ -152,6 +164,10 @@ export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.
  case'chair':F.dust(p,7,{s:2.6,size:.5});F.sparks(p,6,{s:4,c:6});fx.shake=Math.max(fx.shake,.03);break;
  case'pick':if(e.far)smoke(p,8);else F.star(V(e.x+f.fx*.3,1.2,e.z+f.fz*.3),.5,6);break;
  case'crash':F.impact(p,1.5,{c:6});F.dome(p,2.6,.45,6);F.dust(V(p.x,.05,p.z),12,{s:4,size:.6});F.shock(V(p.x,.05,p.z),4,.45);fx.lines=.9;fx.kick=1;fx.poster=.05;fx.pal=1;break;
+ case'gift':F.dust(V(p.x,.05,p.z),5,{s:2,size:.4});F.sparks(p,6,{s:3,c:8});break;
+ case'burst':F.impact(p,1.35,{c:8});F.dome(p,2.3,.4,8);F.star(p,1.2,8);F.sparks(p,46,{s:11,c:8,g:7,life:1.5,size:.06});F.dust(V(p.x,.05,p.z),7,{s:3.4,size:.5});F.shock(V(p.x,.05,p.z),3,.4);break;
+ case'treat':F.star(p,.7,8);F.sparks(p,24,{s:3.5,c:8,g:-4,life:1.6});break;
+ case'poof':smoke(p,6);break;
  case'onbeat':{const o=by[e.i],q=hole(o);Gt.ring(q,V(f.fx*.6,0,f.fz*.6),.8+.3*e.n,fx.w,.35);Gt.note(q,1+e.n,fx.w,.8+.12*e.n);break}
  case'echo':F.star(p,.45+.2*e.n,7);F.sparks(p,8+5*e.n,{s:6,c:7});for(let n=0;n<e.n;n++)Gt.ring(p,V(f.fx*.5,0,f.fz*.5),.8+.35*n,fx.w,.32,n*.05);Gt.note(p,e.n,fx.w);fx.shake=Math.max(fx.shake,.03*e.n);break;
  case'turn':Gt.ring(p,V(-.01,0,-.01),1.1,fx.w,.3);F.star(p,.7,7);break;
@@ -174,13 +190,13 @@ export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.
  case'sub':case'vanish':smoke(p,18);break;case'appear':smoke(p,10);break;
  case'awaken':F.dome(p,7,.8,tint(id));F.shock(V(e.x,.05,e.z),11,.8);F.groundHit(e.x,e.z,2.2);fx.flash=.35;fx.lines=1.2;fx.gust=1.3;fx.kick=1;break;
  case'ult':fx.flash=.45;fx.lines=1.4;fx.kick=1;break;
- case'chit':{const o=by[e.v],q=o.out.c.clone();if(e.kind==='coil'&&e.n){Co.strike(q.x,e.last?.05:q.y,q.z,fx.w,e.last?.3:.12,e.last?7:3,e.last?.5:.24)}const ground=q.y<1.3&&(e.last||e.kind==='anvil'&&e.n>0);F.impact(q,e.last?2.4:e.p*.65,{c:tint(id)});F.dome(q,e.last?6:2.2,.5,tint(id));if(ground)F.groundHit(q.x,q.z,e.last?4:1.8);if(e.kind==='guitar'&&e.last){F.chunks(q,8,{s:5,up:6});F.dust(V(q.x,.05,q.z),14,{s:5,size:.7})}if(e.last||e.p>2){fx.poster=.066;fx.pal=alt(id)}if(e.last){fx.flash=.5;fx.gust=1.3}fx.lines=.8;break}
+ case'chit':{const o=by[e.v],q=o.out.c.clone();if(e.kind==='coil'&&e.n){Co.strike(q.x,e.last?.05:q.y,q.z,fx.w,e.last?.3:.12,e.last?7:3,e.last?.5:.24)}const ground=q.y<1.3&&(e.last||e.kind==='anvil'&&e.n>0);F.impact(q,e.last?2.4:e.p*.65,{c:tint(id)});F.dome(q,e.last?6:2.2,.5,tint(id));if(ground)F.groundHit(q.x,q.z,e.last?4:1.8);if(e.kind==='guitar'&&e.last){F.chunks(q,8,{s:5,up:6});F.dust(V(q.x,.05,q.z),14,{s:5,size:.7})}if(e.kind==='tree'){F.sparks(q,e.last?120:26,{s:e.last?15:8,c:8,g:7,life:1.7,size:.065});if(e.last)F.star(V(q.x,1.2,q.z),2.6,8)}if(e.last||e.p>2){fx.poster=.066;fx.pal=alt(id)}if(e.last){fx.flash=.5;fx.gust=1.3}fx.lines=.8;break}
  case'ko':fx.lines=1.4;fx.kick=1.5;if(e.why==='ko'){fx.flash=.4;fx.poster=.08;fx.pal=1}break;
  case'reset':cutCam();F.clearFx();break}}
 /* roster portraits are photographed from the real models at start-up */
 const shot=document.createElement('canvas');shot.width=shot.height=640;
-function photo(id){const x=shot.getContext('2d'),e=renderer.domElement;for(let i=0;i<14;i++)render({title:{view:'port:'+id}},.03,true);const h=by[0].out.p[3],k={kite:1,anvil:1.75,spindle:1.3,gong:1.05,top:1.02,coil:1.22,chair:1.04,guitar:1.2}[id];camera.position.set(h.x+.75*k,h.y+.06*k,h.z+1.55*k);camera.lookAt(h.x+.02,h.y-.03*k,h.z);camera.fov=30;camera.updateProjectionMatrix();camera.updateMatrixWorld();U.ow.value=.006*k;if(id==='gong')Go.shield.position.y-=.24;comp.render();const s=Math.min(e.width,e.height);x.drawImage(e,(e.width-s)/2,(e.height-s)/2,s,s,0,0,640,640);return shot.toDataURL('image/jpeg',.86)}
-export function faces(){const o={};for(const id of['kite','anvil','spindle','gong','top','coil','chair','guitar'])o[id]=photo(id);A=cast();cutCam();return o}
+function photo(id){const x=shot.getContext('2d'),e=renderer.domElement;for(let i=0;i<14;i++)render({title:{view:'port:'+id}},.03,true);const h=by[0].out.p[3],k={kite:1,anvil:1.75,spindle:1.3,gong:1.05,top:1.02,coil:1.22,chair:1.04,guitar:1.2,tree:1.5}[id];camera.position.set(h.x+.75*k,h.y+.06*k,h.z+1.55*k);camera.lookAt(h.x+.02,h.y-.03*k,h.z);camera.fov=30;camera.updateProjectionMatrix();camera.updateMatrixWorld();U.ow.value=.006*k;if(id==='gong')Go.shield.position.y-=.24;comp.render();const s=Math.min(e.width,e.height);x.drawImage(e,(e.width-s)/2,(e.height-s)/2,s,s,0,0,640,640);return shot.toDataURL('image/jpeg',.86)}
+export function faces(){const o={};for(const id of['kite','anvil','spindle','gong','top','coil','chair','guitar','tree'])o[id]=photo(id);A=cast();cutCam();return o}
 /* compile every shader behind the loading screen, so the first hit does not stutter */
 export async function warm(){const v={title:{view:'home'}};fx.w=1;const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});/* for the target the game draws into: aimed at the canvas they come out in another colour space, and are all made again mid-match */renderer.setRenderTarget(comp.renderTarget1);try{const p=renderer.compileAsync(scene,camera);renderer.setRenderTarget(null);await p}catch{renderer.setRenderTarget(null)}
  // and drawn once, all of it: the graphics driver only finishes the job at the first draw

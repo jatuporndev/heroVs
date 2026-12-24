@@ -10,14 +10,16 @@ import {top} from './top.js';
 import {coil} from './coil.js';
 import * as Ch from './chair.js';
 import * as Gt from './guitar.js';
+import * as Er from './tree.js';
 import {mkTrail,mkArc,mkGhosts} from './fx.js';
 export class Twin{
- constructor(id){const src=this.src={kite,anvil,spindle:Sp.spindle,gong:Go.gong,top,coil,chair:Ch.chair,guitar:Gt.guitar}[id];this.id=id;this.out=newOut();this.rage={value:0};this.kglow={value:1};this.mats=new Map();this.map=new Map();this.pairs=[];this.loose=[];this.on=true;
+ constructor(id){const src=this.src={kite,anvil,spindle:Sp.spindle,gong:Go.gong,top,coil,chair:Ch.chair,guitar:Gt.guitar,tree:Er.tree}[id];this.id=id;this.out=newOut();this.rage={value:0};this.kglow={value:1};this.mats=new Map();this.map=new Map();this.pairs=[];this.loose=[];this.on=true;
   this.bones=BN.map(n=>{const b=new THREE.Bone();b.name=n;b.matrixAutoUpdate=false;scene.add(b);return b});this.skel=new THREE.Skeleton(this.bones,src.skel.boneInverses.map(m=>m.clone()));
   src.bones.forEach((b,i)=>{for(const c of b.children)this.bones[i].add(this.tree(c))});
   this.skins=src.skins.map(s=>{const m=new THREE.SkinnedMesh(s.geometry,this.mat(s.material));m.frustumCulled=false;m.castShadow=s.castShadow;m.receiveShadow=s.receiveShadow;m.bind(this.skel,new THREE.Matrix4());scene.add(m);return[s,m]});
   if(id==='kite'){this.trail=mkTrail(this.mat(scarf.material));this.ghosts=mkGhosts();this.loose.push([scarf,this.trail.scarf])}
-  if(id!=='spindle')this.arc=mkArc({gong:2,top:3,coil:4,chair:5,guitar:6}[id]);
+  if(id!=='spindle')this.arc=mkArc({gong:2,top:3,coil:4,chair:5,guitar:6,tree:7}[id]);
+  if(id==='tree')this.pose=Er.mkPose({apply:o=>this.apply(o),whip:this.whip=Er.lights[1]});
   if(id==='guitar'){const s=this.seat=this.tree(Gt.axe,true);scene.add(s);this.loose.push([Gt.axe,s]);const fl=this.map.get(Gt.flash);this.pairs=this.pairs.filter(([a])=>a!==Gt.flash);this.pose=Gt.mkPose({apply:o=>this.apply(o),axe:s,flash:fl})}
   if(id==='chair'){const s=this.seat=this.tree(Ch.seat,true);scene.add(s);this.loose.push([Ch.seat,s]);const tl=this.map.get(Ch.tail);this.pairs=this.pairs.filter(([a])=>a!==Ch.tail);this.pose=Ch.mkPose({apply:o=>this.apply(o),seat:s,tail:tl})}
   if(id==='gong'){const s=this.tree(Go.shield,true);scene.add(s);this.loose.push([Go.shield,s]);this.pose=Go.mkPose({apply:o=>this.apply(o),shield:s})}

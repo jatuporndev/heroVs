@@ -6,7 +6,7 @@ export const LEVELS={
  normal:{name:'ฮีโร่',lag:15,block:.5,agg:.6,combo:.7,sub:.3,ult:.7,parry:.05,beat:.6,think:16},
  hard:{name:'ตำนาน',lag:9,block:.76,agg:.8,combo:.94,sub:.55,ult:1,parry:.16,beat:.7,think:9}};
 export function makeBot(i,level='normal',seed=7){
- const L=LEVELS[level],past=[];let s=seed|0||1,plan='wait',pt=0,strafe=1,hold=0,held=0,guard=0,seen=-1,resp=0,subSn=-1,subGo=0,comboGo=1,last=0,comboSn=-1,beatGo=0;
+ const L=LEVELS[level],past=[];let s=seed|0||1,plan='wait',pt=0,strafe=1,hold=0,held=0,guard=0,seen=-1,resp=0,subSn=-1,subGo=0,comboGo=1,last=0,comboSn=-1,beatGo=0,boxId=-1,boxGo=false;
  const rnd=()=>{s=(s*1664525+1013904223)|0;return(s>>>0)/4294967296};
  return g=>{
   const me=g.fs[i],op=g.fs[1-i];past.push({st:op.st,mv:op.mv,f:op.f,sn:op.sn,y:op.y,pj:g.pj.some(p=>p.i!==i)});if(past.length>L.lag)past.shift();
@@ -54,6 +54,10 @@ export function makeBot(i,level='normal',seed=7){
   if(me.id==='coil'&&me.ch&&me.st==='idle'&&gap<7.5&&rnd()<L.agg*(me.ch>2?.07:.012)*(o.st==='atk'||open?2.5:1))return tap(BTN.H);if(me.id==='coil'&&plan==='blink'&&gap>4)plan='shot';
   // CHAIR goes back for it when there is room, or kicks you at it when you stand in between
   if(me.id==='chair'&&me.kd===2&&me.st==='idle'){const ax=me.kx-me.x,az=me.kz-me.z,q=Math.sqrt(ax*ax+az*az)||1,on=(ax*dx+az*dz)/q/d;if(gap<1.5&&q>d&&on>.9&&rnd()<L.agg*.08)return tap(BTN.H);if((gap>3||me.kt>240)&&rnd()<L.agg*.05)return tap(BTN.S)}
+  // presents: set them off when somebody stands near one, fetch one when hurt, and walk round the other side's
+  if(me.id==='tree'){if(me.st==='idle'&&me.gf.length){let q=9,e=null,ed=6;for(const b of me.gf){const x=op.x-b.x,z=op.z-b.z,u=b.x-me.x,w=b.z-me.z,l=Math.sqrt(u*u+w*w);q=Math.min(q,Math.sqrt(x*x+z*z));if(l<ed&&g.wf-b.b>20){ed=l;e=b}}if(q<1.7&&me.en>=24&&rnd()<L.agg*.07)return tap(BTN.S,fw);if(e&&me.hp<HP*.75&&gap>2.6&&ed<gap){last=0;return pack(0,vecToDir(e.x-me.x,e.z-me.z))}}
+   if(plan==='blink'&&(gap>2||me.gf.length))plan='shot';if(plan==='shot'&&me.gf.length>2)plan='strafe'}
+  if(op.gf.length&&me.st==='idle')for(const b of op.gf){const x=b.x-me.x,z=b.z-me.z,l=Math.sqrt(x*x+z*z);if(l<1.75&&x*dx+z*dz>0){if(boxId!==b.id){boxId=b.id;boxGo=rnd()<L.block+.15}if(boxGo){last=0;return pack(0,vecToDir(-z*strafe-x*.4,x*strafe-z*.4))}break}}
   // a wound-up top does not stop to think
   if(me.rg>0&&me.st==='idle'&&(plan==='strafe'||plan==='charge')&&rnd()<L.agg*.12)plan=gap<J?'jab':'rush';
   if(me.id==='top'&&plan==='shot'&&gap<2.4&&me.en>=24)plan='blink';
