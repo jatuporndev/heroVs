@@ -33,6 +33,20 @@ const SUN=V(-.62,.72,.42).normalize(),SKYSUN=V(-.42,.17,-1).normalize();
 const DAY={hz:C('#f1d48c'),sun:C('#fff0cc'),sky:C('#a9d6cf'),gr:C('#b08a5c'),tint:C('#ffffff')},DUSK={hz:C('#a8694e'),sun:C('#ffd3a4'),sky:C('#8fb0c8'),gr:C('#6a5a5c'),tint:C('#c4aaa0')};
 const kLight=new THREE.PointLight('#ff3d92',0,9,1.6),aLight=new THREE.PointLight('#ff7a22',0,10,1.6),hitLight=new THREE.PointLight('#ffd9a0',0,16,1.4);scene.add(kLight,aLight,hitLight);
 
+/* Joints that keep their volume. The stock shader averages bone matrices, which pinches elbows, hips and shoulders flat when they bend or twist.
+   With USE_DQ the bones around a vertex are blended as dual quaternions, each measured from the vertex's main bone, so a stretched body (F.smear) still works. */
+THREE.ShaderChunk.skinbase_vertex+=`
+#if defined(USE_SKINNING)&&defined(USE_DQ)
+if(skinWeight.x<.995){mat4 dqI=inverse(boneMatX);vec4 dqR=vec4(0.),dqD=vec4(0.);
+ for(int i=0;i<4;i++){float w=i==0?skinWeight.x:i==1?skinWeight.y:i==2?skinWeight.z:skinWeight.w;if(w<.002)continue;
+  mat4 m=dqI*(i==0?boneMatX:i==1?boneMatY:i==2?boneMatZ:boneMatW);vec4 q=vec4(sqrt(max(0.,1.+m[0][0]-m[1][1]-m[2][2])),sqrt(max(0.,1.-m[0][0]+m[1][1]-m[2][2])),sqrt(max(0.,1.-m[0][0]-m[1][1]+m[2][2])),sqrt(max(0.,1.+m[0][0]+m[1][1]+m[2][2])))*.5;
+  q.xyz*=vec3(m[1][2]<m[2][1]?-1.:1.,m[2][0]<m[0][2]?-1.:1.,m[0][1]<m[1][0]?-1.:1.);q=normalize(q);vec3 t=m[3].xyz;
+  dqR+=q*w;dqD+=.5*vec4(t*q.w+cross(t,q.xyz),-dot(t,q.xyz))*w;}
+ float n=length(dqR);dqR/=n;dqD/=n;vec3 t=2.*(dqD.xyz*dqR.w-dqR.xyz*dqD.w+cross(dqR.xyz,dqD.xyz));float x=dqR.x,y=dqR.y,z=dqR.z,s=dqR.w;
+ boneMatX=boneMatX*mat4(1.-2.*(y*y+z*z),2.*(x*y+s*z),2.*(x*z-s*y),0.,2.*(x*y-s*z),1.-2.*(x*x+z*z),2.*(y*z+s*x),0.,2.*(x*z+s*y),2.*(y*z-s*x),1.-2.*(x*x+y*y),0.,t,1.);boneMatY=boneMatZ=boneMatW=boneMatX;}
+#endif
+`;
+export const dq=m=>{(m.defines??={}).USE_DQ='';return m};
 /* ───────────────────────── 6. Toon materials + ink outline ───────────────────────── */
 const grad=new THREE.DataTexture(new Uint8Array([70,70,150,255]),4,1,THREE.RedFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
 const U={lq:{value:0},rage:{value:0},kglow:{value:1},ow:{value:.006},time:{value:0},ec:{value:Array.from({length:8},()=>new THREE.Vector4(0,0,0,0))},fk:{value:-.1},fa:{value:-.1},fs:{value:99},fg:{value:99},ft:{value:99},fc:{value:99},fp:{value:99},fr:{value:99},fe:{value:99},fb:{value:99},lm:{value:1},hot:{value:0},nt:{value:0},gust:{value:0},lamp:{value:Array.from({length:8},()=>V())},st:{value:null},stM:{value:new THREE.Matrix4()}};
@@ -44,6 +58,7 @@ function toon(o={}){const m=new THREE.MeshToonMaterial({color:o.color??'#fff',gr
    .replace('#include <begin_vertex>',`#include <begin_vertex>\nvRn=normal;${o.rest?'vRest=rest;':'vRest=position;'}${o.vmain||''}${o.sway?`{vec3 ph=position;\n#ifdef USE_INSTANCING\nph=instanceMatrix[3].xyz;\n#endif\nfloat sw=${o.sway}*(1.+7.*uGust);transformed+=vec3(sin(uTime*2.1+ph.x*1.3+ph.y),cos(uTime*2.7+ph.z*1.7),sin(uTime*3.1+ph.x*2.+ph.z))*sw;}`:''}`)
    .replace('#include <project_vertex>',`#include <project_vertex>\nvec4 w4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw4=instanceMatrix*w4;\n#endif\nvW=(modelMatrix*w4).xyz;${o.world?'vRest=vW;':''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vRest,vRn,vW;uniform float uRage,uKg,uTime,uRim;${FKG}uniform vec4 uEc[8];uniform vec3 uLamp[8];uniform sampler2D uSt;uniform mat4 uStM;vec3 gGlow=vec3(0.);${o.fdecl||''}
+   /* a painted edge one pixel soft: 1 where d<0 */float aa(float d){return clamp(.5-d/max(fwidth(d),1e-5),0.,1.);}
    vec3 rgb(float r,float g,float b){return pow(vec3(r,g,b)/255.,vec3(2.2));}\n${NOISE.replace('return n3(p)*.55','if(uLq>.5)return n3(p);return n3(p)*.55')}
    float stS(vec3 w){vec3 q=(uStM*vec4(w,1.)).xyz*.5+.5;if(q.x<.002||q.x>.998||q.y<.002||q.y>.998)return 1.;if(uLq>.5)return step(q.z-.0005,textureLod(uSt,q.xy,0.).r);float s=0.;for(int i=0;i<9;i++){vec2 o=(vec2(mod(float(i),3.),floor(float(i)/3.))-1.)*1.15/4096.;s+=step(q.z-.0005,textureLod(uSt,q.xy+o,0.).r);}return smoothstep(.15,.85,s/9.);}`)
    .replace('#include <color_fragment>',`#include <color_fragment>\n{vec3 p=vRest;vec3 col=diffuseColor.rgb;${paint}\n${o.clip?`float cl=${o.clip};if(cl<0.)discard;gGlow+=${o.clipC||'vec3(2.4,.3,1.)'}*smoothstep(.055,.0,cl);`:''}diffuseColor.rgb=col;}`)

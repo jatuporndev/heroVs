@@ -5,7 +5,7 @@ import {PI,R,V,Qt,clamp,lerp,inv,sm,step,E,rnd,hash} from './math.js';
 import {BN,B,_a,_b,_c,_d,_q,_q2,_m} from './rig.js';
 import {scene,camera,C,NOISE,U,SUN,HZ,toon,inkMat,hitLight,part} from './gfx.js';
 import {Bag} from './city.js';
-import {kite,anvil,GEAR,kiteC,kHeadM,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,mkGhosts,ghosts,SN,mkScarf,scarf0,scarf,collar,_one} from './bodies.js';
+import {office,kite,anvil,GEAR,kiteC,kHeadM,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,mkGhosts,ghosts,SN,mkScarf,scarf0,scarf,collar,_one} from './bodies.js';
 import {PILLARS} from '../sim/game.js';
 export const fx={w:0,shake:0,ab:0,blur:0,bp:V(),hit:0,lines:0,poster:0,pal:0,flash:0,gust:0,kick:0};
 const now=()=>fx.w;
@@ -149,7 +149,7 @@ export function updShots(list,dt){let n=0;for(const p of list){if(p.k==='crescen
 
 /* ── the rings: everyday clothes, and what comes out. tA / tK run in the film's seconds; 99 = fully suited ── */
 export function updForm(tA,tK,ao,ko,t){const fk=2.5*sm(inv(4.72,6.45,tK))-.1,fa=3.5*inv(-.2,1.15,tA)-.1,qk=inv(4.55,6.75,tK);U.fk.value=fk;U.fa.value=fa;const kv=kite.show,kc=fk<2.35&&kv,kh=fk>-.05&&kv;
- kiteC.mesh.visible=kiteC.inkM.visible=kc;kite.mesh.visible=kite.ink.visible=kh;const hd=inv(.72,1.3,fk);kHeadM.visible=hd>0&&kv;kHeadM.scale.setScalar(.8+.2*E.b(hd));cHead.visible=hd<1&&kv;collar.visible=fk>.75&&kv;scarf.visible=fk>.95&&kv;U.scl=inv(.95,1.9,fk);fists.kR.visible=fk<.06&&kv;fists.kL.visible=fk<1&&kv;
+ kiteC.mesh.visible=kiteC.inkM.visible=kc;kite.mesh.visible=kite.ink.visible=kh;const hd=inv(.72,1.3,fk);kHeadM.visible=hd>0&&kv;kHeadM.scale.setScalar(.8+.2*E.b(hd));cHead.visible=hd<1&&kv;for(const o of office)o.visible=cHead.visible;collar.visible=fk>.75&&kv;scarf.visible=fk>.95&&kv;U.scl=inv(.95,1.9,fk);fists.kR.visible=fk<.06&&kv;fists.kL.visible=fk<1&&kv;fists.gR.visible=fk>=.06&&kv;fists.gL.visible=fk>=1&&kv;
  const bl=Math.pow(Math.max(0,Math.sin(t*1.9+.6)),60);for(const{e}of eyes)e.scale.y=1-.9*bl;
  ringK.userData.gem.color.set('#ff2e84').multiplyScalar(.8+4*step(3.9,4.6,tK));ringA.userData.gem.color.set('#ff7a1e').multiplyScalar(.55+4*step(-1.2,-.3,tA));
  const av=anvil.show;fists.aL.visible=fa<.35&&av;fists.aR.visible=fa<2.3&&av;towel.visible=fa<1.5&&av;anvil.mesh.visible=anvil.ink.visible=av;anvil.at('head').children.forEach(m=>m.visible=av);
