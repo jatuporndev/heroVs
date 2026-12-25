@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {PI,R,V,Qt,clamp,lerp,inv,sm,step,E,rnd,hash} from './math.js';
 import {BN,B,_a,_b,_c,_d,_q,_q2,_m} from './rig.js';
-import {scene,camera,C,NOISE,U,SUN,HZ,toon,inkMat,hitLight,part} from './gfx.js';
+import {owner,scene,camera,C,NOISE,U,SUN,HZ,toon,inkMat,hitLight,part} from './gfx.js';
 import {Bag} from './city.js';
 import {office,kite,anvil,GEAR,kiteC,kHeadM,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,mkGhosts,ghosts,SN,mkScarf,scarf0,scarf,collar,_one} from './bodies.js';
 import {PILLARS} from '../sim/game.js';
+owner.id='fx';
 export const fx={w:0,shake:0,ab:0,blur:0,bp:V(),hit:0,lines:0,poster:0,pal:0,flash:0,gust:0,kick:0};
 const now=()=>fx.w;
 
@@ -167,3 +168,4 @@ export function updFx(dt){const w=now(),k=Math.exp(-dt*9);fx.ab*=k;fx.blur*=k;fx
  for(let i=0;i<slab.length;i++){const s=slab[i];if(!s)continue;const x=w-s.w,u=x<0?0:E.b(inv(0,.16,x))*(1-sm(inv(s.life,s.life+.7,x)));_q.setFromAxisAngle(V(0,1,0),-s.a).multiply(_q2.setFromAxisAngle(V(0,0,1),s.tl*u));_m.compose(_a.set(s.x,s.s.y*.5*u-(1-u)*.8,s.z),_q,_b.copy(s.s).multiplyScalar(u?1:0));slabs.setMatrixAt(i,_m)}slabs.instanceMatrix.needsUpdate=true;
  U.ec.value.forEach((v,i)=>{const c=CR[i];c?v.set(c.x,c.z,c.r,E.o(inv(0,.12,w-c.w))*.999*(1-inv(14,20,w-c.w))+.001):v.set(0,0,0,0)})}
 export function clearFx(){CR.length=0;slab.length=0;sli=0;for(let i=0;i<SL;i++)slabs.setMatrixAt(i,_m.makeScale(0,0,0));lastSlab.clear()}
+owner.id=null;

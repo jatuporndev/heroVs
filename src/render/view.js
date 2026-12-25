@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import {V,PI,R,clamp,lerp,inv,step,rnd,damp,REDUCED} from './math.js';
 import {_a} from './rig.js';
-import {renderer,scene,camera,C,skyU,sky,hemi,sun,SUN,DAY,DUSK,kLight,aLight,hitLight,U} from './gfx.js';
-import {kite,anvil,lavaM,eyeMat} from './bodies.js';
+import {owner,renderer,scene,camera,C,skyU,sky,hemi,sun,SUN,DAY,DUSK,kLight,aLight,hitLight,U} from './gfx.js';
+import {kite,anvil,lavaM,eyeMat,geoReady} from './bodies.js';
 import * as Sp from './spindle.js';
 import * as Go from './gong.js';
 import * as Tp from './top.js';
@@ -22,7 +22,7 @@ import {Twin} from './twin.js';
 import {updCam,cutCam,camYaw,thumb} from './camera.js';
 export {camYaw,thumb};
 const {fx}=F,_v=V(),_c0=C('#fff');
-const cast=()=>({kite:new Actor('kite'),anvil:new Actor('anvil'),spindle:new Actor('spindle'),gong:new Actor('gong'),top:new Actor('top'),coil:new Actor('coil'),chair:new Actor('chair'),guitar:new Actor('guitar'),tree:new Actor('tree'),bulb:new Actor('bulb')});const arcGong=F.mkArc(2),arcTop=F.mkArc(3),arcCoil=F.mkArc(4),arcChair=F.mkArc(5),arcGtr=F.mkArc(6),arcTree=F.mkArc(7),arcBulb=F.mkArc(8);
+const cast=()=>({kite:new Actor('kite'),anvil:new Actor('anvil'),spindle:new Actor('spindle'),gong:new Actor('gong'),top:new Actor('top'),coil:new Actor('coil'),chair:new Actor('chair'),guitar:new Actor('guitar'),tree:new Actor('tree'),bulb:new Actor('bulb')});owner.id='fx';const arcGong=F.mkArc(2),arcTop=F.mkArc(3),arcCoil=F.mkArc(4),arcChair=F.mkArc(5),arcGtr=F.mkArc(6),arcTree=F.mkArc(7),arcBulb=F.mkArc(8);owner.id=null;
 const TW={};/* second bodies, by hero */let A2={};const second=id=>A2[id]??=new Actor(id,TW[id]??=new Twin(id));
 let A=cast(),dn=0,rage=0,cyA=0,last=null,by=[null,null];
 
@@ -47,7 +47,7 @@ const stand=(id,x,fxd,sn)=>({id,i:0,x,y:0,z:0,fx:fxd,fz:.35,vx:0,vy:0,vz:0,st:sn
 /* calm: drawn less often on purpose, so its timing says nothing about the machine */
 export function render(v,dt,calm){if(!calm)adapt(dt);if(!v)v=last;if(!v)return;last=v;const rate=v.slow?.35:1,wd=dt*rate;fx.w+=wd;const w=fx.w;
  let fs=v.fs;if(v.title){const q=v.title.view,port=q.startsWith('port:')?q.slice(5):null,{a='kite',b='anvil',lit=0}=v.title,sel=!port&&q!=='home'&&q!=='splash';
-  fs=port?[stand(port,0,.3,0)]:sel?[a&&stand(a,-1.75,.75,lit!==1?1:0),b&&stand(b,1.75,-.75,lit===1?1:0)].filter(Boolean):[stand('kite',q==='home'?-.75:-1.05,.8,0),stand('anvil',q==='home'?1.05:1.35,-.8,0)];if(!port)fs.forEach((f,i)=>{f.i=i});if(sel)for(const f of fs)f.sn+=10*(1+f.id.length)+f.i*3}
+  fs=port?[stand(port,0,.3,0)]:sel?[a&&stand(a,-1.75,.75,lit!==1?1:0),b&&stand(b,1.75,-.75,lit===1?1:0)].filter(Boolean):[stand('kite',q==='home'?-.75:-1.05,.8,0),stand('anvil',q==='home'?1.05:1.35,-.8,0)];if(sel){const no=fs.filter(f=>!done.has(f.id));if(no.length){if(!no.every(f=>line[0]===f.id||line[1]===f.id||!line.includes(f.id)))need(no.map(f=>f.id));fs=fs.filter(f=>done.has(f.id));if(!fs.length)return}}if(!port)fs.forEach((f,i)=>{f.i=i});if(sel)for(const f of fs)f.sn+=10*(1+f.id.length)+f.i*3}
  // two of the same hero: the one who is not the player gets the second body
  const me=v.me||0,ti=fs[1]&&fs[0].id===fs[1].id?1-me:-1,tw=ti<0?null:second(fs[ti].id),body=tw?.body,K=A.kite,N=A.anvil,Q=A.spindle,O=A.gong,J=A.top,Z=A.coil,W_=A.chair,Y_=A.guitar,X_=A.tree,V_=A.bulb,ids=fs.map(f=>f.id);by=fs.map((f,i)=>i===ti?tw:A[f.id]);for(const k in A)if(!by.includes(A[k]))A[k].vis=false;for(const k in TW)if(TW[k]!==body)TW[k].hide();
  // whoever is being held is posed first, so the holder's hands can find them
@@ -212,10 +212,33 @@ export function event(e,g){const id=e.i!=null?g.fs[e.i].id:null,p=e.x!=null?V(e.
  case'reset':cutCam();F.clearFx();break}}
 /* roster portraits are photographed from the real models at start-up */
 const shot=document.createElement('canvas');shot.width=shot.height=640;
-function photo(id){const x=shot.getContext('2d'),e=renderer.domElement;for(let i=0;i<14;i++)render({title:{view:'port:'+id}},.03,true);const h=by[0].out.p[3],k={kite:1,anvil:1.75,spindle:1.3,gong:1.05,top:1.02,coil:1.22,chair:1.04,guitar:1.2,tree:1.5,bulb:1.42}[id];camera.position.set(h.x+.75*k,h.y+.06*k,h.z+1.55*k);camera.lookAt(h.x+.02,h.y-.03*k,h.z);camera.fov=30;camera.updateProjectionMatrix();camera.updateMatrixWorld();U.ow.value=.006*k;if(id==='gong')Go.shield.position.y-=.24;comp.render();const s=Math.min(e.width,e.height);x.drawImage(e,(e.width-s)/2,(e.height-s)/2,s,s,0,0,640,640);return shot.toDataURL('image/jpeg',.86)}
+function photo(id){const x=shot.getContext('2d'),e=renderer.domElement;for(let i=0;i<14;i++)render({title:{view:'port:'+id}},.03,true);const h=by[0].out.p[3],k={kite:1,anvil:1.75,spindle:1.3,gong:1.05,top:1.02,coil:1.22,chair:1.04,guitar:1.2,tree:1.5,bulb:1.42}[id];camera.position.set(h.x+.75*k,h.y+.06*k,h.z+1.55*k);camera.lookAt(h.x+.02,h.y-.03*k,h.z);camera.fov=30;camera.updateProjectionMatrix();camera.updateMatrixWorld();U.ow.value=.006*k;if(id==='gong')Go.shield.position.y-=.24;comp.render();const s=Math.min(e.width,e.height);x.drawImage(e,(e.width-s)/2,(e.height-s)/2,s,s,0,0,640,640);return shot.toDataURL('image/png')}
 export function faces(){const o={};for(const id of['kite','anvil','spindle','gong','top','coil','chair','guitar','tree','bulb'])o[id]=photo(id);A=cast();cutCam();return o}
-/* compile every shader behind the loading screen, so the first hit does not stutter */
-export async function warm(){const v={title:{view:'home'}};fx.w=1;const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}});/* for the target the game draws into: aimed at the canvas they come out in another colour space, and are all made again mid-match */renderer.setRenderTarget(comp.renderTarget1);try{const p=renderer.compileAsync(scene,camera);renderer.setRenderTarget(null);await p}catch{renderer.setRenderTarget(null)}
- // and drawn once, all of it: the graphics driver only finishes the job at the first draw
- const cul=[];scene.traverse(o=>{if(o.frustumCulled){cul.push(o);o.frustumCulled=false}});try{comp.render()}catch{}for(const o of cul)o.frustumCulled=true;for(const o of hid)o.visible=false;const a=auto;auto=false;for(let i=0;i<3;i++){render(v,.016);await new Promise(r=>setTimeout(r))}auto=a}
+/* ── getting ready ──
+   The game opens as soon as the city, KITE and ANVIL can be drawn. Effects and the other heroes follow behind the menu, one at a time and a little per frame;
+   need() moves somebody to the front of the line. For each: the model from the workers, every shader compiled off to the side, then one small hidden draw,
+   because the graphics driver only finishes the job at the first draw. */
+const done=new Set(),line=['fx',...Object.keys(CHARS).filter(k=>k!=='kite'&&k!=='anvil')],calls=[];let busy=false;
+export const ready=id=>done.has(id);
+export const need=ids=>{for(const id of ids)if(line.includes(id)){line.splice(line.indexOf(id),1);line.unshift(id)}return new Promise(f=>{calls.push({ids,f});settle()})};
+const settle=()=>{for(let i=calls.length;i--;)if(calls[i].ids.every(ready))calls.splice(i,1)[0].f()};
+const roots=id=>scene.children.filter(o=>(o.userData.own??null)===id),meshes=id=>{const l=[];for(const r of roots(id))r.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine||o.isSprite)l.push(o)});return l};
+/* for the target the game draws into: aimed at the canvas they come out in another colour space, and are all made again mid-match */
+const async_=(l,on,target)=>{renderer.setRenderTarget(target);try{return renderer.compileAsync({traverse:f=>l.forEach(f),traverseVisible(){}},camera,on)}finally{renderer.setRenderTarget(null)}};
+const compile=id=>async_(meshes(id),scene,comp.renderTarget1);
+/* the passes over the whole picture, which would otherwise be compiled one after the other at the first draw */
+const passes=()=>{const g=new THREE.PlaneGeometry(2,2),s=new THREE.Scene(),m=l=>l.filter(Boolean).map(x=>new THREE.Mesh(g,x));return Promise.all([async_(m([lit.a.material,lit.b.material,bloom.materialHighPassFilter,...bloom.separableBlurMaterials,bloom.compositeMaterial,bloom.blendMaterial]),s,comp.renderTarget1),async_(m([fin.material]),s,null)])};
+const tiny=new THREE.WebGLRenderTarget(16,16,{type:THREE.HalfFloatType}),LAY=5,pause=()=>new Promise(r=>setTimeout(r,12));
+function sketch(l){const keep=[],vis=[],m0=camera.layers.mask;for(const o of l){keep.push([o,o.layers.mask,o.frustumCulled]);o.layers.set(LAY);o.frustumCulled=false;for(let q=o;q;q=q.parent)if(!q.visible){vis.push(q);q.visible=true}}
+ scene.traverse(o=>{if(o.isLight){keep.push([o,o.layers.mask,o.frustumCulled]);o.layers.enable(LAY)}});camera.layers.set(LAY);renderer.setRenderTarget(tiny);try{renderer.render(scene,camera)}catch(e){console.warn(e)}renderer.setRenderTarget(null);camera.layers.mask=m0;for(const[o,m,c]of keep){o.layers.mask=m;o.frustumCulled=c}for(const q of vis)q.visible=false}
+/* nothing is prepared while a match is on the screen, unless the match is waiting for it */
+const quiet=async()=>{while(last&&!last.title&&!calls.length)await new Promise(r=>setTimeout(r,250))};
+async function prep(id){await geoReady(id==='fx'?null:id);const mats=new Set(),l=meshes(id).filter(o=>{const k=[].concat(o.material).map(m=>m.uuid).join();return!mats.has(k)&&mats.add(k)}),wait=[];for(let i=0;i<l.length;i+=2){await quiet();wait.push(async_(l.slice(i,i+2),scene,comp.renderTarget1));await pause()}await Promise.all(wait);const seen=new Set();for(const o of meshes(id)){const k=[].concat(o.material).map(m=>renderer.properties.get(m).currentProgram?.id).join()+o.castShadow;if(seen.has(k))continue;seen.add(k);await quiet();sketch([o]);await pause()}done.add(id);settle()}
+async function work(){if(busy)return;busy=true;while(line.length){const id=line.shift();try{await prep(id)}catch(e){console.warn('Not ready:',id,e);done.add(id);settle()}await pause()}busy=false}
+export async function warm(){const v={title:{view:'home'}};fx.w=1;await Promise.all([geoReady(null),compile(null),passes()]);
+ // drawn once, all of it that is wanted now
+ const hid=[],cul=[],later=scene.children.filter(o=>(o.userData.own??null)!==null).map(o=>[o,o.visible]);for(const[o]of later)o.visible=false;for(const r of roots(null))r.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true}if(o.frustumCulled){cul.push(o);o.frustumCulled=false}});
+ try{comp.render()}catch{}for(const o of cul)o.frustumCulled=true;for(const o of hid)o.visible=false;for(const[o,q]of later)o.visible=q;const a=auto;auto=false;for(let i=0;i<3;i++){render(v,.016);await new Promise(r=>setTimeout(r))}auto=a;done.add('kite');done.add('anvil')}
+/* call once the menu is up */
+export const rest=()=>{work()};
 export const debug={F,camera,scene,renderer,comp,THREE,get A(){return A}};

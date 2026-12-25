@@ -3,36 +3,22 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {PI,V,Qt,R,clamp,lerp,inv,hash} from './math.js';
 import {BN,B,DIM,P,_a,_b,_c,_q,solveRig,newOut} from './rig.js';
-import {scene,C,NOISE,U,toon,inkClip,inkMat,BALL_,part,dq} from './gfx.js';
+import {scene,C,NOISE,U,toon,inkClip,inkMat,BALL_,part,dq,owner} from './gfx.js';
+import {build} from './sdf.js';
 /* ───────────────────────── 7. Bodies: SDF → surface nets → auto-skin ───────────────────────── */
-function field(prims){return(x,y,z)=>{let d=1e9;for(const q of prims){let e;const dx=x-q.a.x,dy=y-q.a.y,dz=z-q.a.z;
-  if(q.r3){_c.set(dx,dy,dz).applyQuaternion(q.qi);const a=_c.x/q.r3[0],b=_c.y/q.r3[1],c=_c.z/q.r3[2],k0=Math.sqrt(a*a+b*b+c*c),k1=Math.sqrt((a/q.r3[0])**2+(b/q.r3[1])**2+(c/q.r3[2])**2);e=k1<1e-6?-Math.min(...q.r3):k0*(k0-1)/k1}
-  else{const h=q.l2?clamp((dx*q.n.x+dy*q.n.y+dz*q.n.z)/q.l2):0,ex=dx-q.n.x*h,ey=dy-q.n.y*h,ez=dz-q.n.z*h;e=Math.sqrt(ex*ex+ey*ey+ez*ez)-(q.ra+(q.rb-q.ra)*h)}
-  q.d=e;const k=q.k,h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k*.25}return d}}
-/* fit: slide every vertex on to the true surface, which takes the grid's wobble out of the outline */
+/* The shape is worked out by a few workers side by side while the shaders compile. What comes back here is an empty geometry that fills itself in; geoReady(hero) says when. */
+const JOBS=new Map(),wait=[];let crew=null,jid=0;
+const attr=(g,r)=>{g.dispose();const f=(n,a,k)=>g.setAttribute(n,new THREE.BufferAttribute(a,k));f('position',r.pos,3);f('normal',r.nor,3);f('color',r.col,3);f('rest',r.pos,3);if(r.si){f('skinIndex',r.si,4);f('skinWeight',r.sw,4)}g.setIndex(new THREE.BufferAttribute(r.idx,1));g.boundingSphere=g.boundingBox=null};
+const done=(id,r)=>{const j=JOBS.get(id);if(!j)return;JOBS.delete(id);attr(j.g,r);for(let i=wait.length;i--;)if(![...JOBS.values()].some(q=>q.own===wait[i].own))wait.splice(i,1)[0].f();if(!JOBS.size&&crew){const c=crew;crew=null;setTimeout(()=>c.forEach(x=>x.w.terminate()))}};
+const alone=()=>{for(const c of crew||[])c.w.terminate();crew=[];for(const[id,j]of[...JOBS])done(id,build(j.job));crew=null;alone.on=true};
+function pump(){if(alone.on)return alone();if(!crew){crew=[];try{for(let i=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));i--;){const c={w:new Worker(new URL('./sdfworker.js',import.meta.url),{type:'module'}),idle:true};c.w.onmessage=e=>{c.idle=true;done(e.data.id,e.data.r);if(crew)pump()};c.w.onerror=e=>{if(alone.on)return;console.warn('Model worker failed, building here:',e.message);alone()};crew.push(c)}}catch{return alone()}}
+ for(const c of crew)if(c.idle)for(const[id,j]of JOBS)if(!j.sent){j.sent=true;c.idle=false;c.w.postMessage({id,job:j.job});break}}
+const geoReady=own=>new Promise(f=>[...JOBS.values()].some(j=>j.own===own)?wait.push({own,f}):f());
 function sdfGeo(specs,bones,cell,skin,sigma,fit=0){
- const prims=specs.map(s=>{const b=bones?bones[s.b]:{p:V(),q:Qt()},tr=v=>V().fromArray(v).applyQuaternion(b.q).add(b.p),q={a:tr(s.a),bone:B[s.b]??0,col:C(s.c||'#fff'),k:s.k||.05,ra:s.r,rb:s.r2??s.r};
-  if(s.r3){q.r3=s.r3;q.qi=b.q.clone().invert();q.ra=Math.max(...s.r3)}const e=s.e?tr(s.e):q.a;q.n=e.clone().sub(q.a);q.l2=q.n.lengthSq();q.e=e;return q});
- const lo=V(1e9,1e9,1e9),hi=V(-1e9,-1e9,-1e9);for(const q of prims){const r=Math.max(q.ra,q.rb||0)+cell*3;for(const p of[q.a,q.e]){lo.min(_a.copy(p).subScalar(r));hi.max(_a.copy(p).addScalar(r))}}
- const nx=Math.ceil((hi.x-lo.x)/cell)+1,ny=Math.ceil((hi.y-lo.y)/cell)+1,nz=Math.ceil((hi.z-lo.z)/cell)+1,F=new Float32Array(nx*ny*nz),f=field(prims),I=(x,y,z)=>x+nx*(y+ny*z),S=6,br=S*cell*.9+.05;
- // a part that is nowhere near a block of the grid cannot touch the surface there, so each block only asks its neighbours
- const near=new Map(),bx=Math.ceil(nx/S),by=Math.ceil(ny/S),reach=br+S*cell+Math.max(...prims.map(q=>q.k)),at=(x,y,z)=>near.get(((x-lo.x)/cell/S|0)+bx*(((y-lo.y)/cell/S|0)+by*((z-lo.z)/cell/S|0)))||f;
- for(let z=0;z<nz;z+=S)for(let y=0;y<ny;y+=S)for(let x=0;x<nx;x+=S){const c=f(lo.x+(x+S/2)*cell,lo.y+(y+S/2)*cell,lo.z+(z+S/2)*cell),far=Math.abs(c)>br;let g=f;if(!far){const l=prims.filter(q=>q.d<reach);g=field(l);near.set(x/S+bx*(y/S+by*(z/S)),g)}
-  for(let k=z;k<Math.min(z+S,nz);k++)for(let j=y;j<Math.min(y+S,ny);j++)for(let i=x;i<Math.min(x+S,nx);i++)F[I(i,j,k)]=far?c:g(lo.x+i*cell,lo.y+j*cell,lo.z+k*cell)}
- const vi=new Int32Array(nx*ny*nz).fill(-1),pos=[],idx=[],cr=[[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]],g=new Float32Array(8);
- for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){let m=0;for(let c=0;c<8;c++){g[c]=F[I(x+(c&1),y+(c>>1&1),z+(c>>2))];if(g[c]<0)m|=1<<c}if(m===0||m===255)continue;
-  let sx=0,sy=0,sz=0,n=0;for(const[a,b]of cr)if((g[a]<0)!==(g[b]<0)){const u=g[a]/(g[a]-g[b]);sx+=lerp(a&1,b&1,u);sy+=lerp(a>>1&1,b>>1&1,u);sz+=lerp(a>>2,b>>2,u);n++}
-  vi[I(x,y,z)]=pos.length/3;pos.push(lo.x+(x+sx/n)*cell,lo.y+(y+sy/n)*cell,lo.z+(z+sz/n)*cell)}
- const D=[[1,0,0],[0,1,0],[0,0,1]];
- for(let z=1;z<nz-1;z++)for(let y=1;y<ny-1;y++)for(let x=1;x<nx-1;x++){const a=F[I(x,y,z)]<0;for(let ax=0;ax<3;ax++){const e=D[ax],b=F[I(x+e[0],y+e[1],z+e[2])]<0;if(a===b)continue;const u=D[(ax+1)%3],v=D[(ax+2)%3];
-   const q=[[1,1],[0,1],[0,0],[1,0]].map(([s,t])=>vi[I(x-u[0]*s-v[0]*t,y-u[1]*s-v[1]*t,z-u[2]*s-v[2]*t)]);if(!a)q.reverse();idx.push(q[0],q[1],q[2],q[0],q[2],q[3])}}
- for(let k=0;k<fit;k++)for(let i=0,h=cell*.5;i<pos.length;i+=3){const x=pos[i],y=pos[i+1],z=pos[i+2],f=at(x,y,z),d=f(x,y,z),gx=f(x+h,y,z)-f(x-h,y,z),gy=f(x,y+h,z)-f(x,y-h,z),gz=f(x,y,z+h)-f(x,y,z-h),l=Math.hypot(gx,gy,gz)||1,m=clamp(d,-cell,cell)/l;pos[i]-=gx*m;pos[i+1]-=gy*m;pos[i+2]-=gz*m}
- const N=pos.length/3,nor=new Float32Array(N*3),col=new Float32Array(N*3),si=new Uint16Array(N*4),sw=new Float32Array(N*4),h=cell*.7;
- for(let i=0;i<N;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],n=at(x,y,z);_a.set(n(x+h,y,z)-n(x-h,y,z),n(x,y+h,z)-n(x,y-h,z),n(x,y,z+h)-n(x,y,z-h)).normalize().toArray(nor,i*3);
-  f(x,y,z);let best=prims[0];const bd=new Array(16).fill(9);for(const q of prims){if(q.d<best.d)best=q;if(q.d<bd[q.bone])bd[q.bone]=q.d}best.col.toArray(col,i*3);
-  if(skin){const mn=Math.min(...bd),o=i*4;let s=0;for(let c=0;c<4;c++){let j=0;for(let k=1;k<16;k++)if(bd[k]<bd[j])j=k;si[o+c]=j;s+=sw[o+c]=Math.exp(-(bd[j]-mn)/sigma);bd[j]=1e9}for(let c=0;c<4;c++)sw[o+c]/=s}}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('rest',new THREE.Float32BufferAttribute(pos.slice(),3));
- if(skin){geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4))}geo.setIndex(idx);return geo}
+ const prims=specs.map(s=>{const b=bones?bones[s.b]:{p:V(),q:Qt()},tr=v=>V().fromArray(v).applyQuaternion(b.q).add(b.p),a=tr(s.a),e=s.e?tr(s.e):a,n=e.clone().sub(a),q={a:a.toArray(),e:e.toArray(),n:n.toArray(),l2:n.lengthSq(),bone:B[s.b]??0,col:C(s.c||'#fff').toArray(),k:s.k||.05,ra:s.r,rb:s.r2??s.r};
+  if(s.r3){q.r3=s.r3;q.qi=b.q.clone().invert().toArray();q.ra=Math.max(...s.r3)}return q});
+ const g=new THREE.BufferGeometry();attr(g,{pos:new Float32Array(9),nor:new Float32Array(9),col:new Float32Array(9),si:skin?new Uint16Array(12):null,sw:skin?new Float32Array(12):null,idx:new Uint32Array(3)});
+ JOBS.set(++jid,{g,own:owner.id,job:{prims,cell,skin:!!skin,sigma,fit}});pump();return g}
 const both=l=>l.flatMap(s=>{const f=v=>v&&[-v[0],v[1],v[2]];return s.b.endsWith('*')?[{...s,b:s.b.replace('*','L')},{...s,b:s.b.replace('*','R'),a:f(s.a),e:f(s.e)}]:s.m?[s,{...s,a:f(s.a),e:f(s.e)}]:[s]});
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.2,0,0],fR:[.2,0,0]}),ORG={x:0,y:0,z:0,yaw:0};
 const RESTA=P({hy:1,aL:[.78,-.6,0],aR:[.78,-.6,0],fL:[.27,0,0],fR:[.27,0,0]});
@@ -190,6 +176,8 @@ const mkGhosts=()=>[1,2,3].map(k=>{const bones=BN.map(()=>{const b=new THREE.Bon
 const SN=16,mkScarf=mat=>{const scG=new THREE.BufferGeometry(),scP=new Float32Array(2*SN*6);const ix=[];for(let r=0;r<2;r++)for(let i=0;i<SN-1;i++){const b=(r*SN+i)*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}scG.setAttribute('position',new THREE.BufferAttribute(scP,3));scG.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(2*SN*6),3));scG.setIndex(ix);const scarf=new THREE.Mesh(scG,mat);scarf.castShadow=true;scarf.frustumCulled=false;scene.add(scarf);return{scG,scP,scarf}};
 const scarf0=mkScarf(toon({color:'#ff2e84',side:THREE.DoubleSide,rim:.2,emissive:'#ff2e84',ei:.16})),{scarf}=scarf0;
 const collar=part(new THREE.TorusGeometry(.06,.0215,14,32),toon({color:'#ff2e84',emissive:'#ff2e84',ei:.16}),kite.at('chest'),[0,.262,.004],[R+.12,0,0]);
-export {office,Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat,kite,anvil,kHeadM,headM,eyeMat,lavaM,GEAR,kiteC,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,ghosts,mkGhosts,SN,mkScarf,scarf0,scarf,collar,_one};
+/* the menu shows the suit only: the everyday clothes and what flies during the change can come with the effects */
+for(const o of[kiteC.mesh,kiteC.inkM,plates,weave,...ghosts.map(g=>g.m)])o.userData.own='fx';
+export {office,geoReady,Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat,kite,anvil,kHeadM,headM,eyeMat,lavaM,GEAR,kiteC,cHead,eyes,fists,ringK,ringA,towel,plates,PN,PTO,WN_,WS,wvP,wvG,weave,ringPos,ghosts,mkGhosts,SN,mkScarf,scarf0,scarf,collar,_one};
 // updForm() drives visibility each frame; `show` is the master switch for vanishing.
 kite.show=anvil.show=true;

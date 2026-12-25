@@ -4,8 +4,9 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {PI,V,Qt,clamp,lerp,inv,sm,hash} from './math.js';
 import {B,DIM,P} from './rig.js';
-import {scene,U,toon,inkClip,part} from './gfx.js';
+import {owner,scene,U,toon,inkClip,part} from './gfx.js';
 import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,wardrobe} from './bodies.js';
+owner.id='guitar';
 const SK='#d99a68',SKG='rgb(217.,154.,104.)',GLOW='#45f0b8',GL='rgb(60.,240.,176.)',CLIPC='vec3(.3,2.5,1.5)',LN='uFr';
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.135,0,0],fR:[.135,0,0]});
 /* rest-pose landmarks: hip 1.02, chest 1.33, shoulder (.17,1.545), elbow .28 and wrist .54 along the arm, head 1.63 */
@@ -145,3 +146,4 @@ const bits=Array.from({length:12},(_,i)=>{const m=part(raw(new RoundedBoxGeometr
 export const BREAK=190;
 export function splinters(c){const on=c&&c.k==='guitar'&&c.F>=BREAK;bits.forEach((m,i)=>{m.visible=!!on;if(!on)return;const u=(c.F-BREAK)/60,a=hash(i*5+2)*6.28,v=1.4+2.6*hash(i+8),up=3.6+3.4*hash(i+3),t=Math.min(u,(up+Math.sqrt(up*up+4*9*.4))/18),h=Math.max(.02,.4+up*t-9*t*t),s=t<u?0:1;m.position.set(c.x+c.ax*1.3+Math.cos(a)*v*t*1.4,h,c.z+c.az*1.3+Math.sin(a)*v*t*1.4);m.rotation.set(s?t*13*(hash(i)-.4):0,a+t*6,s?t*11*(hash(i+6)-.5):0)})}
 dress('hero',false);
+owner.id=null;

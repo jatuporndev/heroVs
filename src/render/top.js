@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {PI,R,V,Qt,clamp,lerp} from './math.js';
 import {DIM,P} from './rig.js';
-import {scene,U,NOISE,toon,inkClip,part,BALL_} from './gfx.js';
+import {owner,scene,U,NOISE,toon,inkClip,part,BALL_} from './gfx.js';
 import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat,wardrobe} from './bodies.js';
+owner.id='top';
 const SK='#c98a5e',HAIR='#2a1712',RED='#c4202a',GOLD='#f0b43a',GLOW='#ffb52e';
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.135,0,0],fR:[.135,0,0]});
 const v2=l=>l.map(([x,y])=>new THREE.Vector2(x,y));
@@ -98,3 +99,4 @@ export function whirl(i,o,k,w,s=1){const m=whirls[i];m.visible=k>.04;if(!m.visib
 export function shots(pj,w){let n=0;for(const p of pj)if(p.k==='toy'){const g=toys[n++];if(!g)break;g.visible=true;const a=w*7+p.id;g.position.set(p.x,.36+(p.y||0),p.z);g.quaternion.setFromEuler(_e.set(.2*Math.sin(a),0,.2*Math.cos(a))).multiply(_q.setFromAxisAngle(V(0,1,0),w*38))}
  for(;n<toys.length;n++)toys[n].visible=false}
 dress('hero',false);
+owner.id=null;

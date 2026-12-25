@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {PI,V,clamp,lerp} from './math.js';
 import {DIM,P} from './rig.js';
-import {scene,C,U,toon,inkClip,part} from './gfx.js';
+import {owner,scene,C,U,toon,inkClip,part} from './gfx.js';
 import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,wardrobe} from './bodies.js';
+owner.id='bulb';
 const SK='#a5653f',SKG='rgb(165.,101.,63.)',CLIPC='vec3(3.2,2.5,1.)',LN='uFb',HDY=1.61;
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.135,0,0],fR:[.135,0,0]});
 const lathe=(l,n=40)=>new THREE.LatheGeometry(l.map(([x,y])=>new THREE.Vector2(x,y)),n);
@@ -119,3 +120,4 @@ export const dark=c=>{if(!c||c.k!=='bulb')return 0;const f=c.F;if(f>=LAST)return
 /* and how bright he is in it */
 export const cineLamp=f=>f<49?1:f<BLOWS[0]-5?.75*clamp((f-56)/16)*(.8+.2*Math.sin(f*2.1)):f<146?BLOWS.reduce((a,t)=>f>=t-4&&f<t+9?Math.max(a,1.7*Math.exp(-Math.max(0,f-t)/6)):a,.0):f<LAST?lerp(.2,2.3,clamp((f-146)/36)):lerp(1,2.6,Math.exp(-(f-LAST)/14));
 dress('hero',false);
+owner.id=null;

@@ -3,8 +3,10 @@ import * as THREE from 'three';
 import {PI,V,Qt,clamp,lerp,inv} from './math.js';
 /* ───────────────────────── 5. Renderer, sky, light ───────────────────────── */
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
+renderer.debug.checkShaderErrors=!!import.meta.env?.DEV;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,.05,900);
+/* whose turn it is to add things: a hero's file sets this while it runs, so the loader can get that hero ready on their own (view.js) */
+const owner={id:null};{const add=scene.add;scene.add=function(...o){for(const x of o)x.userData.own=owner.id;return add.apply(this,o)}}
 const C=h=>new THREE.Color(h),HZ=C('#f1d48c');
 scene.fog=new THREE.Fog(HZ.clone(),30,300);
 const NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -74,4 +76,4 @@ inkMat.onBeforeCompile=s=>{s.uniforms.uOw=U.ow;s.vertexShader=s.vertexShader.rep
  .replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 mv0=modelViewMatrix*vec4(position,1.);\n#ifdef USE_INSTANCING\nmv0=modelViewMatrix*instanceMatrix*vec4(position,1.);\n#endif\ntransformed+=normal*uOw;}')};
 function part(geo,mat,parent,p=[0,0,0],r=[0,0,0],ink=true){const m=new THREE.Mesh(geo,mat);m.position.set(...p);m.rotation.set(...r);m.castShadow=true;m.receiveShadow=true;if(ink){const k=new THREE.Mesh(geo,inkMat);m.add(k)}parent.add(m);return m}
 
-export {renderer,scene,camera,C,NOISE,skyU,sky,hemi,sun,SUN,SKYSUN,DAY,DUSK,kLight,aLight,hitLight,U,toon,inkClip,inkMat,BALL_,part,HZ};
+export {owner,renderer,scene,camera,C,NOISE,skyU,sky,hemi,sun,SUN,SKYSUN,DAY,DUSK,kLight,aLight,hitLight,U,toon,inkClip,inkMat,BALL_,part,HZ};

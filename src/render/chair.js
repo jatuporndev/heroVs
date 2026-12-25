@@ -4,8 +4,9 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {PI,V,Qt,clamp,lerp,inv,sm,hash,E} from './math.js';
 import {B,DIM,P} from './rig.js';
-import {scene,U,toon,inkClip,part} from './gfx.js';
+import {owner,scene,U,toon,inkClip,part} from './gfx.js';
 import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,wardrobe} from './bodies.js';
+owner.id='chair';
 const SK='#efb48a',GLOW='#ff4a2e',CLIPC='vec3(2.6,.5,.25)',LN='uFp';
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.13,0,0],fR:[.13,0,0]});
 /* rest-pose landmarks: hip .95, chest 1.25, shoulder (.15,1.455), elbow .255 and wrist .495 along the arm, head 1.512 */
@@ -123,3 +124,4 @@ export function pile(c,base=.15){const on=c&&c.k==='chair';for(let i=0;i<more.le
   else{const u=(f-188)/60,v=3.2+3*hash(i+9);x=Math.cos(a)*v*u*1.5;z=Math.sin(a)*v*u*1.5;h=Math.max(.02,y+(4.2+2.4*hash(i+2))*u-9*u*u*1.3);const s=h>.03?1:0;rx=u*9*(hash(i)-.3)*s+(s?0:PI/2);rz=u*7*(hash(i+5)-.5)*s}
   m.position.set(c.x+c.ax*l+x,h,c.z+c.az*l+z);m.rotation.set(rx,yaw,rz,'YXZ')}}
 dress('hero',false);
+owner.id=null;

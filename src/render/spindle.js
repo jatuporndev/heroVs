@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {PI,R,V,lerp} from './math.js';
 import {B,DIM,P,X} from './rig.js';
-import {scene,C,toon,part,BALL_,U,inkClip} from './gfx.js';
+import {owner,scene,C,toon,part,BALL_,U,inkClip} from './gfx.js';
 import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat,wardrobe} from './bodies.js';
+owner.id='spindle';
 const SK='#b98062',HAIR='#e9e6ee',LIME='#cdf03c';
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.135,0,0],fR:[.135,0,0]});
 /* rest-pose landmarks: hip 1.20, waist 1.33, chest 1.54, shoulder (.175,1.77), wrist (.65,1.32) */
@@ -128,3 +129,4 @@ const arc=new THREE.Mesh(aG,new THREE.ShaderMaterial({transparent:true,depthWrit
 export{mkSweep};export const sweep=mkSweep(tip,needle);
 export const startFrame=()=>{nl=0};export const endFrame=()=>{for(let i=nl;i<lines.length;i++)lines[i].visible=false};
 dress('hero',false);
+owner.id=null;

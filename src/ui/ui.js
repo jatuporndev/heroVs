@@ -45,7 +45,8 @@ export function lesson(s,i,n){les.hidden=!s;clearTimeout(lesT);hud.classList.tog
 export const lessonCount=(c,n)=>{if(n>1)$('.n',les).textContent=`${Math.min(c,n)}/${n}`},lessonOk=()=>{clearTimeout(lesT);les.className='ok'};
 export const lessonKeys=on=>{for(const k of caps)k.classList.toggle('dn',on(k.dataset.k))};
 /* ── versus card ── */
-export const faces={};export function setFaces(f){Object.assign(faces,f);root.querySelectorAll('.face img').forEach(i=>i.src=f[i.parentNode.dataset.hero]);remark()}
+/* taken with tools/faces.js: take them again when a hero's looks change */
+export const faces=Object.fromEntries(Object.keys(CHARS).map(k=>[k,`./faces/${k}.webp`]));export function setFaces(){root.querySelectorAll('.face img').forEach(i=>i.src=faces[i.parentNode.dataset.hero]);remark()}
 export function versus(a,b,names){for(const[q,id,n]of[['a',a,names?.[0]],['b',b,names?.[1]]]){const e=$(`#vs .${q}`);e.className=`half ${q} of-${id}`;$('img',e).src=faces[id];$('div',e).innerHTML=name(id);if(n)$('div',e).prepend(tag(n))}show('vs')}
 const IDS=Object.keys(CHARS);export const foeOf=(id,want)=>want&&CHARS[want]?want:IDS.find(k=>k!==id);
 

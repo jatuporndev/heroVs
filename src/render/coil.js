@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {PI,V,clamp,lerp,hash} from './math.js';
 import {B,DIM,P} from './rig.js';
-import {scene,U,toon,inkClip,part} from './gfx.js';
+import {owner,scene,U,toon,inkClip,part} from './gfx.js';
 import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,wardrobe} from './bodies.js';
+owner.id='coil';
 const SK='#eaa676',GLOW='#c43bff',CLIPC='vec3(1.5,.25,2.6)';
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.135,0,0],fR:[.135,0,0]});
 const lathe=(l,n=40,a=0,b=2*PI)=>new THREE.LatheGeometry(l.map(([x,y])=>new THREE.Vector2(x,y)),n,a,b);
@@ -105,3 +106,4 @@ export function currents(who,pj,w){used=0;for(let i=sky.length;i--;){const s=sky
 /* the finisher puts the whole town out: 1 = black, and every bolt lights it again for an instant */
 const HITS=[72,96,116,132,186];export const dark=c=>{if(!c||c.k!=='coil')return 0;const f=c.F,k=clamp((f-57)/3)*(1-clamp((f-206)/22));let l=0;for(const t of HITS)if(f>=t)l=Math.max(l,Math.exp(-(f-t)/(t>180?9:4.5)));return k*(1-.85*l)};
 dress('hero',false);
+owner.id=null;

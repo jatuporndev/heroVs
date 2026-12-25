@@ -4,8 +4,9 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {PI,V,Qt,clamp,lerp,inv,sm,hash} from './math.js';
 import {B,DIM,P} from './rig.js';
-import {scene,C,U,toon,inkClip,inkMat,part} from './gfx.js';
+import {owner,scene,C,U,toon,inkClip,inkMat,part} from './gfx.js';
 import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,wardrobe} from './bodies.js';
+owner.id='tree';
 const SK='#eab48e',SKG='rgb(234.,180.,142.)',GLOW='#ffd24a',CLIPC='vec3(2.4,1.7,.4)',LN='uFe';
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.135,0,0],fR:[.135,0,0]});
 /* rest-pose landmarks: hip 1.00, chest 1.31, shoulder (.17,1.525), elbow .28 and wrist .545 along the arm, head 1.61 */
@@ -149,3 +150,4 @@ const WRAP=[['rgb(112.,178.,48.)','rgb(248.,238.,214.)','float r=length(fract(uv
 const MAXG=16,packs=WRAP.map(([a,b,f])=>{const m=toon({vc:true,rim:.5,paint:`vec3 k=col,rb=${b},c=${a};vec3 an=abs(vRn);vec2 uv_=an.y>.7?p.xz:an.x>.7?p.zy:p.xy;${f}col=c;if(k.g>.5)col=mix(c,rgb(255.,250.,236.),.12);if((an.y>.7?min(abs(p.x),abs(p.z)):abs(uv_.x))<.042)col=rb;if(k.b>.5)col=rb*(.86+.14*sin(p.x*70.));`}),q=new THREE.InstancedMesh(giftG,m,MAXG),k=new THREE.InstancedMesh(giftG,inkMat,MAXG);for(const x of[q,k]){x.frustumCulled=false;x.count=0;scene.add(x)}q.castShadow=q.receiveShadow=true;return{q,k,n:0}});
 export const gifts={begin(){for(const p of packs)p.n=0},add(kind,pos,quat,s){const p=packs[kind%3];if(p.n>=MAXG)return;_o.position.copy(pos);_o.quaternion.copy(quat);typeof s==='number'?_o.scale.setScalar(s):_o.scale.copy(s);_o.updateMatrix();p.q.setMatrixAt(p.n,_o.matrix);p.k.setMatrixAt(p.n,_o.matrix);p.n++},end(){for(const p of packs){p.q.count=p.k.count=p.n;p.q.visible=p.k.visible=p.n>0;p.q.instanceMatrix.needsUpdate=p.k.instanceMatrix.needsUpdate=true}}};
 dress('hero',false);
+owner.id=null;

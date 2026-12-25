@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import {PI,R,V,Qt,E,clamp,inv,lerp,step} from './math.js';
 import {B,DIM,P,X} from './rig.js';
-import {scene,C,U,toon,inkClip,part,BALL_} from './gfx.js';
+import {owner,scene,C,U,toon,inkClip,part,BALL_} from './gfx.js';
 import {Fighter,both,sdfGeo,fistGeo,ringMesh,wear,flat,wardrobe} from './bodies.js';
+owner.id='gong';
 const SK='#a86a46',HAIR='#1c1620',GLOW='#38d0ff';
 const REST=P({hy:1,aL:[.72,-.68,0],aR:[.72,-.68,0],fL:[.135,0,0],fR:[.135,0,0]});
 /* rest-pose landmarks: hip 1.00, waist 1.14, chest 1.33, shoulder (.17,1.545), wrist (.56,1.17) */
@@ -99,3 +100,4 @@ const bell=new THREE.Group(),face=new THREE.Group();scene.add(bell);bell.add(fac
 const HITS=[54,74,94,114,188];
 export function great(c){const on=c&&c.k==='gong'&&c.F>20&&c.F<236;bell.visible=!!on;if(!on)return;const f=c.F,k=E.b(clamp(inv(20,42,f)))*(1-step(218,236,f));bell.position.set(c.x+c.ax*BELL,-.02,c.z+c.az*BELL);bell.rotation.y=Math.atan2(-c.ax,-c.az);bell.scale.set(lerp(.7,1,k),Math.max(.001,k),lerp(.7,1,k));let q=0;for(const h of HITS)if(f>=h)q+=Math.exp(-(f-h)/(h===188?26:9))*Math.sin((f-h)*.62)*(h===188?.2:.07);face.rotation.x=-q}
 dress('hero',false);
+owner.id=null;
